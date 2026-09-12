@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoScope OBD - Pro Cockpit & Simulator</title>
+<style>
+  :root {
+    --bg-dark: #07080b;
+    --card-bg: #14161C;
+    --card-border: #232731;
+    --cyan: #00E5FF;
+    --red: #FF1744;
+    --amber: #FF9800;
+    --orange: #FF5722;
+    --pink: #E91E63;
+    --green: #00E676;
+    --yellow: #FFD600;
+    --purple: #AB47BC;
+    --gold: #FFD600;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #060709;
+    color: #ECEFF1;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 14px;
+    min-height: 100vh;
+  }
+
+  /* Control Panel */
+  .control-bar {
+    background: #111318;
+    border: 1px solid #232731;
+    border-radius: 12px;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .brand-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: #D32F2F;
+  }
+  .pulse-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #00E676;
+    box-shadow: 0 0 10px #00E676;
+  }
+  .tab-group {
+    display: flex;
+    background: #0A0B0E;
+    border-radius: 8px;
+    padding: 3px;
+    border: 1px solid #262A35;
+  }
+  .tab-btn {
+    padding: 6px 16px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: #90A4AE;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .tab-btn.active {
+    background: #D32F2F;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(211, 47, 47, 0.4);
+  }
+  .action-btn {
+    background: #1A212B;
+    border: 1px solid #2D3545;
+    color: #00E5FF;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .action-btn:hover { background: #242D3B; }
+  .sim-toggle-btn {
+    background: #00E676;
+    color: #000;
+    font-weight: 800;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 16px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+
+  /* Warning Banner (Shared) */
+  .warning-alert-bar {
+    width: 1000px;
+    max-width: 95vw;
+    background: #B71C1C;
+    border: 1px solid #FF1744;
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #FFFFFF;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    animation: flashAlert 1.2s infinite alternate;
+  }
+  @keyframes flashAlert {
+    from { opacity: 0.85; box-shadow: 0 0 10px rgba(255, 23, 68, 0.4); }
+    to { opacity: 1; box-shadow: 0 0 22px rgba(255, 23, 68, 0.9); }
+  }
+
+  /* In-Car Head Unit Container */
+  .head-unit-box {
+    width: 1020px;
+    max-width: 96vw;
+    background: #101217;
+    border-radius: 20px;
+    border: 10px solid #1E2129;
+    box-shadow: 0 25px 70px rgba(0,0,0,0.85);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .hu-topbar {
+    background: #0B0C10;
+    padding: 12px 22px;
+    border-bottom: 1px solid #1F232D;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .hu-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #ECEFF1;
+    letter-spacing: 0.5px;
+  }
+  .hu-logo {
+    width: 24px;
+    height: 24px;
+    background: #D32F2F;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff;
+  }
+  .hu-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .hu-btn {
+    background: #1C202A;
+    border: 1px solid #2F3646;
+    color: #00E5FF;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .hu-btn:hover { background: #272E3D; }
+
+  /* 6-Grid Cluster */
+  .cluster-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 14px;
+    padding: 20px;
+    background: #08090D;
+  }
+  .cluster-card {
+    background: #13151B;
+    border: 1px solid #21252F;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .cluster-card.hero-slot {
+    background: radial-gradient(circle at center, #1C2029 0%, #111318 100%);
+    border-color: #363E4E;
+  }
+  .card-val {
+    font-size: 17px;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-top: 4px;
+  }
+  .card-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: #8E99A4;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .peak-tag {
+    font-size: 10px;
+    font-weight: 700;
+    color: #FFD600;
+    margin-top: 2px;
+  }
+
+  /* Phone View */
+  .phone-frame {
+    width: 390px;
+    max-width: 92vw;
+    background: #0B0C10;
+    border: 12px solid #1E212A;
+    border-radius: 44px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.9);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+  }
+  .phone-inner {
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    transition: transform 0.3s ease;
+  }
+  .phone-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .phone-title {
+    font-size: 20px;
+    font-weight: 900;
+    color: #D32F2F;
+    letter-spacing: 0.8px;
+  }
+  .phone-sub {
+    font-size: 11px;
+    color: #90A4AE;
+  }
+  .phone-quick-btn {
+    background: #1C212B;
+    border: 1px solid #2F3847;
+    color: #00E5FF;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .phone-quick-btn.active-hud {
+    background: #00E5FF;
+    color: #000;
+  }
+
+  /* 0-60 Launch Bar on Phone */
+  .phone-launch-card {
+    width: 100%;
+    background: #141720;
+    border: 1px solid #242938;
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .launch-status-title {
+    font-size: 10px;
+    font-weight: 800;
+    color: #FFD600;
+    letter-spacing: 0.5px;
+  }
+  .launch-state-text {
+    font-size: 12px;
+    font-weight: 800;
+    color: #00E5FF;
+  }
+  .launch-time-digits {
+    font-size: 22px;
+    font-weight: 900;
+    color: #FFFFFF;
+    text-align: right;
+  }
+  .launch-best-text {
+    font-size: 10px;
+    color: #8E99A4;
+  }
+
+  /* Phone 2-Col Grid */
+  .phone-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+    margin-top: 10px;
+    margin-bottom: 14px;
+  }
+  .phone-stat-box {
+    background: #15181F;
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+  }
+  .p-lbl {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+  .p-val {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    margin: 2px 0;
+  }
+  .p-peak {
+    font-size: 10px;
+    color: #78909C;
+  }
+
+  .btn-action-phone {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-bt { background: #00838F; color: #fff; }
+  .btn-sim { background: #D32F2F; color: #fff; }
+  .btn-dtc { background: #212631; color: #CFD8DC; }
+
+  /* Interactive Modals */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+  }
+  .modal-content {
+    background: #161821;
+    border: 1px solid #2D3342;
+    border-radius: 14px;
+    width: 440px;
+    max-width: 90vw;
+    padding: 22px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+  }
+  .modal-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .modal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .modal-item {
+    background: #1C202C;
+    border: 1px solid #293040;
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-item:hover { background: #262D3E; }
+  .modal-btn-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .m-btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .m-btn-gray { background: #2B303C; color: #ECEFF1; }
+  .m-btn-red { background: #D32F2F; color: #fff; }
+
+  svg { overflow: visible; }
+</style>
+</head>
+<body>
+
+  <!-- Top Simulation & Mode Bar -->
+  <div class="control-bar">
+    <div class="brand-badge">
+      <div class="pulse-dot"></div>
+      AUTOSCOPE OBD • TUNDRA 5.7L V8
+    </div>
+    <div class="tab-group">
+      <button class="tab-btn active" onclick="switchMainView('car')">🚗 Android Auto Screen</button>
+      <button class="tab-btn" onclick="switchMainView('phone')">📱 Phone Companion App</button>
+    </div>
+    <button class="action-btn" onclick="triggerTestOverheat()">⚠️ Test Overheat Alert</button>
+    <button class="action-btn" onclick="resetAllPeaks()">↺ Reset Peaks</button>
+    <button class="sim-toggle-btn" id="simMasterBtn" onclick="toggleSim()">▶ Start Live Stream</button>
+  </div>
+
+  <!-- Critical Overheat Alert Banner -->
+  <div class="warning-alert-bar" id="overheatBanner">
+    ⚠️ <span id="alertBannerText">TRANS PAN OVERHEAT WARNING (221°F) — DOWNSHIFT TO 4TH / REDUCE LOAD</span>
+  </div>
+
+  <!-- 1. ANDROID AUTO HEAD UNIT VIEW -->
+  <div class="head-unit-box" id="carDisplayView">
+    <div class="hu-topbar">
+      <div class="hu-title">
+        <div class="hu-logo">A</div>
+        <span id="huHeaderTitle">Tundra Cockpit • Towing & Drivetrain</span>
+      </div>
+      <div class="hu-actions">
+        <button class="hu-btn" id="huModeBtn" onclick="cycleClusterMode()">Next Mode (TRD Sport)</button>
+        <button class="hu-btn" onclick="resetAllPeaks()">Reset Peaks</button>
+      </div>
+    </div>
+
+    <div class="cluster-grid" id="huGrid">
+      <!-- Slot 0 -->
+      <div class="cluster-card" id="cSlot0">
+        <svg id="cSvg0" width="160" height="160"></svg>
+        <div class="card-val" id="cVal0">185°F</div>
+        <div class="card-sub" id="cLbl0">Trans Pan</div>
+        <div class="peak-tag" id="cPeak0">Peak: 185°F</div>
+      </div>
+      <!-- Slot 1: HERO SPEEDOMETER -->
+      <div class="cluster-card hero-slot" id="cSlot1">
+        <svg id="cHeroSvg" width="200" height="200"></svg>
+        <div class="card-val" id="cHeroVal">0 MPH</div>
+        <div class="card-sub" id="cHeroLbl">Gear: 1st</div>
+        <div class="peak-tag" id="cHeroPeak">Peak: 0 MPH</div>
+      </div>
+      <!-- Slot 2 -->
+      <div class="cluster-card" id="cSlot2">
+        <svg id="cSvg2" width="160" height="160"></svg>
+        <div class="card-val" id="cVal2">192°F</div>
+        <div class="card-sub" id="cLbl2">Converter Outlet</div>
+        <div class="peak-tag" id="cPeak2">Peak: 192°F</div>
+      </div>
+      <!-- Slot 3 -->
+      <div class="cluster-card" id="cSlot3">
+        <svg id="cSvg3" width="160" height="160"></svg>
+        <div class="card-val" id="cVal3">194°F</div>
+        <div class="card-sub" id="cLbl3">Engine Coolant</div>
+        <div class="peak-tag" id="cPeak3">Peak: 194°F</div>
+      </div>
+      <!-- Slot 4: TACHOMETER / LAUNCH -->
+      <div class="cluster-card" id="cSlot4">
+        <svg id="cSvg4" width="160" height="160"></svg>
+        <div class="card-val" id="cVal4">650 RPM</div>
+        <div class="card-sub" id="cLbl4">Tachometer</div>
+        <div class="peak-tag" id="cPeak4">Peak: 650 RPM</div>
+      </div>
+      <!-- Slot 5: ALTERNATOR -->
+      <div class="cluster-card" id="cSlot5">
+        <svg id="cSvg5" width="160" height="160"></svg>
+        <div class="card-val" id="cVal5">14.1 V</div>
+        <div class="card-sub" id="cLbl5">Alternator</div>
+        <div class="peak-tag" style="color:#00E676;">System: 14.1V Normal</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. PHONE COMPANION VIEW -->
+  <div class="phone-frame" id="phoneDisplayView">
+    <div class="phone-inner" id="phoneInner">
+      <div class="phone-header">
+        <div>
+          <div class="phone-title">AUTOSCOPE OBD</div>
+          <div class="phone-sub">2021 Tundra 5.7L V8 Cockpit</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="phone-quick-btn" id="btnPhoneHud" onclick="toggleHudMode()">HUD</button>
+          <button class="phone-quick-btn" onclick="resetAllPeaks()">RESET</button>
+        </div>
+      </div>
+
+      <!-- 0-60 Launch Card -->
+      <div class="phone-launch-card">
+        <div>
+          <div class="launch-status-title">0-60 MPH LAUNCH TIMER</div>
+          <div class="launch-state-text" id="pLaunchState">ARMED (LAUNCH READY)</div>
+        </div>
+        <div>
+          <div class="launch-time-digits" id="pLaunchTime">0.00s</div>
+          <div class="launch-best-text" id="pLaunchBest">Best: --</div>
+        </div>
+      </div>
+
+      <!-- Hero Speedometer -->
+      <svg id="pSvgHero" width="230" height="230"></svg>
+
+      <!-- 2-Col Grid -->
+      <div class="phone-grid">
+        <div class="phone-stat-box">
+          <div class="p-lbl" style="color:#FF9800;">TRANS PAN</div>
+          <div class="p-val" id="pTransPan">185°F</div>
+          <div class="p-peak" id="pPeakPan">Peak: 185°F</div>
+        </div>
+        <div class="phone-stat-box">
+          <div class="p-lbl" style="color:#FF5722;">CONVERTER OUT</div>
+          <div class="p-val" id="pTransTC">192°F</div>
+          <div class="p-peak" id="pPeakTC">Peak: 192°F</div>
+        </div>
+        <div class="phone-stat-box">
+          <div class="p-lbl" style="color:#E91E63;">ENGINE COOLANT</div>
+          <div class="p-val" id="pCoolant">194°F</div>
+          <div class="p-peak" id="pPeakCoolant">Peak: 194°F</div>
+        </div>
+        <div class="phone-stat-box">
+          <div class="p-lbl" style="color:#D50000;">TACHOMETER</div>
+          <div class="p-val" id="pRpm">650 RPM</div>
+          <div class="p-peak" id="pPeakRpm">Peak: 650 RPM</div>
+        </div>
+        <div class="phone-stat-box">
+          <div class="p-lbl" style="color:#00E676;">BATTERY / ALT</div>
+          <div class="p-val" id="pBattery">14.1 V</div>
+          <div class="p-peak">Status: Good</div>
+        </div>
+        <div class="phone-stat-box">
+          <div class="p-lbl" style="color:#FFD600;">TRANSMISSION GEAR</div>
+          <div class="p-val" id="pGear">1ST GEAR</div>
+          <div class="p-peak">AB60 6-Speed</div>
+        </div>
+      </div>
+
+      <button class="btn-action-phone btn-bt" onclick="openBluetoothModal()">📶 CONNECT BLUETOOTH OBD2 SCANNER</button>
+      <button class="btn-action-phone btn-sim" onclick="toggleSim()">▶ START 5.7L V8 DEMO STREAM</button>
+      <button class="btn-action-phone btn-dtc" onclick="openDtcModal()">🔍 CHECK ENGINE DTC CODE SCANNER</button>
+    </div>
+  </div>
+
+  <!-- Bluetooth Device Picker Modal -->
+  <div class="modal-overlay" id="btModal">
+    <div class="modal-content">
+      <div class="modal-title">📶 Select OBD-II Scanner</div>
+      <div class="modal-list">
+        <div class="modal-item" onclick="connectFakeDevice('Veepeak OBDCheck BLE (00:1D:A5:68:98:B1)')">
+          <div>
+            <div style="font-weight:700; color:#fff;">Veepeak OBDCheck BLE</div>
+            <div style="font-size:11px; color:#90A4AE;">00:1D:A5:68:98:B1 • Low Energy</div>
+          </div>
+          <div style="color:#00E5FF; font-size:12px; font-weight:700;">Select →</div>
+        </div>
+        <div class="modal-item" onclick="connectFakeDevice('OBDLink MX+ Bluetooth (00:04:3E:92:4F:18)')">
+          <div>
+            <div style="font-weight:700; color:#fff;">OBDLink MX+ Bluetooth</div>
+            <div style="font-size:11px; color:#90A4AE;">00:04:3E:92:4F:18 • Enhanced STN</div>
+          </div>
+          <div style="color:#00E5FF; font-size:12px; font-weight:700;">Select →</div>
+        </div>
+        <div class="modal-item" onclick="connectFakeDevice('vLinker MC+ Bluetooth (00:12:6F:45:C2:AA)')">
+          <div>
+            <div style="font-weight:700; color:#fff;">vLinker MC+ 4.0</div>
+            <div style="font-size:11px; color:#90A4AE;">00:12:6F:45:C2:AA • High Speed</div>
+          </div>
+          <div style="color:#00E5FF; font-size:12px; font-weight:700;">Select →</div>
+        </div>
+      </div>
+      <div class="modal-btn-row">
+        <button class="m-btn m-btn-gray" onclick="closeModal('btModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DTC Diagnostic Code Modal -->
+  <div class="modal-overlay" id="dtcModal">
+    <div class="modal-content">
+      <div class="modal-title">🔍 Diagnostic Trouble Codes (DTC)</div>
+      <div id="dtcLoadingMsg" style="color:#90A4AE; font-size:13px; margin-bottom:12px; display:none;">Querying ECU Mode 03...</div>
+      <div class="modal-list" id="dtcList">
+        <div class="modal-item" style="flex-direction:column; align-items:flex-start; gap:4px;">
+          <div style="font-weight:800; color:#FF1744;">• P0420</div>
+          <div style="font-size:12px; color:#CFD8DC;">Catalyst System Efficiency Below Threshold (Bank 1)</div>
+        </div>
+        <div class="modal-item" style="flex-direction:column; align-items:flex-start; gap:4px;">
+          <div style="font-weight:800; color:#FF9800;">• P0705</div>
+          <div style="font-size:12px; color:#CFD8DC;">Transmission Range Sensor Circuit Malfunction (PRNDL)</div>
+        </div>
+      </div>
+      <div class="modal-btn-row">
+        <button class="m-btn m-btn-red" onclick="clearDtcDemo()">Clear Codes (Reset CEL)</button>
+        <button class="m-btn m-btn-gray" onclick="closeModal('dtcModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let speedVal = 0.0;
+  let rpmVal = 650.0;
+  let transPan = 185.0;
+  let transTC = 192.0;
+  let coolant = 194.0;
+  let loadVal = 25.0;
+  let batteryVal = 14.1;
+  let fuelVal = 75.0;
+  let currentGear = "1st";
+
+  let peakSpeed = 0.0;
+  let peakRpm = 650.0;
+  let peakPan = 185.0;
+  let peakTC = 192.0;
+  let peakCoolant = 194.0;
+
+  let clusterMode = 0; // 0: Towing, 1: TRD Sport, 2: Overland
+  let isHud = false;
+  let isWarning = false;
+  let warningMsg = "";
+
+  let launchTime = 0.0;
+  let launchState = "ARMED (LAUNCH READY)";
+  let bestLaunch = null;
+  let launchStart = 0;
+  let isLaunching = false;
+
+  let simRunning = false;
+  let simInterval = null;
+  let accelerating = true;
+  const gears = ["1st", "2nd", "3rd", "4th", "5th", "6th OD"];
+
+  function polarToCartesian(cx, cy, r, angleDeg) {
+    const rad = (angleDeg) * Math.PI / 180.0;
+    return { x: cx + (r * Math.cos(rad)), y: cy + (r * Math.sin(rad)) };
+  }
+
+  function describeArc(x, y, radius, startAngle, endAngle) {
+    const start = polarToCartesian(x, y, radius, endAngle);
+    const end = polarToCartesian(x, y, radius, startAngle);
+    const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
+    return ["M", start.x, start.y, "A", radius, radius, 0, largeArcFlag, 0, end.x, end.y].join(" ");
+  }
+
+  // Draw Hero Speedometer with Peak Speed Marker
+  function renderHeroSpeedometer(svgId, speed, gear, rpm, pSpeed, warn, size) {
+    const svg = document.getElementById(svgId);
+    if (!svg) return;
+    const center = size / 2;
+    const radius = center - 18;
+
+    const pct = Math.min(1, Math.max(0, speed / 120));
+    const sweepAngle = 270 * pct;
+    const needleAngle = 135 + sweepAngle;
+    const needleRad = needleAngle * Math.PI / 180;
+    const needleLen = radius - 18;
+    const needleX = center + needleLen * Math.cos(needleRad);
+    const needleY = center + needleLen * Math.sin(needleRad);
+
+    let ticksHtml = "";
+    for (let i = 0; i <= 12; i++) {
+      const angleDeg = 135 + (i * (270 / 12));
+      const isMajor = (i % 2 === 0);
+      const tickLen = isMajor ? 12 : 7;
+      const col = isMajor ? "#00E5FF" : "#4B5161";
+      const w = isMajor ? 2.5 : 1.5;
+      const rad = angleDeg * Math.PI / 180;
+      ticksHtml += `<line x1="${center + (radius - 2) * Math.cos(rad)}" y1="${center + (radius - 2) * Math.sin(rad)}" x2="${center + (radius - 2 - tickLen) * Math.cos(rad)}" y2="${center + (radius - 2 - tickLen) * Math.sin(rad)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+    }
+
+    let peakTickHtml = "";
+    if (pSpeed > 2) {
+      const pPct = Math.min(1, Math.max(0, pSpeed / 120));
+      const pRad = (135 + (270 * pPct)) * Math.PI / 180;
+      peakTickHtml = `<line x1="${center + (radius - 2) * Math.cos(pRad)}" y1="${center + (radius - 2) * Math.sin(pRad)}" x2="${center + (radius - 22) * Math.cos(pRad)}" y2="${center + (radius - 22) * Math.sin(pRad)}" stroke="#FFD600" stroke-width="3" stroke-linecap="round"/>`;
+    }
+
+    const bezelColor = warn ? "#FF1744" : "#373B47";
+    const bezelWidth = warn ? "4" : "2.5";
+
+    svg.innerHTML = `
+      <defs>
+        <radialGradient id="dialGrad_${svgId}" cx="50%" cy="50%" r="50%">
+          <stop offset="35%" stop-color="#1E2028" />
+          <stop offset="100%" stop-color="#0F1014" />
+        </radialGradient>
+      </defs>
+      <circle cx="${center}" cy="${center}" r="${radius + 8}" fill="url(#dialGrad_${svgId})" stroke="${bezelColor}" stroke-width="${bezelWidth}"/>
+      ${ticksHtml}
+      ${peakTickHtml}
+      <text x="${center}" y="${center - 46}" fill="#78909C" font-size="9" font-weight="700" letter-spacing="1" text-anchor="middle">5.7L V8 i-FORCE</text>
+      <path d="${describeArc(center, center, radius - 14, 135, 405)}" fill="none" stroke="#1E2128" stroke-width="12" stroke-linecap="round"/>
+      ${sweepAngle > 0 ? `<path d="${describeArc(center, center, radius - 14, 135, 135 + sweepAngle)}" fill="none" stroke="#00E5FF" stroke-width="12" stroke-linecap="round"/>` : ''}
+      <line x1="${center}" y1="${center}" x2="${needleX}" y2="${needleY}" stroke="#FF1744" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="${center}" cy="${center}" r="34" fill="#0D0E12" stroke="#00E5FF" stroke-width="2"/>
+      <text x="${center}" y="${center + 5}" fill="#FFFFFF" font-size="34" font-weight="900" text-anchor="middle">${Math.round(speed)}</text>
+      <text x="${center}" y="${center + 20}" fill="#00E5FF" font-size="11" font-weight="800" letter-spacing="1" text-anchor="middle">MPH</text>
+      <rect x="${center - 34}" y="${center + 38}" width="68" height="20" rx="6" fill="#21252D" stroke="#3F4756" stroke-width="1.5"/>
+      <text x="${center}" y="${center + 52}" fill="#FFD600" font-size="11" font-weight="800" text-anchor="middle">${gear.toUpperCase()}</text>
+    `;
+  }
+
+  // Draw Circular Gauge with Gold Peak Marker & Warning Alert
+  function renderCircularGauge(svgId, val, min, max, unit, displayVal, label, color, warnColor, isWarn, peakVal, size) {
+    const svg = document.getElementById(svgId);
+    if (!svg) return;
+    const center = size / 2;
+    const radius = center - 16;
+    const pct = Math.min(1, Math.max(0, (val - min) / (max - min)));
+    const sweepAngle = 270 * pct;
+    const arcColor = (isWarn && warnColor) ? warnColor : color;
+
+    const needleAngle = 135 + sweepAngle;
+    const needleRad = needleAngle * Math.PI / 180;
+    const needleX = center + (radius - 10) * Math.cos(needleRad);
+    const needleY = center + (radius - 10) * Math.sin(needleRad);
+
+    let peakHtml = "";
+    if (peakVal && peakVal > min) {
+      const pPct = Math.min(1, Math.max(0, (peakVal - min) / (max - min)));
+      const pRad = (135 + (270 * pPct)) * Math.PI / 180;
+      peakHtml = `<line x1="${center + (radius + 2) * Math.cos(pRad)}" y1="${center + (radius + 2) * Math.sin(pRad)}" x2="${center + (radius - 18) * Math.cos(pRad)}" y2="${center + (radius - 18) * Math.sin(pRad)}" stroke="#FFD600" stroke-width="3" stroke-linecap="round"/>`;
+    }
+
+    const bgFill = isWarn ? "#281216" : "#15161A";
+    const borderCol = isWarn ? "#FF1744" : "#262930";
+    const borderW = isWarn ? "3.5" : "2";
+
+    svg.innerHTML = `
+      <circle cx="${center}" cy="${center}" r="${center - 3}" fill="${bgFill}" stroke="${borderCol}" stroke-width="${borderW}"/>
+      <text x="${center}" y="${center - 28}" fill="#8E99A4" font-size="10" font-weight="700" letter-spacing="0.5" text-anchor="middle">${label.toUpperCase()}</text>
+      <path d="${describeArc(center, center, radius - 8, 135, 405)}" fill="none" stroke="#22252C" stroke-width="11" stroke-linecap="round"/>
+      ${sweepAngle > 0 ? `<path d="${describeArc(center, center, radius - 8, 135, 135 + sweepAngle)}" fill="none" stroke="${arcColor}" stroke-width="11" stroke-linecap="round"/>` : ''}
+      ${peakHtml}
+      <circle cx="${needleX}" cy="${needleY}" r="3" fill="#FFFFFF"/>
+      <text x="${center}" y="${center + 6}" fill="#FFFFFF" font-size="24" font-weight="800" text-anchor="middle">${displayVal}</text>
+      <text x="${center}" y="${center + 24}" fill="${arcColor}" font-size="12" font-weight="700" text-anchor="middle">${unit}</text>
+    `;
+  }
+
+  // Draw 0-60 Launch Gauge for TRD Sport Mode
+  function renderLaunchGauge(svgId, timeSec, stateText, bestSec, size) {
+    const svg = document.getElementById(svgId);
+    if (!svg) return;
+    const center = size / 2;
+    const radius = center - 16;
+    const pct = Math.min(1, Math.max(0, timeSec / 8.0));
+    const sweepAngle = 270 * pct;
+
+    svg.innerHTML = `
+      <circle cx="${center}" cy="${center}" r="${center - 3}" fill="#15161A" stroke="#D50000" stroke-width="2.5"/>
+      <text x="${center}" y="${center - 28}" fill="#FFD600" font-size="9" font-weight="800" letter-spacing="0.5" text-anchor="middle">0-60 LAUNCH</text>
+      <path d="${describeArc(center, center, radius - 8, 135, 405)}" fill="none" stroke="#22252C" stroke-width="11" stroke-linecap="round"/>
+      ${sweepAngle > 0 ? `<path d="${describeArc(center, center, radius - 8, 135, 135 + sweepAngle)}" fill="none" stroke="#00E676" stroke-width="11" stroke-linecap="round"/>` : ''}
+      <text x="${center}" y="${center + 6}" fill="#FFFFFF" font-size="22" font-weight="800" text-anchor="middle">${timeSec.toFixed(2)}s</text>
+      <text x="${center}" y="${center + 22}" fill="#00E5FF" font-size="10" font-weight="700" text-anchor="middle">${stateText}</text>
+      <text x="${center}" y="${center + 36}" fill="#8E99A4" font-size="9" text-anchor="middle">${bestSec ? `Best: ${bestSec.toFixed(2)}s` : 'Best: --'}</text>
+    `;
+  }
+
+  function updateAllViews() {
+    // 1. Hero gauges
+    renderHeroSpeedometer('cHeroSvg', speedVal, currentGear, rpmVal, peakSpeed, isWarning, 200);
+    renderHeroSpeedometer('pSvgHero', speedVal, currentGear, rpmVal, peakSpeed, isWarning, 230);
+    document.getElementById('cHeroVal').textContent = `${Math.round(speedVal)} MPH`;
+    document.getElementById('cHeroLbl').textContent = `Gear: ${currentGear}`;
+    document.getElementById('cHeroPeak').textContent = `Peak: ${Math.round(peakSpeed)} MPH`;
+
+    // 2. Head Unit slots based on Mode
+    if (clusterMode === 0) {
+      // Towing & Drivetrain
+      renderCircularGauge('cSvg0', transPan, 100, 240, '°F', Math.round(transPan), 'Trans Pan', '#FF9800', '#FF1744', transPan > 215, peakPan, 160);
+      document.getElementById('cVal0').textContent = `${Math.round(transPan)}°F`;
+      document.getElementById('cLbl0').textContent = "Trans Pan";
+      document.getElementById('cPeak0').textContent = `Peak: ${Math.round(peakPan)}°F`;
+
+      renderCircularGauge('cSvg2', transTC, 100, 250, '°F', Math.round(transTC), 'Converter', '#FF5722', '#FF1744', transTC > 225, peakTC, 160);
+      document.getElementById('cVal2').textContent = `${Math.round(transTC)}°F`;
+      document.getElementById('cLbl2').textContent = "Converter Outlet";
+      document.getElementById('cPeak2').textContent = `Peak: ${Math.round(peakTC)}°F`;
+
+      renderCircularGauge('cSvg3', coolant, 120, 250, '°F', Math.round(coolant), 'Coolant', '#E91E63', '#FF1744', coolant > 220, peakCoolant, 160);
+      document.getElementById('cVal3').textContent = `${Math.round(coolant)}°F`;
+      document.getElementById('cLbl3').textContent = "Engine Coolant";
+      document.getElementById('cPeak3').textContent = `Peak: ${Math.round(peakCoolant)}°F`;
+
+      renderCircularGauge('cSvg4', rpmVal, 0, 6000, 'RPM', Math.round(rpmVal).toLocaleString(), 'Tachometer', '#D50000', '#FF1744', rpmVal > 5200, peakRpm, 160);
+      document.getElementById('cVal4').textContent = `${Math.round(rpmVal).toLocaleString()} RPM`;
+      document.getElementById('cLbl4').textContent = "Tachometer";
+      document.getElementById('cPeak4').textContent = `Peak: ${Math.round(peakRpm)} RPM`;
+
+      renderCircularGauge('cSvg5', batteryVal, 10, 16, 'Volts', batteryVal.toFixed(1), 'Battery', '#00E676', null, false, null, 160);
+      document.getElementById('cVal5').textContent = `${batteryVal.toFixed(1)} V`;
+      document.getElementById('cLbl5').textContent = "Alternator";
+      document.getElementById('cPeak5').textContent = "System: 14.1V Normal";
+    } else if (clusterMode === 1) {
+      // TRD Sport & Track
+      renderLaunchGauge('cSvg0', launchTime, launchState, bestLaunch, 160);
+      document.getElementById('cVal0').textContent = `${launchTime.toFixed(2)}s`;
+      document.getElementById('cLbl0').textContent = "0-60 Launch";
+      document.getElementById('cPeak0').textContent = bestLaunch ? `Best: ${bestLaunch.toFixed(2)}s` : "Best: --";
+
+      renderCircularGauge('cSvg2', loadVal, 0, 100, '%', Math.round(loadVal), 'Engine Load', '#AB47BC', null, false, null, 160);
+      document.getElementById('cVal2').textContent = `${Math.round(loadVal)}%`;
+      document.getElementById('cLbl2').textContent = "Engine Load";
+      document.getElementById('cPeak2').textContent = "V8 Load %";
+
+      renderCircularGauge('cSvg3', transPan, 100, 240, '°F', Math.round(transPan), 'Trans Fluid', '#FF9800', '#FF1744', transPan > 215, peakPan, 160);
+      document.getElementById('cVal3').textContent = `${Math.round(transPan)}°F`;
+      document.getElementById('cLbl3').textContent = "Trans Fluid";
+      document.getElementById('cPeak3').textContent = `Peak: ${Math.round(peakPan)}°F`;
+
+      renderCircularGauge('cSvg4', rpmVal, 0, 6000, 'RPM', Math.round(rpmVal).toLocaleString(), 'Tachometer', '#D50000', '#FF1744', rpmVal > 5200, peakRpm, 160);
+      document.getElementById('cVal4').textContent = `${Math.round(rpmVal).toLocaleString()} RPM`;
+      document.getElementById('cLbl4').textContent = "Tachometer";
+      document.getElementById('cPeak4').textContent = `Peak: ${Math.round(peakRpm)} RPM`;
+
+      renderCircularGauge('cSvg5', batteryVal, 10, 16, 'Volts', batteryVal.toFixed(1), 'Battery', '#00E676', null, false, null, 160);
+      document.getElementById('cVal5').textContent = `${batteryVal.toFixed(1)} V`;
+      document.getElementById('cLbl5').textContent = "Electrical";
+      document.getElementById('cPeak5').textContent = "Charging: OK";
+    } else {
+      // Overland & Trail
+      renderCircularGauge('cSvg0', coolant, 120, 250, '°F', Math.round(coolant), 'Coolant Temp', '#E91E63', '#FF1744', coolant > 220, peakCoolant, 160);
+      document.getElementById('cVal0').textContent = `${Math.round(coolant)}°F`;
+      document.getElementById('cLbl0').textContent = "Coolant Temp";
+      document.getElementById('cPeak0').textContent = `Peak: ${Math.round(peakCoolant)}°F`;
+
+      renderCircularGauge('cSvg2', fuelVal, 0, 100, '%', Math.round(fuelVal), 'Fuel Range', '#26C6DA', null, false, null, 160);
+      document.getElementById('cVal2').textContent = `${Math.round(fuelVal)}%`;
+      document.getElementById('cLbl2').textContent = "Fuel Range";
+      document.getElementById('cPeak2').textContent = "Est: 284 Miles";
+
+      renderCircularGauge('cSvg3', transPan, 100, 240, '°F', Math.round(transPan), 'Trans Pan', '#FF9800', '#FF1744', transPan > 215, peakPan, 160);
+      document.getElementById('cVal3').textContent = `${Math.round(transPan)}°F`;
+      document.getElementById('cLbl3').textContent = "Trans Pan";
+      document.getElementById('cPeak3').textContent = `Peak: ${Math.round(peakPan)}°F`;
+
+      renderCircularGauge('cSvg4', transTC, 100, 250, '°F', Math.round(transTC), 'Converter', '#FF5722', '#FF1744', transTC > 225, peakTC, 160);
+      document.getElementById('cVal4').textContent = `${Math.round(transTC)}°F`;
+      document.getElementById('cLbl4').textContent = "Converter Outlet";
+      document.getElementById('cPeak4').textContent = `Peak: ${Math.round(peakTC)}°F`;
+
+      renderCircularGauge('cSvg5', batteryVal, 10, 16, 'Volts', batteryVal.toFixed(1), 'Alternator', '#00E676', null, false, null, 160);
+      document.getElementById('cVal5').textContent = `${batteryVal.toFixed(1)} V`;
+      document.getElementById('cLbl5').textContent = "Alternator";
+      document.getElementById('cPeak5').textContent = "Solar/Alt OK";
+    }
+
+    // 3. Phone updates
+    document.getElementById('pTransPan').textContent = `${Math.round(transPan)}°F`;
+    document.getElementById('pPeakPan').textContent = `Peak: ${Math.round(peakPan)}°F`;
+
+    document.getElementById('pTransTC').textContent = `${Math.round(transTC)}°F`;
+    document.getElementById('pPeakTC').textContent = `Peak: ${Math.round(peakTC)}°F`;
+
+    document.getElementById('pCoolant').textContent = `${Math.round(coolant)}°F`;
+    document.getElementById('pPeakCoolant').textContent = `Peak: ${Math.round(peakCoolant)}°F`;
+
+    document.getElementById('pRpm').textContent = `${Math.round(rpmVal).toLocaleString()} RPM`;
+    document.getElementById('pPeakRpm').textContent = `Peak: ${Math.round(peakRpm)} RPM`;
+
+    document.getElementById('pBattery').textContent = `${batteryVal.toFixed(1)} V`;
+    document.getElementById('pGear').textContent = `${currentGear.toUpperCase()} GEAR`;
+
+    // Phone launch
+    document.getElementById('pLaunchTime').textContent = `${launchTime.toFixed(2)}s`;
+    document.getElementById('pLaunchState').textContent = launchState;
+    document.getElementById('pLaunchBest').textContent = bestLaunch ? `Best: ${bestLaunch.toFixed(2)}s` : "Best: --";
+
+    // Warnings
+    const banner = document.getElementById('overheatBanner');
+    if (isWarning) {
+      banner.style.display = "flex";
+      document.getElementById('alertBannerText').textContent = warningMsg;
+    } else {
+      banner.style.display = "none";
+    }
+  }
+
+  function cycleClusterMode() {
+    clusterMode = (clusterMode + 1) % 3;
+    const title = document.getElementById('huHeaderTitle');
+    const btn = document.getElementById('huModeBtn');
+    if (clusterMode === 0) {
+      title.textContent = "Tundra Cockpit • Towing & Drivetrain";
+      btn.textContent = "Next Mode (TRD Sport)";
+    } else if (clusterMode === 1) {
+      title.textContent = "Tundra Cockpit • TRD Sport & Track";
+      btn.textContent = "Next Mode (Overland)";
+    } else {
+      title.textContent = "Tundra Cockpit • Overland & Trail";
+      btn.textContent = "Next Mode (Towing)";
+    }
+    updateAllViews();
+  }
+
+  function switchMainView(view) {
+    const carView = document.getElementById('carDisplayView');
+    const phoneView = document.getElementById('phoneDisplayView');
+    const tabs = document.querySelectorAll('.tab-btn');
+    if (view === 'car') {
+      carView.style.display = 'flex';
+      phoneView.style.display = 'none';
+      tabs[0].classList.add('active');
+      tabs[1].classList.remove('active');
+    } else {
+      carView.style.display = 'none';
+      phoneView.style.display = 'flex';
+      tabs[0].classList.remove('active');
+      tabs[1].classList.add('active');
+    }
+  }
+
+  function toggleHudMode() {
+    isHud = !isHud;
+    const inner = document.getElementById('phoneInner');
+    const btn = document.getElementById('btnPhoneHud');
+    if (isHud) {
+      inner.style.transform = "scaleX(-1)";
+      btn.textContent = "EXIT HUD";
+      btn.classList.add('active-hud');
+    } else {
+      inner.style.transform = "scaleX(1)";
+      btn.textContent = "HUD";
+      btn.classList.remove('active-hud');
+    }
+  }
+
+  function triggerTestOverheat() {
+    if (isWarning) {
+      isWarning = false;
+      transPan = 186;
+      transTC = 193;
+    } else {
+      isWarning = true;
+      transPan = 224;
+      transTC = 236;
+      warningMsg = "TRANS PAN OVERHEAT (224°F) & CONVERTER (236°F) — DOWNSHIFT / EASE LOAD";
+    }
+    updateAllViews();
+  }
+
+  function resetAllPeaks() {
+    peakSpeed = speedVal;
+    peakRpm = rpmVal;
+    peakPan = transPan;
+    peakTC = transTC;
+    peakCoolant = coolant;
+    bestLaunch = null;
+    updateAllViews();
+  }
+
+  function stepSim() {
+    if (accelerating) {
+      speedVal += 2.2;
+      if (speedVal >= 72.0) accelerating = false;
+    } else {
+      speedVal -= 1.6;
+      if (speedVal <= 0.0) {
+        speedVal = 0.0;
+        accelerating = true;
+      }
+    }
+
+    let gearIdx = 1;
+    if (speedVal < 14) gearIdx = 1;
+    else if (speedVal < 26) gearIdx = 2;
+    else if (speedVal < 38) gearIdx = 3;
+    else if (speedVal < 48) gearIdx = 4;
+    else if (speedVal < 58) gearIdx = 5;
+    else gearIdx = 6;
+    currentGear = (speedVal === 0.0) ? "IDLE (STOP)" : gears[gearIdx - 1];
+
+    let baseRpm = 850;
+    switch (gearIdx) {
+      case 1: baseRpm = 850 + (speedVal * 95); break;
+      case 2: baseRpm = 1150 + ((speedVal - 14) * 65); break;
+      case 3: baseRpm = 1250 + ((speedVal - 26) * 50); break;
+      case 4: baseRpm = 1350 + ((speedVal - 38) * 40); break;
+      case 5: baseRpm = 1450 + ((speedVal - 48) * 32); break;
+      default: baseRpm = 1550 + ((speedVal - 58) * 22); break;
+    }
+    rpmVal = baseRpm + (accelerating ? 420 : -160) + (Math.random() * 30 - 15);
+    rpmVal = Math.min(5200, Math.max(650, rpmVal));
+
+    if (accelerating) {
+      transTC += 0.5;
+      transPan += 0.1;
+    } else {
+      transTC -= 0.35;
+      transPan -= 0.05;
+    }
+    transPan = Math.min(222, Math.max(180, transPan));
+    transTC = Math.min(238, Math.max(184, transTC));
+    coolant = Math.min(202, Math.max(190, coolant + (Math.random() * 0.4 - 0.2)));
+
+    loadVal = accelerating ? (45 + Math.random() * 25) : (16 + Math.random() * 8);
+    batteryVal = 13.9 + Math.random() * 0.3;
+
+    // Peaks
+    if (speedVal > peakSpeed) peakSpeed = speedVal;
+    if (rpmVal > peakRpm) peakRpm = rpmVal;
+    if (transPan > peakPan) peakPan = transPan;
+    if (transTC > peakTC) peakTC = transTC;
+    if (coolant > peakCoolant) peakCoolant = coolant;
+
+    // Launch Timer physics
+    if (!isLaunching) {
+      if (speedVal <= 0.5) {
+        launchState = "ARMED (LAUNCH READY)";
+        launchTime = 0.0;
+      } else if (launchState.startsWith("ARMED") && speedVal > 1.5) {
+        isLaunching = true;
+        launchStart = Date.now();
+        launchState = "LAUNCHING...";
+      }
+    } else {
+      const elapsed = (Date.now() - launchStart) / 1000;
+      launchTime = elapsed;
+      if (speedVal >= 60.0) {
+        isLaunching = false;
+        launchState = `PASSED 60: ${elapsed.toFixed(2)}s`;
+        if (bestLaunch === null || elapsed < bestLaunch) {
+          bestLaunch = elapsed;
+        }
+      } else if (elapsed > 16.0) {
+        isLaunching = false;
+        launchState = "TIMEOUT";
+      }
+    }
+
+    // Auto Overheat check
+    if (transPan > 220 || transTC > 235) {
+      isWarning = true;
+      warningMsg = `OVERHEAT ALERT: Trans Pan ${Math.round(transPan)}°F / Converter ${Math.round(transTC)}°F`;
+    }
+
+    updateAllViews();
+  }
+
+  function toggleSim() {
+    const btn = document.getElementById('simMasterBtn');
+    if (simRunning) {
+      clearInterval(simInterval);
+      simRunning = false;
+      btn.textContent = "▶ Resume Stream";
+      btn.style.background = "#00E676";
+    } else {
+      simRunning = true;
+      simInterval = setInterval(stepSim, 250);
+      btn.textContent = "⏸ Pause Stream";
+      btn.style.background = "#FF9800";
+    }
+  }
+
+  function openBluetoothModal() {
+    document.getElementById('btModal').style.display = 'flex';
+  }
+  function connectFakeDevice(name) {
+    closeModal('btModal');
+    alert(`Connected to ${name}!\nToyota Tundra 5.7L V8 ISO-15765-4 CAN Protocol initialized.`);
+  }
+
+  function openDtcModal() {
+    document.getElementById('dtcModal').style.display = 'flex';
+  }
+  function clearDtcDemo() {
+    document.getElementById('dtcList').innerHTML = '<div style="color:#00E676; font-weight:800; padding:12px;">All DTC codes cleared. Check Engine Light reset.</div>';
+    setTimeout(() => { closeModal('dtcModal'); }, 1200);
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).style.display = 'none';
+  }
+
+  updateAllViews();
+  toggleSim();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">AutoScope OBD</string>
+    <string name="connect_bluetooth">Connect to Scanner</string>
+    <string name="status_disconnected">Status: Disconnected</string>
+</resources>
