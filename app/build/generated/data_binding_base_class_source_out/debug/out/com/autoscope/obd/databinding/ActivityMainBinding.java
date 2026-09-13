@@ -5,115 +5,495 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.viewbinding.ViewBinding;
 import androidx.viewbinding.ViewBindings;
+import androidx.viewpager2.widget.ViewPager2;
 import com.autoscope.obd.R;
-import java.lang.NullPointerException;
 import java.lang.Override;
-import java.lang.String;
 
 public final class ActivityMainBinding implements ViewBinding {
   @NonNull
-  private final ScrollView rootView;
+  private final View rootView;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   */
+  @Nullable
+  public final ImageButton btnBluetooth;
+
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final Button btnDtcScan;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   */
+  @Nullable
+  public final ImageButton btnNightMode;
+
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final Button btnQuickHud;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final Button btnResetPeaks;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final Button connectButton;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final Button demoButton;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   */
+  @Nullable
+  public final SeekBar dimmerSeekBar;
+
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final ImageView ivHeroSpeed;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final LinearLayout mainContentLayout;
 
   @NonNull
-  public final ScrollView rootScrollView;
+  public final View rootScrollView;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final View statusDot;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final TextView statusText;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final TextView tvBattery;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final TextView tvBestLaunch;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final TextView tvCoolant;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final TextView tvGearLabel;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final TextView tvLaunchState;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final TextView tvLaunchTimer;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final TextView tvPeakCoolant;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final TextView tvPeakPan;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final TextView tvPeakRpm;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final TextView tvPeakTC;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final TextView tvRpm;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final TextView tvTransPan;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final TextView tvTransTC;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final TextView tvWarningMessage;
 
-  @NonNull
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   */
+  @Nullable
+  public final ViewPager2 viewPagerGauges;
+
+  /**
+   * This binding is not available in all configurations.
+   * <p>
+   * Present:
+   * <ul>
+   *   <li>layout/</li>
+   * </ul>
+   *
+   * Absent:
+   * <ul>
+   *   <li>layout-land/</li>
+   * </ul>
+   */
+  @Nullable
   public final LinearLayout warningBanner;
 
-  private ActivityMainBinding(@NonNull ScrollView rootView, @NonNull Button btnDtcScan,
-      @NonNull Button btnQuickHud, @NonNull Button btnResetPeaks, @NonNull Button connectButton,
-      @NonNull Button demoButton, @NonNull ImageView ivHeroSpeed,
-      @NonNull LinearLayout mainContentLayout, @NonNull ScrollView rootScrollView,
-      @NonNull View statusDot, @NonNull TextView statusText, @NonNull TextView tvBattery,
-      @NonNull TextView tvBestLaunch, @NonNull TextView tvCoolant, @NonNull TextView tvGearLabel,
-      @NonNull TextView tvLaunchState, @NonNull TextView tvLaunchTimer,
-      @NonNull TextView tvPeakCoolant, @NonNull TextView tvPeakPan, @NonNull TextView tvPeakRpm,
-      @NonNull TextView tvPeakTC, @NonNull TextView tvRpm, @NonNull TextView tvTransPan,
-      @NonNull TextView tvTransTC, @NonNull TextView tvWarningMessage,
-      @NonNull LinearLayout warningBanner) {
+  private ActivityMainBinding(@NonNull View rootView, @Nullable ImageButton btnBluetooth,
+      @Nullable Button btnDtcScan, @Nullable ImageButton btnNightMode, @Nullable Button btnQuickHud,
+      @Nullable Button btnResetPeaks, @Nullable Button connectButton, @Nullable Button demoButton,
+      @Nullable SeekBar dimmerSeekBar, @Nullable ImageView ivHeroSpeed,
+      @Nullable LinearLayout mainContentLayout, @NonNull View rootScrollView,
+      @Nullable View statusDot, @Nullable TextView statusText, @Nullable TextView tvBattery,
+      @Nullable TextView tvBestLaunch, @Nullable TextView tvCoolant, @Nullable TextView tvGearLabel,
+      @Nullable TextView tvLaunchState, @Nullable TextView tvLaunchTimer,
+      @Nullable TextView tvPeakCoolant, @Nullable TextView tvPeakPan, @Nullable TextView tvPeakRpm,
+      @Nullable TextView tvPeakTC, @Nullable TextView tvRpm, @Nullable TextView tvTransPan,
+      @Nullable TextView tvTransTC, @Nullable TextView tvWarningMessage,
+      @Nullable ViewPager2 viewPagerGauges, @Nullable LinearLayout warningBanner) {
     this.rootView = rootView;
+    this.btnBluetooth = btnBluetooth;
     this.btnDtcScan = btnDtcScan;
+    this.btnNightMode = btnNightMode;
     this.btnQuickHud = btnQuickHud;
     this.btnResetPeaks = btnResetPeaks;
     this.connectButton = connectButton;
     this.demoButton = demoButton;
+    this.dimmerSeekBar = dimmerSeekBar;
     this.ivHeroSpeed = ivHeroSpeed;
     this.mainContentLayout = mainContentLayout;
     this.rootScrollView = rootScrollView;
@@ -133,12 +513,13 @@ public final class ActivityMainBinding implements ViewBinding {
     this.tvTransPan = tvTransPan;
     this.tvTransTC = tvTransTC;
     this.tvWarningMessage = tvWarningMessage;
+    this.viewPagerGauges = viewPagerGauges;
     this.warningBanner = warningBanner;
   }
 
   @Override
   @NonNull
-  public ScrollView getRoot() {
+  public View getRoot() {
     return rootView;
   }
 
@@ -159,163 +540,68 @@ public final class ActivityMainBinding implements ViewBinding {
 
   @NonNull
   public static ActivityMainBinding bind(@NonNull View rootView) {
-    // The body of this method is generated in a way you would not otherwise write.
-    // This is done to optimize the compiled bytecode for size and performance.
-    int id;
-    missingId: {
-      id = R.id.btnDtcScan;
-      Button btnDtcScan = ViewBindings.findChildViewById(rootView, id);
-      if (btnDtcScan == null) {
-        break missingId;
-      }
+    ImageButton btnBluetooth = ViewBindings.findChildViewById(rootView, R.id.btnBluetooth);
 
-      id = R.id.btnQuickHud;
-      Button btnQuickHud = ViewBindings.findChildViewById(rootView, id);
-      if (btnQuickHud == null) {
-        break missingId;
-      }
+    Button btnDtcScan = ViewBindings.findChildViewById(rootView, R.id.btnDtcScan);
 
-      id = R.id.btnResetPeaks;
-      Button btnResetPeaks = ViewBindings.findChildViewById(rootView, id);
-      if (btnResetPeaks == null) {
-        break missingId;
-      }
+    ImageButton btnNightMode = ViewBindings.findChildViewById(rootView, R.id.btnNightMode);
 
-      id = R.id.connectButton;
-      Button connectButton = ViewBindings.findChildViewById(rootView, id);
-      if (connectButton == null) {
-        break missingId;
-      }
+    Button btnQuickHud = ViewBindings.findChildViewById(rootView, R.id.btnQuickHud);
 
-      id = R.id.demoButton;
-      Button demoButton = ViewBindings.findChildViewById(rootView, id);
-      if (demoButton == null) {
-        break missingId;
-      }
+    Button btnResetPeaks = ViewBindings.findChildViewById(rootView, R.id.btnResetPeaks);
 
-      id = R.id.ivHeroSpeed;
-      ImageView ivHeroSpeed = ViewBindings.findChildViewById(rootView, id);
-      if (ivHeroSpeed == null) {
-        break missingId;
-      }
+    Button connectButton = ViewBindings.findChildViewById(rootView, R.id.connectButton);
 
-      id = R.id.mainContentLayout;
-      LinearLayout mainContentLayout = ViewBindings.findChildViewById(rootView, id);
-      if (mainContentLayout == null) {
-        break missingId;
-      }
+    Button demoButton = ViewBindings.findChildViewById(rootView, R.id.demoButton);
 
-      ScrollView rootScrollView = (ScrollView) rootView;
+    SeekBar dimmerSeekBar = ViewBindings.findChildViewById(rootView, R.id.dimmerSeekBar);
 
-      id = R.id.statusDot;
-      View statusDot = ViewBindings.findChildViewById(rootView, id);
-      if (statusDot == null) {
-        break missingId;
-      }
+    ImageView ivHeroSpeed = ViewBindings.findChildViewById(rootView, R.id.ivHeroSpeed);
 
-      id = R.id.statusText;
-      TextView statusText = ViewBindings.findChildViewById(rootView, id);
-      if (statusText == null) {
-        break missingId;
-      }
+    LinearLayout mainContentLayout = ViewBindings.findChildViewById(rootView, R.id.mainContentLayout);
 
-      id = R.id.tvBattery;
-      TextView tvBattery = ViewBindings.findChildViewById(rootView, id);
-      if (tvBattery == null) {
-        break missingId;
-      }
+    View rootScrollView = rootView;
 
-      id = R.id.tvBestLaunch;
-      TextView tvBestLaunch = ViewBindings.findChildViewById(rootView, id);
-      if (tvBestLaunch == null) {
-        break missingId;
-      }
+    View statusDot = ViewBindings.findChildViewById(rootView, R.id.statusDot);
 
-      id = R.id.tvCoolant;
-      TextView tvCoolant = ViewBindings.findChildViewById(rootView, id);
-      if (tvCoolant == null) {
-        break missingId;
-      }
+    TextView statusText = ViewBindings.findChildViewById(rootView, R.id.statusText);
 
-      id = R.id.tvGearLabel;
-      TextView tvGearLabel = ViewBindings.findChildViewById(rootView, id);
-      if (tvGearLabel == null) {
-        break missingId;
-      }
+    TextView tvBattery = ViewBindings.findChildViewById(rootView, R.id.tvBattery);
 
-      id = R.id.tvLaunchState;
-      TextView tvLaunchState = ViewBindings.findChildViewById(rootView, id);
-      if (tvLaunchState == null) {
-        break missingId;
-      }
+    TextView tvBestLaunch = ViewBindings.findChildViewById(rootView, R.id.tvBestLaunch);
 
-      id = R.id.tvLaunchTimer;
-      TextView tvLaunchTimer = ViewBindings.findChildViewById(rootView, id);
-      if (tvLaunchTimer == null) {
-        break missingId;
-      }
+    TextView tvCoolant = ViewBindings.findChildViewById(rootView, R.id.tvCoolant);
 
-      id = R.id.tvPeakCoolant;
-      TextView tvPeakCoolant = ViewBindings.findChildViewById(rootView, id);
-      if (tvPeakCoolant == null) {
-        break missingId;
-      }
+    TextView tvGearLabel = ViewBindings.findChildViewById(rootView, R.id.tvGearLabel);
 
-      id = R.id.tvPeakPan;
-      TextView tvPeakPan = ViewBindings.findChildViewById(rootView, id);
-      if (tvPeakPan == null) {
-        break missingId;
-      }
+    TextView tvLaunchState = ViewBindings.findChildViewById(rootView, R.id.tvLaunchState);
 
-      id = R.id.tvPeakRpm;
-      TextView tvPeakRpm = ViewBindings.findChildViewById(rootView, id);
-      if (tvPeakRpm == null) {
-        break missingId;
-      }
+    TextView tvLaunchTimer = ViewBindings.findChildViewById(rootView, R.id.tvLaunchTimer);
 
-      id = R.id.tvPeakTC;
-      TextView tvPeakTC = ViewBindings.findChildViewById(rootView, id);
-      if (tvPeakTC == null) {
-        break missingId;
-      }
+    TextView tvPeakCoolant = ViewBindings.findChildViewById(rootView, R.id.tvPeakCoolant);
 
-      id = R.id.tvRpm;
-      TextView tvRpm = ViewBindings.findChildViewById(rootView, id);
-      if (tvRpm == null) {
-        break missingId;
-      }
+    TextView tvPeakPan = ViewBindings.findChildViewById(rootView, R.id.tvPeakPan);
 
-      id = R.id.tvTransPan;
-      TextView tvTransPan = ViewBindings.findChildViewById(rootView, id);
-      if (tvTransPan == null) {
-        break missingId;
-      }
+    TextView tvPeakRpm = ViewBindings.findChildViewById(rootView, R.id.tvPeakRpm);
 
-      id = R.id.tvTransTC;
-      TextView tvTransTC = ViewBindings.findChildViewById(rootView, id);
-      if (tvTransTC == null) {
-        break missingId;
-      }
+    TextView tvPeakTC = ViewBindings.findChildViewById(rootView, R.id.tvPeakTC);
 
-      id = R.id.tvWarningMessage;
-      TextView tvWarningMessage = ViewBindings.findChildViewById(rootView, id);
-      if (tvWarningMessage == null) {
-        break missingId;
-      }
+    TextView tvRpm = ViewBindings.findChildViewById(rootView, R.id.tvRpm);
 
-      id = R.id.warningBanner;
-      LinearLayout warningBanner = ViewBindings.findChildViewById(rootView, id);
-      if (warningBanner == null) {
-        break missingId;
-      }
+    TextView tvTransPan = ViewBindings.findChildViewById(rootView, R.id.tvTransPan);
 
-      return new ActivityMainBinding((ScrollView) rootView, btnDtcScan, btnQuickHud, btnResetPeaks,
-          connectButton, demoButton, ivHeroSpeed, mainContentLayout, rootScrollView, statusDot,
-          statusText, tvBattery, tvBestLaunch, tvCoolant, tvGearLabel, tvLaunchState, tvLaunchTimer,
-          tvPeakCoolant, tvPeakPan, tvPeakRpm, tvPeakTC, tvRpm, tvTransPan, tvTransTC,
-          tvWarningMessage, warningBanner);
-    }
-    String missingId = rootView.getResources().getResourceName(id);
-    throw new NullPointerException("Missing required view with ID: ".concat(missingId));
+    TextView tvTransTC = ViewBindings.findChildViewById(rootView, R.id.tvTransTC);
+
+    TextView tvWarningMessage = ViewBindings.findChildViewById(rootView, R.id.tvWarningMessage);
+
+    ViewPager2 viewPagerGauges = ViewBindings.findChildViewById(rootView, R.id.viewPagerGauges);
+
+    LinearLayout warningBanner = ViewBindings.findChildViewById(rootView, R.id.warningBanner);
+
+    return new ActivityMainBinding(rootView, btnBluetooth, btnDtcScan, btnNightMode, btnQuickHud,
+        btnResetPeaks, connectButton, demoButton, dimmerSeekBar, ivHeroSpeed, mainContentLayout,
+        rootScrollView, statusDot, statusText, tvBattery, tvBestLaunch, tvCoolant, tvGearLabel,
+        tvLaunchState, tvLaunchTimer, tvPeakCoolant, tvPeakPan, tvPeakRpm, tvPeakTC, tvRpm,
+        tvTransPan, tvTransTC, tvWarningMessage, viewPagerGauges, warningBanner);
   }
 }

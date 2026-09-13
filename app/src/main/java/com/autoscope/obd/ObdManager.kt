@@ -3,6 +3,10 @@ package com.autoscope.obd
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothSocket
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.io.InputStream
@@ -17,6 +21,50 @@ enum class ConnectionState {
 }
 
 object ObdManager {
+
+    val accentColorHex = MutableStateFlow("#00E5FF")
+    val isMetric = MutableStateFlow(false)
+    val isLogging = MutableStateFlow(false)
+    val currentLogFile = MutableStateFlow("")
+
+
+    val isNightMode = MutableStateFlow(false)
+    val tripDistanceMiles = MutableStateFlow(0f)
+    val fuelUsedGallons = MutableStateFlow(0f)
+    val liveMpg = MutableStateFlow(0f)
+    val avgMpg = MutableStateFlow(0f)
+
+    init {
+        CoroutineScope(Dispatchers.Default).launch {
+            var lastTime = System.currentTimeMillis()
+            while(true) {
+                delay(1000)
+                val now = System.currentTimeMillis()
+                val dtHours = (now - lastTime) / 3600000f
+                lastTime = now
+                
+                val spd = speedFloat.value
+                val maf = mafFloat.value
+                
+                if (spd > 0 && maf > 0) {
+                    val currentMpg = 11.43f * spd / maf
+                    liveMpg.value = currentMpg
+                    val dist = spd * dtHours
+                    tripDistanceMiles.value += dist
+                    val fuel = dist / currentMpg
+                    fuelUsedGallons.value += fuel
+                } else {
+                    liveMpg.value = 0f
+                }
+                
+                if (fuelUsedGallons.value > 0.0001f) {
+                    avgMpg.value = tripDistanceMiles.value / fuelUsedGallons.value
+                }
+            }
+        }
+    }
+
+    val sweepProgress = kotlinx.coroutines.flow.MutableStateFlow<Float?>(null)
     private val SPP_UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
     
     private var socket: BluetoothSocket? = null
@@ -71,6 +119,30 @@ object ObdManager {
     val batteryFloat = MutableStateFlow(14.1f)
     val fuelFloat = MutableStateFlow(75f)
 
+    val iatFloat = MutableStateFlow(90f)
+    val mafFloat = MutableStateFlow(5f)
+    val throttleFloat = MutableStateFlow(0f)
+    val timingFloat = MutableStateFlow(10f)
+    val mapFloat = MutableStateFlow(0f)
+    val stftFloat = MutableStateFlow(0f)
+    val ltftFloat = MutableStateFlow(0f)
+    val ambientFloat = MutableStateFlow(85f)
+    val fuelPressFloat = MutableStateFlow(40f)
+    val baroFloat = MutableStateFlow(14.7f)
+    val oilFloat = MutableStateFlow(190f)
+    val catFloat = MutableStateFlow(800f)
+    val peakOil = MutableStateFlow(190f)
+    val peakCat = MutableStateFlow(800f)
+    val afrFloat = MutableStateFlow(14.7f)
+    val o2B1S1Float = MutableStateFlow(0.45f)
+    val o2B2S1Float = MutableStateFlow(0.45f)
+    val runTimeFloat = MutableStateFlow(0f)
+    val tireLFFloat = MutableStateFlow(35f)
+    val tireRFFloat = MutableStateFlow(35f)
+    val tireLRFloat = MutableStateFlow(35f)
+    val tireRRFloat = MutableStateFlow(35f)
+
+
     // Peak-Hold Session Stats
     val peakSpeed = MutableStateFlow(0f)
     val peakRpm = MutableStateFlow(0f)
@@ -121,6 +193,12 @@ object ObdManager {
         peakTransPan.value = transPanFloat.value
         peakTransTC.value = transTCFloat.value
         peakCoolant.value = coolantFloat.value
+        peakOil.value = oilFloat.value
+        peakCat.value = catFloat.value
+
+        peakOil.value = oilFloat.value
+        peakCat.value = catFloat.value
+
     }
 
     private fun checkWarnings() {
@@ -375,6 +453,129 @@ object ObdManager {
         }
     }
 
+    
+    private fun parseMap(hexResponse: String) {
+        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
+        val idx = clean.indexOf("410B")
+        if (idx != -1 && clean.length >= idx + 6) {
+            val a = clean.substring(idx + 4, idx + 6).toInt(16)
+            mapFloat.value = a * 0.145038f // kPa to psi
+        }
+    }
+    private fun parseStft(hexResponse: String) {
+        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
+        val idx = clean.indexOf("4106")
+        if (idx != -1 && clean.length >= idx + 6) {
+            val a = clean.substring(idx + 4, idx + 6).toInt(16)
+            stftFloat.value = (a - 128) * 100f / 128f
+        }
+    }
+    private fun parseLtft(hexResponse: String) {
+        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
+        val idx = clean.indexOf("4107")
+        if (idx != -1 && clean.length >= idx + 6) {
+            val a = clean.substring(idx + 4, idx + 6).toInt(16)
+            ltftFloat.value = (a - 128) * 100f / 128f
+        }
+    }
+    private fun parseAmbient(hexResponse: String) {
+        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
+        val idx = clean.indexOf("4146")
+        if (idx != -1 && clean.length >= idx + 6) {
+            val a = clean.substring(idx + 4, idx + 6).toInt(16)
+            val c = a - 40f
+            ambientFloat.value = (c * 9f/5f) + 32f
+        }
+    }
+    private fun parseFuelPress(hexResponse: String) {
+        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
+        val idx = clean.indexOf("410A")
+        if (idx != -1 && clean.length >= idx + 6) {
+            val a = clean.substring(idx + 4, idx + 6).toInt(16)
+            fuelPressFloat.value = (a * 3) * 0.145038f
+        }
+    }
+    private fun parseBaro(hexResponse: String) {
+        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
+        val idx = clean.indexOf("4133")
+        if (idx != -1 && clean.length >= idx + 6) {
+            val a = clean.substring(idx + 4, idx + 6).toInt(16)
+            baroFloat.value = a * 0.145038f
+        }
+    }
+    private fun parseOil(hexResponse: String) {
+        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
+        val idx = clean.indexOf("415C")
+        if (idx != -1 && clean.length >= idx + 6) {
+            val a = clean.substring(idx + 4, idx + 6).toInt(16)
+            val c = a - 40f
+            val f = (c * 9f/5f) + 32f
+            oilFloat.value = f
+            if (f > peakOil.value) peakOil.value = f
+        }
+    }
+    
+    private fun parseAfr(hexResponse: String) {
+        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
+        val idx = clean.indexOf("4144")
+        if (idx != -1 && clean.length >= idx + 8) {
+            val a = clean.substring(idx + 4, idx + 6).toInt(16)
+            val b = clean.substring(idx + 6, idx + 8).toInt(16)
+            val ratio = ((a * 256) + b) / 32768f
+            afrFloat.value = ratio * 14.7f
+        }
+    }
+    private fun parseO2(hexResponse: String, flow: MutableStateFlow<Float>) {
+        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
+        val idx = clean.indexOf("411") // Matches 4114 or 4118
+        if (idx != -1 && clean.length >= idx + 6) {
+            val a = clean.substring(idx + 4, idx + 6).toInt(16)
+            flow.value = a / 200f
+        }
+    }
+    private fun parseRunTime(hexResponse: String) {
+        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
+        val idx = clean.indexOf("411F")
+        if (idx != -1 && clean.length >= idx + 8) {
+            val a = clean.substring(idx + 4, idx + 6).toInt(16)
+            val b = clean.substring(idx + 6, idx + 8).toInt(16)
+            runTimeFloat.value = ((a * 256) + b) / 60f // In minutes
+        }
+    }
+    private fun parseTpms(hexResponse: String) {
+        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
+        val idx = clean.indexOf("612A")
+        if (idx != -1 && clean.length >= idx + 12) {
+            try {
+                // Toyota TPMS varies wildly. Usually 4 bytes represent pressure in kPa * 0.25
+                val lf = clean.substring(idx + 4, idx + 6).toInt(16)
+                val rf = clean.substring(idx + 6, idx + 8).toInt(16)
+                val lr = clean.substring(idx + 8, idx + 10).toInt(16)
+                val rr = clean.substring(idx + 10, idx + 12).toInt(16)
+                
+                // Assuming standard conversion: (hex * 0.25) kPa to PSI = * 0.03625
+                tireLFFloat.value = lf * 0.25f * 0.145038f
+                tireRFFloat.value = rf * 0.25f * 0.145038f
+                tireLRFloat.value = lr * 0.25f * 0.145038f
+                tireRRFloat.value = rr * 0.25f * 0.145038f
+            } catch(e:Exception){}
+        }
+    }
+
+    private fun parseCat(hexResponse: String) {
+        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
+        val idx = clean.indexOf("413C")
+        if (idx != -1 && clean.length >= idx + 8) {
+            val a = clean.substring(idx + 4, idx + 6).toInt(16)
+            val b = clean.substring(idx + 6, idx + 8).toInt(16)
+            val c = ((a * 256) + b) / 10f - 40f
+            val f = (c * 9f/5f) + 32f
+            catFloat.value = f
+            if (f > peakCat.value) peakCat.value = f
+        }
+    }
+
+    
     private fun parseToyotaTransmissionTemps(hexResponse: String) {
         val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
         val idx = clean.indexOf("6182")

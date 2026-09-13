@@ -1,10 +1,74 @@
 [
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\activity_main.xml",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\activity_main.xml"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_powertrain.xml",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_powertrain.xml"
     },
     {
-        "merged": "com.autoscope.obd.app-mergeDebugResources-28:/layout/activity_main.xml",
-        "source": "com.autoscope.obd.app-main-31:/layout/activity_main.xml"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_chassis_top.xml",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_chassis_top.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_exhaust.xml",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_exhaust.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_ai_summary.xml",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_ai_summary.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_trip.xml",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_trip.xml"
+    },
+    {
+        "merged": "com.autoscope.obd.app-mergeDebugResources-28:/layout/page_settings.xml",
+        "source": "com.autoscope.obd.app-main-31:/layout/page_settings.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_intake_top.xml",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_intake_top.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_chassis_4_wheels.xml",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_chassis_4_wheels.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_engine_block.xml",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_engine_block.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_rear_axle.xml",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_rear_axle.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\activity_main.xml",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\activity_main.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_speedo.xml",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_speedo.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_front_suspension.xml",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_front_suspension.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_engine_front.xml",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_engine_front.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_truck_side.xml",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_truck_side.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_chassis.xml",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_chassis.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_graph.xml",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_graph.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_grid.xml",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_grid.xml"
     }
 ]

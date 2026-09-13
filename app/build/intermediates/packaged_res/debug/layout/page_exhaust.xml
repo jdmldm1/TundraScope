@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <ImageView android:id="@+id/ivExhaustBg" android:src="@drawable/tundra_frame" android:layout_width="0dp" android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        android:scaleType="fitCenter" android:alpha="0.8" android:layout_margin="16dp"/>
+
+    <com.autoscope.obd.TelemetryLineView android:id="@+id/telemetryLines" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <androidx.constraintlayout.widget.Guideline android:id="@+id/glFront" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" app:layout_constraintGuide_percent="0.15"/>
+    <androidx.constraintlayout.widget.Guideline android:id="@+id/glMid" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" app:layout_constraintGuide_percent="0.45"/>
+    <androidx.constraintlayout.widget.Guideline android:id="@+id/glRear" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" app:layout_constraintGuide_percent="0.85"/>
+    
+    <androidx.constraintlayout.widget.Guideline android:id="@+id/glTop" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" app:layout_constraintGuide_percent="0.25"/>
+    <androidx.constraintlayout.widget.Guideline android:id="@+id/glBot" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" app:layout_constraintGuide_percent="0.75"/>
+
+    <ImageView android:id="@+id/gaugeIat" android:layout_width="90dp" android:alpha="0.75" android:layout_height="90dp"
+        app:layout_constraintBottom_toTopOf="@+id/glTop" app:layout_constraintStart_toStartOf="@+id/glFront" app:layout_constraintEnd_toEndOf="@+id/glFront"/>
+    <ImageView android:id="@+id/gaugeMaf" android:layout_width="90dp" android:alpha="0.75" android:layout_height="90dp"
+        app:layout_constraintTop_toBottomOf="@+id/glBot" app:layout_constraintStart_toStartOf="@+id/glFront" app:layout_constraintEnd_toEndOf="@+id/glFront"/>
+
+    <ImageView android:id="@+id/gaugeThrottle" android:layout_width="90dp" android:alpha="0.75" android:layout_height="90dp"
+        app:layout_constraintBottom_toTopOf="@+id/glTop" app:layout_constraintStart_toStartOf="@+id/glMid" app:layout_constraintEnd_toEndOf="@+id/glMid"/>
+    <ImageView android:id="@+id/gaugeAfr" android:layout_width="90dp" android:alpha="0.75" android:layout_height="90dp"
+        app:layout_constraintTop_toBottomOf="@+id/glBot" app:layout_constraintStart_toStartOf="@+id/glMid" app:layout_constraintEnd_toEndOf="@+id/glMid"/>
+
+    <ImageView android:id="@+id/gaugeO2b1" android:layout_width="90dp" android:alpha="0.75" android:layout_height="90dp"
+        app:layout_constraintBottom_toTopOf="@+id/glTop" app:layout_constraintStart_toStartOf="@+id/glRear" app:layout_constraintEnd_toEndOf="@+id/glRear"/>
+    <ImageView android:id="@+id/gaugeCat" android:layout_width="90dp" android:alpha="0.75" android:layout_height="90dp"
+        app:layout_constraintTop_toBottomOf="@+id/glBot" app:layout_constraintStart_toStartOf="@+id/glRear" app:layout_constraintEnd_toEndOf="@+id/glRear"/>
+
+    <TextView
+        android:id="@+id/tvPageTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="4dp"
+        android:textColor="#FFFFFF"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:fontFamily="monospace"
+        android:background="#E6000000"
+        android:paddingHorizontal="32dp"
+        android:paddingVertical="8dp" />
+
+    <TextView
+        android:id="@+id/tvGlobalHud"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="16dp"
+        android:layout_marginStart="16dp"
+        android:textColor="#00FF00"
+        android:textSize="14sp"
+        android:fontFamily="monospace"
+        android:background="#99000000"
+        android:padding="8dp"
+        android:text="SPD: --\nRPM: ---\nGEAR: -\nLOAD: --%" />
+</androidx.constraintlayout.widget.ConstraintLayout>

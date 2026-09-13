@@ -1,102 +1,238 @@
 [
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_gauge_rpm.xml.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_gauge_rpm.xml"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_page_grid.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_grid.xml"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_launcher.png.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_launcher.png"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_activity_main.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\activity_main.xml"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_launcher_foreground.xml.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_launcher_foreground.xml"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable-nodpi_bg_engine_front.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable-nodpi\\bg_engine_front.png"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-xxxhdpi_ic_launcher.png.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-xxxhdpi\\ic_launcher.png"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_page_settings.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_settings.xml"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-xxhdpi_ic_launcher.png.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-xxhdpi\\ic_launcher.png"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable-nodpi_bg_vehicle_overview.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable-nodpi\\bg_vehicle_overview.png"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_gauge_trans.xml.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_gauge_trans.xml"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_page_chassis_4_wheels.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_chassis_4_wheels.xml"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_gauge_fuel.xml.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_gauge_fuel.xml"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_gauge_fuel.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_gauge_fuel.xml"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_gauge_coolant.xml.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_gauge_coolant.xml"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_page_speedo.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_speedo.xml"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-xhdpi_ic_launcher_round.png.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-xhdpi\\ic_launcher_round.png"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_page_engine_front.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_engine_front.xml"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_activity_main.xml.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\activity_main.xml"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_page_ai_summary.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_ai_summary.xml"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-xxhdpi_ic_launcher_round.png.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-xxhdpi\\ic_launcher_round.png"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-xhdpi_ic_launcher_round.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-xhdpi\\ic_launcher_round.png"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-anydpi-v26_ic_launcher_round.xml.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-anydpi-v26\\ic_launcher_round.xml"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_page_front_suspension.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_front_suspension.xml"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-anydpi-v26\\ic_launcher.xml"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-hdpi_ic_launcher_round.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-hdpi\\ic_launcher_round.png"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-hdpi_ic_launcher_round.png.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-hdpi\\ic_launcher_round.png"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_page_engine_block.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_engine_block.xml"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_gauge_battery.xml.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_gauge_battery.xml"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_page_intake_top.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_intake_top.xml"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\xml_automotive_app_desc.xml.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\xml\\automotive_app_desc.xml"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-xxhdpi_ic_launcher.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-xxhdpi\\ic_launcher.png"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-mdpi_ic_launcher.png.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-mdpi\\ic_launcher.png"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_page_chassis_top.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_chassis_top.xml"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_launcher_background.xml.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_launcher_background.xml"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable-nodpi_bg_chassis_4_wheels.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable-nodpi\\bg_chassis_4_wheels.png"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-xxxhdpi_ic_launcher_round.png.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-xxxhdpi\\ic_launcher_round.png"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_page_graph.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_graph.xml"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-hdpi_ic_launcher.png.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-hdpi\\ic_launcher.png"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable-nodpi_bg_engine_block.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable-nodpi\\bg_engine_block.png"
     },
     {
-        "merged": "com.autoscope.obd.app-merged_res-29:/layout_activity_main.xml.flat",
-        "source": "com.autoscope.obd.app-main-31:/layout/activity_main.xml"
+        "merged": "com.autoscope.obd.app-merged_res-29:/layout-land_activity_main.xml.flat",
+        "source": "com.autoscope.obd.app-main-31:/layout-land/activity_main.xml"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-mdpi_ic_launcher_round.png.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-mdpi\\ic_launcher_round.png"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable-nodpi_carbon_fiber.jpg.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable-nodpi\\carbon_fiber.jpg"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_gauge_speed.xml.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_gauge_speed.xml"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-anydpi-v26\\ic_launcher_round.xml"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-xhdpi_ic_launcher.png.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-xhdpi\\ic_launcher.png"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_page_exhaust.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_exhaust.xml"
     },
     {
-        "merged": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_launcher_round.png.flat",
-        "source": "C:\\Users\\Owner\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_launcher_round.png"
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable-nodpi_bg_intake_top.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable-nodpi\\bg_intake_top.png"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_gauge_battery.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_gauge_battery.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-xxxhdpi_ic_launcher_round.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-xxxhdpi\\ic_launcher_round.png"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_launcher_foreground.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_gauge_speed.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_gauge_speed.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable-nodpi_tundra_side.jpg.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable-nodpi\\tundra_side.jpg"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_gauge_trans.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_gauge_trans.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-xxxhdpi_ic_launcher.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-xxxhdpi\\ic_launcher.png"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable-nodpi_tundra_chassis_wheels.jpg.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable-nodpi\\tundra_chassis_wheels.jpg"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-hdpi_ic_launcher.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-hdpi\\ic_launcher.png"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\xml_automotive_app_desc.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\xml\\automotive_app_desc.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-xxhdpi_ic_launcher_round.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-xxhdpi\\ic_launcher_round.png"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-mdpi_ic_launcher_round.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-mdpi\\ic_launcher_round.png"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_launcher.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_launcher.png"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_launcher_round.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_launcher_round.png"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_bg_carbon_fiber.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\bg_carbon_fiber.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-xhdpi_ic_launcher.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-xhdpi\\ic_launcher.png"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_page_powertrain.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_powertrain.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_page_chassis.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_chassis.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable-nodpi_bg_rear_axle.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable-nodpi\\bg_rear_axle.png"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable-nodpi_bg_truck_side.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable-nodpi\\bg_truck_side.png"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable-nodpi_bg_truck_page_one.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable-nodpi\\bg_truck_page_one.png"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_page_trip.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_trip.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_gauge_coolant.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_gauge_coolant.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_gauge_rpm.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_gauge_rpm.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-anydpi-v26\\ic_launcher.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable-nodpi_bg_engine_page_two.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable-nodpi\\bg_engine_page_two.png"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable_ic_launcher_background.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable\\ic_launcher_background.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout-land_activity_main.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout-land\\activity_main.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_page_truck_side.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_truck_side.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable-nodpi_tundra_frame.jpg.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable-nodpi\\tundra_frame.jpg"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\mipmap-mdpi_ic_launcher.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\mipmap-mdpi\\ic_launcher.png"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\layout_page_rear_axle.xml.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_rear_axle.xml"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable-nodpi_bg_front_suspension.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable-nodpi\\bg_front_suspension.png"
+    },
+    {
+        "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-merged_res-29:\\drawable-nodpi_bg_chassis_top.png.flat",
+        "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\drawable-nodpi\\bg_chassis_top.png"
     }
 ]

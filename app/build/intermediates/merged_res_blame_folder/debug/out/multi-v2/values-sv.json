@@ -4,7 +4,7 @@
             "outputFile": "com.autoscope.obd.app-mergeDebugResources-27:/values-sv/values-sv.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\Owner\\.gradle\\caches\\8.13\\transforms\\8f5753ed9c7f59c38e9f47c03938110b\\transformed\\appcompat-1.6.0\\res\\values-sv\\values-sv.xml",
+                    "source": "C:\\Users\\JandL\\.gradle\\caches\\8.13\\transforms\\8f5753ed9c7f59c38e9f47c03938110b\\transformed\\appcompat-1.6.0\\res\\values-sv\\values-sv.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -21,7 +21,7 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\Owner\\.gradle\\caches\\8.13\\transforms\\e12a34e807ddbf2d9704c1a5473190d1\\transformed\\material-1.8.0\\res\\values-sv\\values-sv.xml",
+                    "source": "C:\\Users\\JandL\\.gradle\\caches\\8.13\\transforms\\e12a34e807ddbf2d9704c1a5473190d1\\transformed\\material-1.8.0\\res\\values-sv\\values-sv.xml",
                     "from": {
                         "startLines": "2,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -40,7 +40,7 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\Owner\\.gradle\\caches\\8.13\\transforms\\db0d2588f0272698c38a6abd6ba8863e\\transformed\\core-1.9.0\\res\\values-sv\\values-sv.xml",
+                    "source": "C:\\Users\\JandL\\.gradle\\caches\\8.13\\transforms\\db0d2588f0272698c38a6abd6ba8863e\\transformed\\core-1.9.0\\res\\values-sv\\values-sv.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",

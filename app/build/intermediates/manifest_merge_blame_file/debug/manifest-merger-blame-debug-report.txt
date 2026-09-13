@@ -8,160 +8,176 @@
 8        android:minSdkVersion="26"
 9        android:targetSdkVersion="33" />
 10
-11    <uses-permission android:name="android.permission.BLUETOOTH" />
-11-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:4:5-68
-11-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:4:22-65
-12    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
-12-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:5:5-74
-12-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:5:22-71
-13    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-13-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:6:5-76
-13-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:6:22-73
-14    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
-14-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:7:5-73
-14-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:7:22-70
-15    <uses-permission android:name="android.permission.VIBRATE" />
-15-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:8:5-66
-15-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:8:22-63
-16    <uses-permission
-16-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:9:5-106
-17        android:name="android.permission.ACCESS_FINE_LOCATION"
-17-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:9:22-76
-18        android:maxSdkVersion="30" />
-18-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:9:77-103
-19
-20    <queries>
-20-->[androidx.car.app:app:1.2.0] C:\Users\Owner\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:25:5-30:15
-21        <provider
-21-->[androidx.car.app:app:1.2.0] C:\Users\Owner\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:26:9-29:43
-22            android:name="androidx.car.app.connection.provider"
-22-->[androidx.car.app:app:1.2.0] C:\Users\Owner\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:27:13-64
-23            android:authorities="androidx.car.app.connection" />
-23-->[androidx.car.app:app:1.2.0] C:\Users\Owner\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:28:13-62
-24    </queries>
-25
-26    <permission
-26-->[androidx.core:core:1.9.0] C:\Users\Owner\.gradle\caches\8.13\transforms\db0d2588f0272698c38a6abd6ba8863e\transformed\core-1.9.0\AndroidManifest.xml:22:5-24:47
-27        android:name="com.autoscope.obd.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-27-->[androidx.core:core:1.9.0] C:\Users\Owner\.gradle\caches\8.13\transforms\db0d2588f0272698c38a6abd6ba8863e\transformed\core-1.9.0\AndroidManifest.xml:23:9-81
-28        android:protectionLevel="signature" />
-28-->[androidx.core:core:1.9.0] C:\Users\Owner\.gradle\caches\8.13\transforms\db0d2588f0272698c38a6abd6ba8863e\transformed\core-1.9.0\AndroidManifest.xml:24:9-44
-29
-30    <uses-permission android:name="com.autoscope.obd.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
-30-->[androidx.core:core:1.9.0] C:\Users\Owner\.gradle\caches\8.13\transforms\db0d2588f0272698c38a6abd6ba8863e\transformed\core-1.9.0\AndroidManifest.xml:26:5-97
-30-->[androidx.core:core:1.9.0] C:\Users\Owner\.gradle\caches\8.13\transforms\db0d2588f0272698c38a6abd6ba8863e\transformed\core-1.9.0\AndroidManifest.xml:26:22-94
-31
-32    <application
-32-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:11:5-49:19
-33        android:allowBackup="true"
-33-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:12:9-35
-34        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
-34-->[androidx.core:core:1.9.0] C:\Users\Owner\.gradle\caches\8.13\transforms\db0d2588f0272698c38a6abd6ba8863e\transformed\core-1.9.0\AndroidManifest.xml:28:18-86
-35        android:debuggable="true"
-36        android:extractNativeLibs="false"
-37        android:icon="@mipmap/ic_launcher"
-37-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:13:9-43
-38        android:label="@string/app_name"
-38-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:15:9-41
-39        android:roundIcon="@mipmap/ic_launcher_round"
-39-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:14:9-54
-40        android:supportsRtl="true"
-40-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:16:9-35
-41        android:testOnly="true"
-42        android:theme="@style/Theme.AppCompat.Light.DarkActionBar" >
-42-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:17:9-67
+11    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+11-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:4:5-78
+11-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:4:22-75
+12    <uses-permission android:name="android.permission.BLUETOOTH" />
+12-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:5:5-68
+12-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:5:22-65
+13    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+13-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:6:5-74
+13-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:6:22-71
+14    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+14-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:7:5-76
+14-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:7:22-73
+15    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+15-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:8:5-73
+15-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:8:22-70
+16    <uses-permission android:name="android.permission.VIBRATE" />
+16-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:9:5-66
+16-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:9:22-63
+17    <uses-permission
+17-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:10:5-106
+18        android:name="android.permission.ACCESS_FINE_LOCATION"
+18-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:10:22-76
+19        android:maxSdkVersion="30" />
+19-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:10:77-103
+20
+21    <queries>
+21-->[androidx.car.app:app:1.2.0] C:\Users\JandL\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:25:5-30:15
+22        <provider
+22-->[androidx.car.app:app:1.2.0] C:\Users\JandL\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:26:9-29:43
+23            android:name="androidx.car.app.connection.provider"
+23-->[androidx.car.app:app:1.2.0] C:\Users\JandL\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:27:13-64
+24            android:authorities="androidx.car.app.connection" />
+24-->[androidx.car.app:app:1.2.0] C:\Users\JandL\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:28:13-62
+25    </queries>
+26
+27    <permission
+27-->[androidx.core:core:1.9.0] C:\Users\JandL\.gradle\caches\8.13\transforms\db0d2588f0272698c38a6abd6ba8863e\transformed\core-1.9.0\AndroidManifest.xml:22:5-24:47
+28        android:name="com.autoscope.obd.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+28-->[androidx.core:core:1.9.0] C:\Users\JandL\.gradle\caches\8.13\transforms\db0d2588f0272698c38a6abd6ba8863e\transformed\core-1.9.0\AndroidManifest.xml:23:9-81
+29        android:protectionLevel="signature" />
+29-->[androidx.core:core:1.9.0] C:\Users\JandL\.gradle\caches\8.13\transforms\db0d2588f0272698c38a6abd6ba8863e\transformed\core-1.9.0\AndroidManifest.xml:24:9-44
+30
+31    <uses-permission android:name="com.autoscope.obd.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+31-->[androidx.core:core:1.9.0] C:\Users\JandL\.gradle\caches\8.13\transforms\db0d2588f0272698c38a6abd6ba8863e\transformed\core-1.9.0\AndroidManifest.xml:26:5-97
+31-->[androidx.core:core:1.9.0] C:\Users\JandL\.gradle\caches\8.13\transforms\db0d2588f0272698c38a6abd6ba8863e\transformed\core-1.9.0\AndroidManifest.xml:26:22-94
+32
+33    <application
+33-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:12:5-56:19
+34        android:allowBackup="true"
+34-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:13:9-35
+35        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+35-->[androidx.core:core:1.9.0] C:\Users\JandL\.gradle\caches\8.13\transforms\db0d2588f0272698c38a6abd6ba8863e\transformed\core-1.9.0\AndroidManifest.xml:28:18-86
+36        android:debuggable="true"
+37        android:extractNativeLibs="false"
+38        android:icon="@mipmap/ic_launcher"
+38-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:14:9-43
+39        android:label="@string/app_name"
+39-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:16:9-41
+40        android:roundIcon="@mipmap/ic_launcher_round"
+40-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:15:9-54
+41        android:supportsRtl="true"
+41-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:17:9-35
+42        android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar" >
+42-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:18:9-77
 43        <activity
-43-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:19:9-30:20
+43-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:20:9-31:20
 44            android:name="com.autoscope.obd.MainActivity"
-44-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:20:13-58
+44-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:21:13-58
 45            android:exported="true"
-45-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:24:13-36
+45-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:25:13-36
 46            android:icon="@mipmap/ic_launcher"
-46-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:22:13-47
+46-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:23:13-47
 47            android:label="@string/app_name"
-47-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:21:13-45
+47-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:22:13-45
 48            android:roundIcon="@mipmap/ic_launcher_round" >
-48-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:23:13-58
+48-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:24:13-58
 49            <intent-filter>
-49-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:25:13-29:29
+49-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:26:13-30:29
 50                <action android:name="android.intent.action.MAIN" />
-50-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:26:17-69
-50-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:26:25-66
+50-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:27:17-69
+50-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:27:25-66
 51
 52                <category android:name="android.intent.category.LAUNCHER" />
-52-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:27:17-77
-52-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:27:27-74
+52-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:28:17-77
+52-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:28:27-74
 53                <category android:name="android.intent.category.DEFAULT" />
-53-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:28:17-76
-53-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:28:27-73
+53-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:29:17-76
+53-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:29:27-73
 54            </intent-filter>
 55        </activity>
 56
 57        <service
-57-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:32:9-39:19
+57-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:33:9-40:19
 58            android:name="com.autoscope.obd.AutoObdService"
-58-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:33:13-60
+58-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:34:13-60
 59            android:exported="true" >
-59-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:34:13-36
+59-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:35:13-36
 60            <intent-filter>
-60-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:35:13-38:29
+60-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:36:13-39:29
 61                <action android:name="androidx.car.app.CarAppService" />
-61-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:36:17-73
-61-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:36:25-70
+61-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:37:17-73
+61-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:37:25-70
 62
 63                <category android:name="androidx.car.app.category.IOT" />
-63-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:37:17-74
-63-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:37:27-71
+63-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:38:17-74
+63-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:38:27-71
 64            </intent-filter>
 65        </service>
 66
 67        <meta-data
-67-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:41:9-43:33
+67-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:42:9-44:33
 68            android:name="androidx.car.app.minCarApiLevel"
-68-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:42:13-59
+68-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:43:13-59
 69            android:value="1" />
-69-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:43:13-30
+69-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:44:13-30
 70        <meta-data
-70-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:45:9-47:59
+70-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:46:9-48:59
 71            android:name="com.google.android.gms.car.application"
-71-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:46:13-66
+71-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:47:13-66
 72            android:resource="@xml/automotive_app_desc" />
-72-->E:\code\AutoScope\app\src\main\AndroidManifest.xml:47:13-56
+72-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:48:13-56
 73
-74        <activity
-74-->[androidx.car.app:app:1.2.0] C:\Users\Owner\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:33:9-36:75
-75            android:name="androidx.car.app.CarAppPermissionActivity"
-75-->[androidx.car.app:app:1.2.0] C:\Users\Owner\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:34:13-69
-76            android:exported="false"
-76-->[androidx.car.app:app:1.2.0] C:\Users\Owner\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:35:13-37
-77            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-77-->[androidx.car.app:app:1.2.0] C:\Users\Owner\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:36:13-72
-78
-79        <receiver android:name="androidx.car.app.notification.CarAppNotificationBroadcastReceiver" />
-79-->[androidx.car.app:app:1.2.0] C:\Users\Owner\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:38:9-102
-79-->[androidx.car.app:app:1.2.0] C:\Users\Owner\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:38:19-99
-80
-81        <provider
-81-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Owner\.gradle\caches\8.13\transforms\7feefaa1e809d3f12c7bb02fcb068c69\transformed\emoji2-1.2.0\AndroidManifest.xml:24:9-32:20
-82            android:name="androidx.startup.InitializationProvider"
-82-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Owner\.gradle\caches\8.13\transforms\7feefaa1e809d3f12c7bb02fcb068c69\transformed\emoji2-1.2.0\AndroidManifest.xml:25:13-67
-83            android:authorities="com.autoscope.obd.androidx-startup"
-83-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Owner\.gradle\caches\8.13\transforms\7feefaa1e809d3f12c7bb02fcb068c69\transformed\emoji2-1.2.0\AndroidManifest.xml:26:13-68
-84            android:exported="false" >
-84-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Owner\.gradle\caches\8.13\transforms\7feefaa1e809d3f12c7bb02fcb068c69\transformed\emoji2-1.2.0\AndroidManifest.xml:27:13-37
-85            <meta-data
-85-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Owner\.gradle\caches\8.13\transforms\7feefaa1e809d3f12c7bb02fcb068c69\transformed\emoji2-1.2.0\AndroidManifest.xml:29:13-31:52
-86                android:name="androidx.emoji2.text.EmojiCompatInitializer"
-86-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Owner\.gradle\caches\8.13\transforms\7feefaa1e809d3f12c7bb02fcb068c69\transformed\emoji2-1.2.0\AndroidManifest.xml:30:17-75
-87                android:value="androidx.startup" />
-87-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Owner\.gradle\caches\8.13\transforms\7feefaa1e809d3f12c7bb02fcb068c69\transformed\emoji2-1.2.0\AndroidManifest.xml:31:17-49
-88            <meta-data
-88-->[androidx.lifecycle:lifecycle-process:2.4.1] C:\Users\Owner\.gradle\caches\8.13\transforms\2e223b70efc87e36778b6b347dc91c17\transformed\lifecycle-process-2.4.1\AndroidManifest.xml:31:13-33:52
-89                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
-89-->[androidx.lifecycle:lifecycle-process:2.4.1] C:\Users\Owner\.gradle\caches\8.13\transforms\2e223b70efc87e36778b6b347dc91c17\transformed\lifecycle-process-2.4.1\AndroidManifest.xml:32:17-78
-90                android:value="androidx.startup" />
-90-->[androidx.lifecycle:lifecycle-process:2.4.1] C:\Users\Owner\.gradle\caches\8.13\transforms\2e223b70efc87e36778b6b347dc91c17\transformed\lifecycle-process-2.4.1\AndroidManifest.xml:33:17-49
-91        </provider>
-92    </application>
-93
-94</manifest>
+74        <receiver
+74-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:51:9-55:20
+75            android:name="com.autoscope.obd.AutoStartReceiver"
+75-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:51:19-52
+76            android:exported="true" >
+76-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:51:53-76
+77            <intent-filter>
+77-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:52:13-54:29
+78                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+78-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:53:17-88
+78-->C:\Users\JandL\code\AutoScope OBD\app\src\main\AndroidManifest.xml:53:25-85
+79            </intent-filter>
+80        </receiver>
+81
+82        <activity
+82-->[androidx.car.app:app:1.2.0] C:\Users\JandL\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:33:9-36:75
+83            android:name="androidx.car.app.CarAppPermissionActivity"
+83-->[androidx.car.app:app:1.2.0] C:\Users\JandL\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:34:13-69
+84            android:exported="false"
+84-->[androidx.car.app:app:1.2.0] C:\Users\JandL\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:35:13-37
+85            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+85-->[androidx.car.app:app:1.2.0] C:\Users\JandL\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:36:13-72
+86
+87        <receiver android:name="androidx.car.app.notification.CarAppNotificationBroadcastReceiver" />
+87-->[androidx.car.app:app:1.2.0] C:\Users\JandL\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:38:9-102
+87-->[androidx.car.app:app:1.2.0] C:\Users\JandL\.gradle\caches\8.13\transforms\a6c184903d9a41a8d2fbf5bc43e88ab1\transformed\app-1.2.0\AndroidManifest.xml:38:19-99
+88
+89        <provider
+89-->[androidx.emoji2:emoji2:1.2.0] C:\Users\JandL\.gradle\caches\8.13\transforms\7feefaa1e809d3f12c7bb02fcb068c69\transformed\emoji2-1.2.0\AndroidManifest.xml:24:9-32:20
+90            android:name="androidx.startup.InitializationProvider"
+90-->[androidx.emoji2:emoji2:1.2.0] C:\Users\JandL\.gradle\caches\8.13\transforms\7feefaa1e809d3f12c7bb02fcb068c69\transformed\emoji2-1.2.0\AndroidManifest.xml:25:13-67
+91            android:authorities="com.autoscope.obd.androidx-startup"
+91-->[androidx.emoji2:emoji2:1.2.0] C:\Users\JandL\.gradle\caches\8.13\transforms\7feefaa1e809d3f12c7bb02fcb068c69\transformed\emoji2-1.2.0\AndroidManifest.xml:26:13-68
+92            android:exported="false" >
+92-->[androidx.emoji2:emoji2:1.2.0] C:\Users\JandL\.gradle\caches\8.13\transforms\7feefaa1e809d3f12c7bb02fcb068c69\transformed\emoji2-1.2.0\AndroidManifest.xml:27:13-37
+93            <meta-data
+93-->[androidx.emoji2:emoji2:1.2.0] C:\Users\JandL\.gradle\caches\8.13\transforms\7feefaa1e809d3f12c7bb02fcb068c69\transformed\emoji2-1.2.0\AndroidManifest.xml:29:13-31:52
+94                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+94-->[androidx.emoji2:emoji2:1.2.0] C:\Users\JandL\.gradle\caches\8.13\transforms\7feefaa1e809d3f12c7bb02fcb068c69\transformed\emoji2-1.2.0\AndroidManifest.xml:30:17-75
+95                android:value="androidx.startup" />
+95-->[androidx.emoji2:emoji2:1.2.0] C:\Users\JandL\.gradle\caches\8.13\transforms\7feefaa1e809d3f12c7bb02fcb068c69\transformed\emoji2-1.2.0\AndroidManifest.xml:31:17-49
+96            <meta-data
+96-->[androidx.lifecycle:lifecycle-process:2.4.1] C:\Users\JandL\.gradle\caches\8.13\transforms\2e223b70efc87e36778b6b347dc91c17\transformed\lifecycle-process-2.4.1\AndroidManifest.xml:31:13-33:52
+97                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+97-->[androidx.lifecycle:lifecycle-process:2.4.1] C:\Users\JandL\.gradle\caches\8.13\transforms\2e223b70efc87e36778b6b347dc91c17\transformed\lifecycle-process-2.4.1\AndroidManifest.xml:32:17-78
+98                android:value="androidx.startup" />
+98-->[androidx.lifecycle:lifecycle-process:2.4.1] C:\Users\JandL\.gradle\caches\8.13\transforms\2e223b70efc87e36778b6b347dc91c17\transformed\lifecycle-process-2.4.1\AndroidManifest.xml:33:17-49
+99        </provider>
+100    </application>
+101
+102</manifest>

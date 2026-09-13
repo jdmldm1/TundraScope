@@ -18,12 +18,15 @@ object GaugeRenderer {
         gear: String,
         rpm: Float,
         peakSpeedMph: Float = 0f,
-        isWarning: Boolean = false
+        isWarning: Boolean = false,
+        scale: Float = 1f
     ): Bitmap {
-        val size = 280
+        val baseSize = 280
+        val size = (baseSize * scale).toInt()
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val center = size / 2f
+        canvas.scale(scale, scale)
+        val center = baseSize / 2f
         val radius = center - 22f
 
         // 1. Dial Face (Dark Gunmetal with subtle radial gradient)
@@ -207,12 +210,15 @@ object GaugeRenderer {
         accentColor: Int,
         warningColor: Int? = null,
         isWarning: Boolean = false,
-        peakValue: Float? = null
+        peakValue: Float? = null,
+        scale: Float = 1f
     ): Bitmap {
-        val size = STD_SIZE
+        val baseSize = STD_SIZE
+        val size = (baseSize * scale).toInt()
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val center = size / 2f
+        canvas.scale(scale, scale)
+        val center = baseSize / 2f
         val radius = center - 22f
 
         val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -312,12 +318,15 @@ object GaugeRenderer {
     fun drawLaunchTimerGauge(
         timeSec: Float,
         stateText: String,
-        bestTimeSec: Float?
+        bestTimeSec: Float?,
+        scale: Float = 1f
     ): Bitmap {
-        val size = STD_SIZE
+        val baseSize = STD_SIZE
+        val size = (baseSize * scale).toInt()
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val center = size / 2f
+        canvas.scale(scale, scale)
+        val center = baseSize / 2f
 
         val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#15161A")
