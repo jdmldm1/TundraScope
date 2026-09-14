@@ -4,6 +4,10 @@
         "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_digital_garage.xml"
     },
     {
+        "merged": "com.autoscope.obd.app-mergeDebugResources-28:/layout/page_digital_garage.xml",
+        "source": "com.autoscope.obd.app-main-31:/layout/page_digital_garage.xml"
+    },
+    {
         "merged": "com.autoscope.obd.app-mergeDebugResources-28:/layout/page_chassis_top.xml",
         "source": "com.autoscope.obd.app-main-31:/layout/page_chassis_top.xml"
     },
@@ -22,6 +26,10 @@
     {
         "merged": "com.autoscope.obd.app-mergeDebugResources-28:/layout/page_intake_top.xml",
         "source": "com.autoscope.obd.app-main-31:/layout/page_intake_top.xml"
+    },
+    {
+        "merged": "com.autoscope.obd.app-mergeDebugResources-28:/layout/page_settings.xml",
+        "source": "com.autoscope.obd.app-main-31:/layout/page_settings.xml"
     },
     {
         "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_intake_top.xml",
@@ -44,6 +52,10 @@
         "source": "com.autoscope.obd.app-main-31:/layout/page_front_suspension.xml"
     },
     {
+        "merged": "com.autoscope.obd.app-mergeDebugResources-28:/layout/page_trip.xml",
+        "source": "com.autoscope.obd.app-main-31:/layout/page_trip.xml"
+    },
+    {
         "merged": "com.autoscope.obd.app-mergeDebugResources-28:/layout/page_engine_block.xml",
         "source": "com.autoscope.obd.app-main-31:/layout/page_engine_block.xml"
     },
@@ -60,6 +72,10 @@
         "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_truck_side.xml"
     },
     {
+        "merged": "com.autoscope.obd.app-mergeDebugResources-28:/layout/page_ai_summary.xml",
+        "source": "com.autoscope.obd.app-main-31:/layout/page_ai_summary.xml"
+    },
+    {
         "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_graph.xml",
         "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_graph.xml"
     },
@@ -68,8 +84,16 @@
         "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_chassis.xml"
     },
     {
+        "merged": "com.autoscope.obd.app-mergeDebugResources-28:/layout/page_speedo.xml",
+        "source": "com.autoscope.obd.app-main-31:/layout/page_speedo.xml"
+    },
+    {
         "merged": "com.autoscope.obd.app-mergeDebugResources-28:/layout/page_powertrain.xml",
         "source": "com.autoscope.obd.app-main-31:/layout/page_powertrain.xml"
+    },
+    {
+        "merged": "com.autoscope.obd.app-mergeDebugResources-28:/layout/page_graph.xml",
+        "source": "com.autoscope.obd.app-main-31:/layout/page_graph.xml"
     },
     {
         "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_powertrain.xml",
@@ -100,6 +124,10 @@
         "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\dialog_expanded_gauge.xml"
     },
     {
+        "merged": "com.autoscope.obd.app-mergeDebugResources-28:/layout/page_engine_vitals.xml",
+        "source": "com.autoscope.obd.app-main-31:/layout/page_engine_vitals.xml"
+    },
+    {
         "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_trip.xml",
         "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_trip.xml"
     },
@@ -126,6 +154,14 @@
     {
         "merged": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-mergeDebugResources-28:\\layout\\page_grid.xml",
         "source": "C:\\Users\\JandL\\.gradle\\daemon\\8.13\\com.autoscope.obd.app-main-31:\\layout\\page_grid.xml"
+    },
+    {
+        "merged": "com.autoscope.obd.app-mergeDebugResources-28:/layout/activity_main.xml",
+        "source": "com.autoscope.obd.app-main-31:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.autoscope.obd.app-mergeDebugResources-28:/layout/page_advanced_diag.xml",
+        "source": "com.autoscope.obd.app-main-31:/layout/page_advanced_diag.xml"
     },
     {
         "merged": "com.autoscope.obd.app-mergeDebugResources-28:/layout/page_engine_front.xml",

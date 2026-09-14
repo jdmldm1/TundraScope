@@ -3,7 +3,10 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="16dp"
+    android:paddingTop="0dp"
     android:background="#0A0B0E">
 
     <TextView
@@ -12,7 +15,7 @@
         android:layout_height="wrap_content"
         android:text="ENGINE VITALS &amp; O2"
         android:textColor="#00E5FF"
-        android:textSize="18sp"
+        android:textSize="16sp"
         android:textStyle="bold"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="16dp"
