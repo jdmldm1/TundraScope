@@ -53,6 +53,10 @@ object ObdManager {
                     tripDistanceMiles.value += dist
                     val fuel = dist / currentMpg
                     fuelUsedGallons.value += fuel
+                    
+                    try {
+                        MaintenanceManager.addTripMileage(dist)
+                    } catch (e: Exception) {}
                 } else {
                     liveMpg.value = 0f
                 }
@@ -170,7 +174,7 @@ object ObdManager {
     private var launchStartTime = 0L
     private var isTimingLaunch = false
 
-    private var isDemoRunning = false
+    var isDemoRunning = false
     private var pollThread: Thread? = null
 
     // Common Toyota Diagnostic Trouble Codes dictionary
@@ -728,6 +732,23 @@ object ObdManager {
                 loadFloat.value = load
                 batteryFloat.value = volts
                 fuelFloat.value = 73f
+                throttleFloat.value = (load * 0.85f).coerceIn(0f, 100f)
+                mapFloat.value = (4.5f + (load * 0.15f)).coerceIn(4f, 22f)
+                baroFloat.value = 14.5f
+                stftFloat.value = (Math.random() * 6 - 3).toFloat()
+                ltftFloat.value = (Math.random() * 4 - 2).toFloat()
+                afrFloat.value = 14.7f + (Math.random() * 0.4 - 0.2).toFloat()
+                catFloat.value = 800f + (speedVal * 4.5f).toFloat()
+                timingFloat.value = (Math.random() * 20 + 10).toFloat()
+                fuelPressFloat.value = (40f + Math.random() * 5).toFloat()
+                oilFloat.value = coolant.toFloat() + 15f
+                o2B1S1Float.value = (Math.random() * 0.8 + 0.1).toFloat()
+                o2B2S1Float.value = (Math.random() * 0.8 + 0.1).toFloat()
+                runTimeFloat.value += (0.25f / 60f)
+                tireLFFloat.value = 35f + (Math.random() * 1.5 - 0.75).toFloat()
+                tireRFFloat.value = 35f + (Math.random() * 1.5 - 0.75).toFloat()
+                tireLRFloat.value = 34f + (Math.random() * 1.5 - 0.75).toFloat()
+                tireRRFloat.value = 34f + (Math.random() * 1.5 - 0.75).toFloat()
 
                 // Track Peaks
                 if (speedVal.toFloat() > peakSpeed.value) peakSpeed.value = speedVal.toFloat()

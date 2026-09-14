@@ -43,8 +43,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContentView(R.layout.activity_main)
 
+        MaintenanceManager.init(this)
         checkPermissions()
 
         val mainContentLayout = findViewById<LinearLayout>(R.id.mainContentLayout)
@@ -94,8 +96,17 @@ class MainActivity : AppCompatActivity() {
         }
 
         demoButton?.setOnClickListener {
-            ObdManager.startDemoMode()
-            Toast.makeText(this, "Started Tundra 5.7L V8 Simulation", Toast.LENGTH_SHORT).show()
+            if (ObdManager.isDemoRunning) {
+                ObdManager.stopDemoMode()
+                demoButton.text = "START 5.7L V8 DEMO STREAM"
+                demoButton.backgroundTintList = android.content.res.ColorStateList.valueOf(0xFFD32F2F.toInt())
+                Toast.makeText(this, "Demo Mode Stopped", Toast.LENGTH_SHORT).show()
+            } else {
+                ObdManager.startDemoMode()
+                demoButton.text = "STOP DEMO STREAM"
+                demoButton.backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF9E9E9E.toInt())
+                Toast.makeText(this, "Started Tundra 5.7L V8 Simulation", Toast.LENGTH_SHORT).show()
+            }
         }
 
         connectButton?.setOnClickListener {
@@ -208,6 +219,7 @@ class MainActivity : AppCompatActivity() {
 
         val viewPagerGauges = findViewById<androidx.viewpager2.widget.ViewPager2>(R.id.viewPagerGauges)
         viewPagerGauges?.adapter = DashboardPagerAdapter(this)
+        viewPagerGauges?.setCurrentItem(5, false)
 
         val btnNightMode = findViewById<android.widget.ImageButton>(R.id.btnNightMode)
         btnNightMode?.setOnClickListener {
@@ -349,6 +361,29 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    fun showExpandedGaugeDialog(info: GaugeInfo) {
+        val dialog = android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+        dialog.setContentView(R.layout.dialog_expanded_gauge)
+        
+        val ivLarge = dialog.findViewById<ImageView>(R.id.ivLargeGauge)
+        var job: kotlinx.coroutines.Job? = null
+        
+        dialog.setOnShowListener {
+            job = CoroutineScope(Dispatchers.Main).launch {
+                info.flow.collect { v ->
+                    val display = if (info.unit == "FR") String.format("%.2f", v) else if (info.unit == "Volts" && info.max == 1f) String.format("%.2f", v) else if (info.unit == "RPM") String.format("%,d", v.toInt()) else if (info.unit.contains("Volts") || info.unit.contains("psi") || info.unit == "g/s" || info.unit == "Mins") String.format("%.1f", v) else "${v.toInt()}"
+                    ivLarge.setImageBitmap(GaugeRenderer.drawCircularGauge(value = v, min = info.min, max = info.max, unit = info.unit, displayValue = display, label = info.title, accentColor = android.graphics.Color.parseColor(info.colorHex), peakValue = info.peakFlow?.value))
+                }
+            }
+        }
+        
+        dialog.setOnDismissListener {
+            job?.cancel()
+        }
+        
+        ivLarge.setOnClickListener { dialog.dismiss() }
+        dialog.show()
+    }
 }
 
 
@@ -364,7 +399,7 @@ data class GaugeInfo(
 
 class DashboardPagerAdapter(val activity: MainActivity) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     override fun getItemViewType(position: Int) = position
-    override fun getItemCount() = 13
+    override fun getItemCount() = 16
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = android.view.LayoutInflater.from(parent.context)
@@ -382,6 +417,9 @@ class DashboardPagerAdapter(val activity: MainActivity) : RecyclerView.Adapter<R
             10 -> inflater.inflate(R.layout.page_graph, parent, false)
             11 -> inflater.inflate(R.layout.page_trip, parent, false)
             12 -> inflater.inflate(R.layout.page_settings, parent, false)
+            13 -> inflater.inflate(R.layout.page_digital_garage, parent, false)
+            14 -> inflater.inflate(R.layout.page_advanced_diag, parent, false)
+            15 -> inflater.inflate(R.layout.page_engine_vitals, parent, false)
             else -> inflater.inflate(R.layout.page_speedo, parent, false)
         }
         return object : RecyclerView.ViewHolder(view) {}
@@ -391,6 +429,10 @@ class DashboardPagerAdapter(val activity: MainActivity) : RecyclerView.Adapter<R
         val view = holder.itemView
         fun bind(id: Int, info: GaugeInfo) {
             val iv = view.findViewById<ImageView>(id) ?: return
+            
+            iv.setOnClickListener {
+                activity.showExpandedGaugeDialog(info)
+            }
             
             CoroutineScope(Dispatchers.Main).launch {
                 kotlinx.coroutines.flow.combine(info.flow, ObdManager.sweepProgress) { realVal, sweep ->
@@ -410,7 +452,7 @@ class DashboardPagerAdapter(val activity: MainActivity) : RecyclerView.Adapter<R
             }
         }
         
-        val titles = arrayOf("PRIMARY TELEMETRY", "ENGINE FRONT VIEW", "CHASSIS TOP-DOWN", "POWERTRAIN SIDE PROFILE", "SUSPENSION & WHEELS", "ENGINE BLOCK DIAGNOSTICS", "REAR AXLE & EXHAUST", "FRONT DIFFERENTIAL & BRAKES", "INTAKE & MANIFOLD", "SYSTEM HEALTH LOG", "LIVE TELEMETRY GRAPH", "TRIP COMPUTER", "SYSTEM CONFIGURATION")
+        val titles = arrayOf("DASHBOARD", "INTAKE", "AIR FLOW", "THROTTLE SENSORS", "TIRE PRESSURE", "POWERTRAIN AND FUEL", "REAR AXLE & EXHAUST", "FRONT DIFFERENTIAL & BRAKES", "INTAKE & MANIFOLD", "AI ANALYSIS", "LIVE TELEMETRY GRAPH", "TRIP COMPUTER", "SYSTEM CONFIGURATION", "DIGITAL GARAGE", "ADVANCED DIAGNOSTICS", "OFF-ROAD & ENGINE VITALS")
         view.findViewById<TextView>(R.id.tvPageTitle)?.text = titles.getOrElse(position) { "VEHICLE DIAGNOSTICS" }
         
         val tvGlobalHud = view.findViewById<TextView>(R.id.tvGlobalHud)
@@ -419,7 +461,7 @@ class DashboardPagerAdapter(val activity: MainActivity) : RecyclerView.Adapter<R
                 kotlinx.coroutines.flow.combine(ObdManager.speedFloat, ObdManager.rpmFloat) { s, r -> Pair(s, r) }
                 .collect { (s, r) ->
                     tvGlobalHud.setTextColor(if (ObdManager.isNightMode.value) android.graphics.Color.parseColor("#B71C1C") else android.graphics.Color.parseColor(ObdManager.accentColorHex.value))
-                    tvGlobalHud.text = "SPD: ${s.toInt()} MPH\nRPM: ${r.toInt()}\nGEAR: ${ObdManager.currentGear.value}\nLOAD: ${ObdManager.loadFloat.value.toInt()}%"
+                    tvGlobalHud.text = "SPD: ${s.toInt()} | RPM: ${r.toInt()} | GEAR: ${ObdManager.currentGear.value} | LOAD: ${ObdManager.loadFloat.value.toInt()}%"
                 }
             }
         }
@@ -527,7 +569,8 @@ class DashboardPagerAdapter(val activity: MainActivity) : RecyclerView.Adapter<R
                                       "[ ENGINE LOAD ]  : $loadStatus (${ObdManager.loadFloat.value.toInt()}%)\n" +
                                       "[ TRANSMISSION ] : Nominal (${ObdManager.transPanFloat.value.toInt()} °F)\n" +
                                       "[ BATTERY ]      : Stable (${String.format("%.1f", ObdManager.batteryFloat.value)}V)\n\n" +
-                                      if (coolant > 220) "> CTION REQUIRED: Monitor engine temperatures closely." else "> ALL PRIMARY SYSTEMS FUNCTIONING WITHIN SFE PARAMETERS."
+                                      "> PREDICTIVE MAINTENANCE:\n" +
+                                      MaintenanceManager.getPredictiveAnalysis()
                             tvAiLog?.text = log
                         }
                     }
@@ -603,6 +646,83 @@ class DashboardPagerAdapter(val activity: MainActivity) : RecyclerView.Adapter<R
                     } else {
                         ObdManager.isLogging.value = false
                     }
+                }
+            }
+            13 -> {
+                val tvTotal = view.findViewById<TextView>(R.id.tvTotalMileage)
+                val tvOil = view.findViewById<TextView>(R.id.tvOilStatus)
+                val tvTire = view.findViewById<TextView>(R.id.tvTireStatus)
+                val tvTrans = view.findViewById<TextView>(R.id.tvTransStatus)
+
+                CoroutineScope(Dispatchers.Main).launch {
+                    MaintenanceManager.totalMileage.collect { tvTotal?.text = String.format("Odometer: %,.0f miles", it) }
+                }
+                CoroutineScope(Dispatchers.Main).launch {
+                    MaintenanceManager.milesUntilOilChange.collect { tvOil?.text = String.format("Oil Change in:\n%,.0f miles", it) }
+                }
+                CoroutineScope(Dispatchers.Main).launch {
+                    MaintenanceManager.milesUntilTireRotation.collect { tvTire?.text = String.format("Tire Rotation in:\n%,.0f miles", it) }
+                }
+                CoroutineScope(Dispatchers.Main).launch {
+                    MaintenanceManager.milesUntilTransFluid.collect { tvTrans?.text = String.format("Trans Fluid in:\n%,.0f miles", it) }
+                }
+
+                view.findViewById<Button>(R.id.btnResetOil)?.setOnClickListener { MaintenanceManager.resetOilChange() }
+                view.findViewById<Button>(R.id.btnResetTires)?.setOnClickListener { MaintenanceManager.resetTireRotation() }
+                view.findViewById<Button>(R.id.btnResetTrans)?.setOnClickListener { MaintenanceManager.resetTransFluid() }
+            }
+            14 -> {
+                val tvStft = view.findViewById<TextView>(R.id.tvStft)
+                val tvLtft = view.findViewById<TextView>(R.id.tvLtft)
+                val tvAfr = view.findViewById<TextView>(R.id.tvAfr)
+                val tvThrottle = view.findViewById<TextView>(R.id.tvThrottle)
+                val tvMap = view.findViewById<TextView>(R.id.tvMap)
+                val tvBaro = view.findViewById<TextView>(R.id.tvBaro)
+
+                CoroutineScope(Dispatchers.Main).launch {
+                    ObdManager.stftFloat.collect { tvStft?.text = String.format("%.1f%%", it) }
+                }
+                CoroutineScope(Dispatchers.Main).launch {
+                    ObdManager.ltftFloat.collect { tvLtft?.text = String.format("%.1f%%", it) }
+                }
+                CoroutineScope(Dispatchers.Main).launch {
+                    ObdManager.afrFloat.collect { tvAfr?.text = String.format("%.1f", it) }
+                }
+                CoroutineScope(Dispatchers.Main).launch {
+                    ObdManager.throttleFloat.collect { tvThrottle?.text = String.format("%.0f%%", it) }
+                }
+                CoroutineScope(Dispatchers.Main).launch {
+                    ObdManager.mapFloat.collect { tvMap?.text = String.format("%.1f psi", it) }
+                }
+                CoroutineScope(Dispatchers.Main).launch {
+                    ObdManager.baroFloat.collect { tvBaro?.text = String.format("%.1f psi", it) }
+                }
+            }
+            15 -> {
+                val tvOil = view.findViewById<TextView>(R.id.tvOilTemp)
+                val tvFuelPress = view.findViewById<TextView>(R.id.tvFuelPress)
+                val tvTiming = view.findViewById<TextView>(R.id.tvTiming)
+                val tvRunTime = view.findViewById<TextView>(R.id.tvRunTime)
+                val tvO2B1 = view.findViewById<TextView>(R.id.tvO2B1)
+                val tvO2B2 = view.findViewById<TextView>(R.id.tvO2B2)
+
+                CoroutineScope(Dispatchers.Main).launch {
+                    ObdManager.oilFloat.collect { tvOil?.text = String.format("%.0f°", it) }
+                }
+                CoroutineScope(Dispatchers.Main).launch {
+                    ObdManager.fuelPressFloat.collect { tvFuelPress?.text = String.format("%.1f psi", it) }
+                }
+                CoroutineScope(Dispatchers.Main).launch {
+                    ObdManager.timingFloat.collect { tvTiming?.text = String.format("%.1f°", it) }
+                }
+                CoroutineScope(Dispatchers.Main).launch {
+                    ObdManager.runTimeFloat.collect { tvRunTime?.text = String.format("%.0f min", it) }
+                }
+                CoroutineScope(Dispatchers.Main).launch {
+                    ObdManager.o2B1S1Float.collect { tvO2B1?.text = String.format("%.2f V", it) }
+                }
+                CoroutineScope(Dispatchers.Main).launch {
+                    ObdManager.o2B2S1Float.collect { tvO2B2?.text = String.format("%.2f V", it) }
                 }
             }
         }

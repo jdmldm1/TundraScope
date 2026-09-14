@@ -339,16 +339,37 @@ class DashboardScreen(carContext: CarContext) : Screen(carContext) {
                     }
                     .build()
             )
+            .addAction(
+                Action.Builder()
+                    .setTitle("Garage")
+                    .setOnClickListener {
+                        screenManager.push(MaintenanceScreen(carContext))
+                    }
+                    .build()
+            )
             .build()
 
-        val title = if (warningActive) {
-            "⚠️ $warningText"
-        } else {
-            when (viewMode) {
-                0 -> "Tundra Cockpit • Towing & Drivetrain"
-                1 -> "Tundra Cockpit • TRD Sport & Track"
-                else -> "Tundra Cockpit • Overland & Trail"
-            }
+        if (warningActive) {
+            return MessageTemplate.Builder(warningText)
+                .setTitle("⚠️ VEHICLE WARNING")
+                .setIcon(CarIcon.ERROR)
+                .setHeaderAction(Action.APP_ICON)
+                .addAction(
+                    Action.Builder()
+                        .setTitle("Dismiss")
+                        .setOnClickListener {
+                             // We don't have a way to easily dismiss the backend warning without fixing the temp, 
+                             // but we can just let it clear itself when temps drop.
+                        }
+                        .build()
+                )
+                .build()
+        }
+
+        val title = when (viewMode) {
+            0 -> "Tundra Cockpit • Towing & Drivetrain"
+            1 -> "Tundra Cockpit • TRD Sport & Track"
+            else -> "Tundra Cockpit • Overland & Trail"
         }
 
         return GridTemplate.Builder()
