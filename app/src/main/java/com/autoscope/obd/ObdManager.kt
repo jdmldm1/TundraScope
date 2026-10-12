@@ -379,74 +379,37 @@ object ObdManager {
     }
 
     private fun parseRpm(hexResponse: String) {
-        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
-        val idx = clean.indexOf("410C")
-        if (idx != -1 && clean.length >= idx + 8) {
-            val a = clean.substring(idx + 4, idx + 6).toInt(16)
-            val b = clean.substring(idx + 6, idx + 8).toInt(16)
-            val r = ((a * 256) + b) / 4f
-            rpmFloat.value = r
-            if (r > peakRpm.value) peakRpm.value = r
-            _engineRpm.value = String.format("%,d RPM", r.toInt())
-        }
+        val r = ObdDecoder.rpm(hexResponse) ?: return
+        rpmFloat.value = r
+        if (r > peakRpm.value) peakRpm.value = r
+        _engineRpm.value = String.format("%,d RPM", r.toInt())
     }
 
     private fun parseSpeed(hexResponse: String) {
-        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
-        val idx = clean.indexOf("410D")
-        if (idx != -1 && clean.length >= idx + 6) {
-            val kmh = clean.substring(idx + 4, idx + 6).toInt(16)
-            val mph = (kmh * 0.621371f)
-            speedFloat.value = mph
-            if (mph > peakSpeed.value) peakSpeed.value = mph
-            _speed.value = "${mph.toInt()} MPH"
-
-            // Estimate gear based on 6-speed AB60E/F ratios
-            _currentGear.value = when {
-                mph < 0.5f -> "Park/Stop"
-                mph < 14f -> "1st"
-                mph < 26f -> "2nd"
-                mph < 38f -> "3rd"
-                mph < 48f -> "4th"
-                mph < 58f -> "5th"
-                else -> "6th OD"
-            }
-        }
+        val mph = ObdDecoder.speedMph(hexResponse) ?: return
+        speedFloat.value = mph
+        if (mph > peakSpeed.value) peakSpeed.value = mph
+        _speed.value = "${mph.toInt()} MPH"
+        _currentGear.value = ObdDecoder.gearForMph(mph)
     }
 
     private fun parseCoolant(hexResponse: String) {
-        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
-        val idx = clean.indexOf("4105")
-        if (idx != -1 && clean.length >= idx + 6) {
-            val a = clean.substring(idx + 4, idx + 6).toInt(16)
-            val tempC = a - 40f
-            val tempF = (tempC * 9f / 5f) + 32f
-            coolantFloat.value = tempF
-            if (tempF > peakCoolant.value) peakCoolant.value = tempF
-            _coolantTemp.value = "${tempF.toInt()}°F"
-        }
+        val tempF = ObdDecoder.coolantF(hexResponse) ?: return
+        coolantFloat.value = tempF
+        if (tempF > peakCoolant.value) peakCoolant.value = tempF
+        _coolantTemp.value = "${tempF.toInt()}°F"
     }
 
     private fun parseLoad(hexResponse: String) {
-        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
-        val idx = clean.indexOf("4104")
-        if (idx != -1 && clean.length >= idx + 6) {
-            val a = clean.substring(idx + 4, idx + 6).toInt(16)
-            val pct = (a * 100f) / 255f
-            loadFloat.value = pct
-            _engineLoad.value = "${pct.toInt()}%"
-        }
+        val pct = ObdDecoder.engineLoadPercent(hexResponse) ?: return
+        loadFloat.value = pct
+        _engineLoad.value = "${pct.toInt()}%"
     }
 
     private fun parseFuel(hexResponse: String) {
-        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
-        val idx = clean.indexOf("412F")
-        if (idx != -1 && clean.length >= idx + 6) {
-            val a = clean.substring(idx + 4, idx + 6).toInt(16)
-            val pct = (a * 100f) / 255f
-            fuelFloat.value = pct
-            _fuelLevel.value = "${pct.toInt()}%"
-        }
+        val pct = ObdDecoder.fuelLevelPercent(hexResponse) ?: return
+        fuelFloat.value = pct
+        _fuelLevel.value = "${pct.toInt()}%"
     }
 
     private fun parseVoltage(voltStr: String) {
@@ -459,12 +422,7 @@ object ObdManager {
 
     
     private fun parseMap(hexResponse: String) {
-        val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
-        val idx = clean.indexOf("410B")
-        if (idx != -1 && clean.length >= idx + 6) {
-            val a = clean.substring(idx + 4, idx + 6).toInt(16)
-            mapFloat.value = a * 0.145038f // kPa to psi
-        }
+        mapFloat.value = ObdDecoder.manifoldPressurePsi(hexResponse) ?: return
     }
     private fun parseStft(hexResponse: String) {
         val clean = hexResponse.replace(Regex("[^A-F0-9]"), "")
