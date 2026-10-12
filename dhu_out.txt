@@ -1,5 +1,0 @@
-Android Auto - Desktop Head Unit
-  Build: 2022-03-30-438482292
-  Version: 2.0-windows
-
-> 

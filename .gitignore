@@ -1,0 +1,23 @@
+# Gradle / Android build output
+.gradle/
+build/
+*/build/
+.cxx/
+captures/
+*.apk
+*.aab
+
+# Machine-specific
+local.properties
+.idea/
+*.iml
+
+# Signing material
+*.jks
+*.keystore
+
+# Logs and scratch captures
+*.log
+logcat.txt
+dhu_*.txt
+.DS_Store
