@@ -39,5 +39,6 @@
             <TextView android:id="@+id/tvDistance" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textColor="#FFC107" android:textSize="36sp" android:fontFamily="monospace" android:textStyle="bold" android:text="0.00\nMILES" />
             <TextView android:id="@+id/tvFuelUsed" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textColor="#FF9800" android:textSize="36sp" android:fontFamily="monospace" android:textStyle="bold" android:text="0.00\nGAL USED" />
         </LinearLayout>
+        <TextView android:id="@+id/tvRange" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="#FFFFFF" android:textSize="20sp" android:fontFamily="monospace" android:textStyle="bold" android:text="RANGE: --" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

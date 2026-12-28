@@ -52,4 +52,37 @@
         app:layout_constraintEnd_toStartOf="@+id/btnNightMode"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <ImageButton
+        android:id="@+id/btnPages"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_alignParentTop="true"
+        android:layout_toStartOf="@+id/btnBluetooth"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="8dp"
+        android:background="#66000000"
+        android:contentDescription="@string/open_page"
+        android:src="@android:drawable/ic_menu_sort_by_size"
+        app:tint="#FFFFFF" />
+
+    <LinearLayout
+        android:id="@+id/warningBanner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_above="@+id/dimmerSeekBar"
+        android:background="#B71C1C"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvWarningMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
 </RelativeLayout>

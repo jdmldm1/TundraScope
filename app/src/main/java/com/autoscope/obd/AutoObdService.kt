@@ -14,6 +14,8 @@ class AutoObdService : CarAppService() {
     override fun onCreateSession(): Session {
         return object : Session() {
             override fun onCreateScreen(intent: Intent): Screen {
+                // The phone screen may never be opened on a drive, so connect from here too.
+                ObdConnectionService.start(carContext)
                 return DashboardScreen(carContext)
             }
         }

@@ -2,60 +2,26 @@ package com.autoscope.obd
 
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
-import androidx.car.app.model.*
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import androidx.car.app.model.Action
+import androidx.car.app.model.Pane
+import androidx.car.app.model.PaneTemplate
+import androidx.car.app.model.Row
+import androidx.car.app.model.Template
 
 class MaintenanceScreen(carContext: CarContext) : Screen(carContext) {
-    
-    private var totalMiles = 0f
-    private var oilMiles = 0f
-    private var tireMiles = 0f
-    private var transMiles = 0f
-    
-    init {
-        val scope = CoroutineScope(Dispatchers.Main)
-        scope.launch { MaintenanceManager.totalMileage.collect { totalMiles = it; invalidate() } }
-        scope.launch { MaintenanceManager.milesUntilOilChange.collect { oilMiles = it; invalidate() } }
-        scope.launch { MaintenanceManager.milesUntilTireRotation.collect { tireMiles = it; invalidate() } }
-        scope.launch { MaintenanceManager.milesUntilTransFluid.collect { transMiles = it; invalidate() } }
-    }
 
     override fun onGetTemplate(): Template {
-        val paneBuilder = Pane.Builder()
-        
-        paneBuilder.addRow(
-            Row.Builder()
-                .setTitle("Odometer")
-                .addText(String.format("%,.0f miles", totalMiles))
-                .build()
-        )
-        
-        paneBuilder.addRow(
-            Row.Builder()
-                .setTitle("Engine Oil Change")
-                .addText(if (oilMiles < 0) "OVERDUE by %,.0f miles".format(-oilMiles) else "Due in %,.0f miles".format(oilMiles))
-                .build()
-        )
-        
-        paneBuilder.addRow(
-            Row.Builder()
-                .setTitle("Tire Rotation")
-                .addText(if (tireMiles < 0) "OVERDUE by %,.0f miles".format(-tireMiles) else "Due in %,.0f miles".format(tireMiles))
-                .build()
-        )
-        
-        paneBuilder.addRow(
-            Row.Builder()
-                .setTitle("Transmission Fluid")
-                .addText(if (transMiles < 0) "OVERDUE by %,.0f miles".format(-transMiles) else "Due in %,.0f miles".format(transMiles))
-                .build()
-        )
-
-        return PaneTemplate.Builder(paneBuilder.build())
-            .setTitle("Digital Garage")
-            .setHeaderAction(Action.BACK)
+        val pane = Pane.Builder()
+            .addRow(row("Odometer", "%,.0f miles".format(MaintenanceManager.totalMileage.value)))
+            .addRow(row("Engine Oil Change", due(MaintenanceManager.milesUntilOilChange.value)))
+            .addRow(row("Tire Rotation", due(MaintenanceManager.milesUntilTireRotation.value)))
+            .addRow(row("Transmission Fluid", due(MaintenanceManager.milesUntilTransFluid.value)))
             .build()
+        return PaneTemplate.Builder(pane).setTitle("Digital Garage").setHeaderAction(Action.BACK).build()
     }
+
+    private fun row(title: String, text: String) = Row.Builder().setTitle(title).addText(text).build()
+
+    private fun due(miles: Float) =
+        if (miles < 0) "OVERDUE by %,.0f miles".format(-miles) else "Due in %,.0f miles".format(miles)
 }

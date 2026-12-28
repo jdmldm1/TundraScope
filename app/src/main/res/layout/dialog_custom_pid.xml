@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="8dp">
+
+        <EditText android:id="@+id/etName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/pid_name" android:inputType="text" />
+        <EditText android:id="@+id/etHeader" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/pid_header" android:inputType="textCapCharacters|textNoSuggestions" />
+        <EditText android:id="@+id/etRequest" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/pid_request" android:inputType="textCapCharacters|textNoSuggestions" />
+        <EditText android:id="@+id/etFormula" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/pid_formula" android:inputType="textCapCharacters|textNoSuggestions" />
+        <EditText android:id="@+id/etBefore" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/pid_before" android:inputType="textCapCharacters|textNoSuggestions" />
+        <EditText android:id="@+id/etAfter" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/pid_after" android:inputType="textCapCharacters|textNoSuggestions" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/pid_unit" />
+        <Spinner android:id="@+id/spUnit" android:layout_width="match_parent" android:layout_height="48dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/pid_target" />
+        <Spinner android:id="@+id/spTarget" android:layout_width="match_parent" android:layout_height="48dp" />
+        <CheckBox android:id="@+id/cbEnabled" android:layout_width="wrap_content" android:layout_height="48dp" android:text="@string/pid_enabled" />
+        <Button android:id="@+id/btnTestPid" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pid_test" />
+        <TextView android:id="@+id/tvTestResult" android:layout_width="match_parent" android:layout_height="wrap_content" android:textIsSelectable="true" />
+    </LinearLayout>
+</ScrollView>

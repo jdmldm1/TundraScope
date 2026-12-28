@@ -8,6 +8,10 @@ object GaugeRenderer {
 
     private const val STD_SIZE = 240
 
+    /** Position along the dial. No data sits at zero. */
+    private fun fraction(value: Float, min: Float, max: Float) =
+        if (value.isNaN()) 0f else ((value - min) / (max - min)).coerceIn(0f, 1f)
+
     /**
      * Hero Cockpit Speedometer:
      * Prominent center dial featuring outer ticks, glowing electric sweep,
@@ -16,9 +20,9 @@ object GaugeRenderer {
     fun drawHeroSpeedometer(
         speedMph: Float,
         gear: String,
-        rpm: Float,
         peakSpeedMph: Float = 0f,
         isWarning: Boolean = false,
+        metric: Boolean = false,
         scale: Float = 1f
     ): Bitmap {
         val baseSize = 280
@@ -87,7 +91,7 @@ object GaugeRenderer {
         canvas.drawArc(oval, 135f, 270f, false, trackPaint)
 
         // 5. Electric Cyan Speed Sweep Arc
-        val pct = (speedMph / 120f).coerceIn(0f, 1f)
+        val pct = fraction(speedMph, 0f, 120f)
         val sweepAngle = 270f * pct
         if (sweepAngle > 0f) {
             val speedArcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -149,7 +153,7 @@ object GaugeRenderer {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("${speedMph.toInt()}", center, center + 6f, speedTextPaint)
+        canvas.drawText(Units.number(Quantity.SPEED, speedMph, metric), center, center + 6f, speedTextPaint)
 
         // 9. "MPH" Unit
         val mphPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -159,7 +163,7 @@ object GaugeRenderer {
             textAlign = Paint.Align.CENTER
             letterSpacing = 0.1f
         }
-        canvas.drawText("MPH", center, center + 26f, mphPaint)
+        canvas.drawText(Units.label(Quantity.SPEED, metric), center, center + 26f, mphPaint)
 
         // 10. Gear Pill Box at Bottom Center
         val pillRect = RectF(center - 46f, center + 50f, center + 46f, center + 78f)
@@ -243,7 +247,7 @@ object GaugeRenderer {
         }
         canvas.drawArc(oval, 135f, 270f, false, trackPaint)
 
-        val pct = ((value - min) / (max - min)).coerceIn(0f, 1f)
+        val pct = fraction(value, min, max)
         val sweepAngle = 270f * pct
         val arcColor = if (isWarning && warningColor != null) warningColor else accentColor
 
@@ -396,6 +400,47 @@ object GaugeRenderer {
         val bestStr = if (bestTimeSec != null) String.format("Best: %.2fs", bestTimeSec) else "Best: --"
         canvas.drawText(bestStr, center, center + 54f, bestPaint)
 
+        return bitmap
+    }
+
+    /** Horizon line that tilts with roll and moves with pitch. */
+    fun drawInclinometer(pitch: Float, roll: Float): Bitmap {
+        val size = STD_SIZE
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val c = size / 2f
+        val known = !pitch.isNaN() && !roll.isNaN()
+        val steep = known && (kotlin.math.abs(roll) > 25f || kotlin.math.abs(pitch) > 30f)
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#15161A") }
+        canvas.drawCircle(c, c, c - 2f, fill)
+
+        canvas.save()
+        canvas.clipPath(Path().apply { addCircle(c, c, c - 8f, Path.Direction.CW) })
+        if (known) {
+            // The truck stays still on screen, so the ground turns the opposite way.
+            canvas.rotate(-roll, c, c)
+            val horizon = c + pitch.coerceIn(-45f, 45f) * 2f
+            fill.color = Color.parseColor("#4E3B24")
+            canvas.drawRect(-c, horizon, size + c, size + c * 2, fill)
+            val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#FFD600"); strokeWidth = 4f }
+            canvas.drawLine(-c, horizon, size + c, horizon, line)
+        }
+        canvas.restore()
+
+        val bezel = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor(if (steep) "#FF1744" else "#00E5FF")
+            style = Paint.Style.STROKE
+            strokeWidth = 4f
+        }
+        canvas.drawCircle(c, c, c - 6f, bezel)
+        val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textSize = 30f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+        }
+        canvas.drawText("PITCH " + if (known) "%.0f°".format(pitch) else Units.NO_DATA, c, c - 14f, text)
+        canvas.drawText("ROLL " + if (known) "%.0f°".format(roll) else Units.NO_DATA, c, c + 36f, text)
         return bitmap
     }
 }

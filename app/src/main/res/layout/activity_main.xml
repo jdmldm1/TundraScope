@@ -215,7 +215,7 @@
                     android:id="@+id/tvTransPan"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="185°F"
+                    android:text="--"
                     android:textColor="#FFFFFF"
                     android:textSize="22sp"
                     android:textStyle="bold"/>
@@ -223,7 +223,7 @@
                     android:id="@+id/tvPeakPan"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Peak: 185°F"
+                    android:text="Peak: --"
                     android:textColor="#78909C"
                     android:textSize="11sp"/>
             </LinearLayout>
@@ -247,7 +247,7 @@
                     android:id="@+id/tvTransTC"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="192°F"
+                    android:text="--"
                     android:textColor="#FFFFFF"
                     android:textSize="22sp"
                     android:textStyle="bold"/>
@@ -255,7 +255,7 @@
                     android:id="@+id/tvPeakTC"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Peak: 192°F"
+                    android:text="Peak: --"
                     android:textColor="#78909C"
                     android:textSize="11sp"/>
             </LinearLayout>
@@ -279,7 +279,7 @@
                     android:id="@+id/tvCoolant"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="194°F"
+                    android:text="--"
                     android:textColor="#FFFFFF"
                     android:textSize="22sp"
                     android:textStyle="bold"/>
@@ -287,7 +287,7 @@
                     android:id="@+id/tvPeakCoolant"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Peak: 194°F"
+                    android:text="Peak: --"
                     android:textColor="#78909C"
                     android:textSize="11sp"/>
             </LinearLayout>
@@ -311,7 +311,7 @@
                     android:id="@+id/tvRpm"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="650 RPM"
+                    android:text="--"
                     android:textColor="#FFFFFF"
                     android:textSize="22sp"
                     android:textStyle="bold"/>
@@ -319,7 +319,7 @@
                     android:id="@+id/tvPeakRpm"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Peak: 650 RPM"
+                    android:text="Peak: --"
                     android:textColor="#78909C"
                     android:textSize="11sp"/>
             </LinearLayout>
@@ -343,14 +343,14 @@
                     android:id="@+id/tvBattery"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="14.1 V"
+                    android:text="--"
                     android:textColor="#FFFFFF"
                     android:textSize="22sp"
                     android:textStyle="bold"/>
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="System: Normal"
+                    android:text="Adapter reading"
                     android:textColor="#78909C"
                     android:textSize="11sp"/>
             </LinearLayout>
@@ -374,14 +374,14 @@
                     android:id="@+id/tvGearLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="1ST GEAR"
+                    android:text="--"
                     android:textColor="#FFFFFF"
                     android:textSize="22sp"
                     android:textStyle="bold"/>
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="AB60 6-Speed"
+                    android:text="Estimated from speed"
                     android:textColor="#78909C"
                     android:textSize="11sp"/>
             </LinearLayout>
@@ -409,6 +409,28 @@
             android:textSize="14sp"
             android:textStyle="bold"
             android:backgroundTint="#D32F2F"
+            android:layout_marginBottom="8dp"/>
+
+        <Button
+            android:id="@+id/btnTow"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/tow_mode"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#E65100"
+            android:layout_marginBottom="8dp"/>
+
+        <Button
+            android:id="@+id/btnPages"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:text="@string/more_pages"
+            android:textColor="#CFD8DC"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:backgroundTint="#21252F"
             android:layout_marginBottom="8dp"/>
 
         <Button

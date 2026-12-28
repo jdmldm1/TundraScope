@@ -31,14 +31,19 @@
         app:layout_constraintBottom_toBottomOf="parent">
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="UI ACCENT COLOR" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="24dp">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="8dp">
             <Button android:id="@+id/btnColorCyan" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CYAN" android:backgroundTint="#00E5FF" android:textColor="#000000" android:textStyle="bold" android:layout_marginEnd="8dp"/>
             <Button android:id="@+id/btnColorRed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="RED" android:backgroundTint="#FF5252" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="8dp"/>
             <Button android:id="@+id/btnColorGreen" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GREEN" android:backgroundTint="#00E676" android:textColor="#000000" android:textStyle="bold"/>
         </LinearLayout>
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MEASUREMENT UNITS" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
-        <Button android:id="@+id/btnToggleUnits" android:layout_width="250dp" android:layout_height="wrap_content" android:text="UNITS: IMPERIAL (MPH/F)" android:backgroundTint="#424242" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="24dp"/>
+        <Button android:id="@+id/btnToggleUnits" android:layout_width="250dp" android:layout_height="wrap_content" android:text="UNITS: IMPERIAL (MPH/F)" android:backgroundTint="#424242" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="8dp">
+            <Button android:id="@+id/btnVoice" android:layout_width="wrap_content" android:layout_height="wrap_content" android:backgroundTint="#424242" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="8dp"/>
+            <Button android:id="@+id/btnTank" android:layout_width="wrap_content" android:layout_height="wrap_content" android:backgroundTint="#424242" android:textColor="#FFFFFF" android:textStyle="bold"/>
+        </LinearLayout>
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TELEMETRY DATALOGGING" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
         <Button android:id="@+id/btnToggleLogging" android:layout_width="250dp" android:layout_height="wrap_content" android:text="START CSV DATALOG" android:backgroundTint="#D32F2F" android:textColor="#FFFFFF" android:textStyle="bold"/>

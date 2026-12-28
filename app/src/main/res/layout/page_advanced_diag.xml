@@ -89,7 +89,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="AIR FUEL RATIO"
+                android:text="COMMANDED AIR FUEL"
                 android:textColor="#E91E63"
                 android:textSize="11sp"
                 android:textStyle="bold"/>
