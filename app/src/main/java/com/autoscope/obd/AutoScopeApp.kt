@@ -88,16 +88,18 @@ private class AlertNotifier(private val context: Context) {
         if (alert.id == lastSpokenId && now - lastSpokenMs < 60_000) return
         lastSpokenId = alert.id
         lastSpokenMs = now
-        notify(alert)
-        if (AppSettings.voiceAlerts.value) speak(alert.spoken)
+        val demo = ObdManager.isDemo.value
+        notify(alert, demo)
+        if (AppSettings.voiceAlerts.value) speak(if (demo) "Demo. ${alert.spoken}" else alert.spoken)
     }
 
     @SuppressLint("MissingPermission")
-    private fun notify(alert: Alert) {
+    private fun notify(alert: Alert, demo: Boolean) {
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+        val title = if (alert.severity == Severity.CRITICAL) "Stop or ease off" else "Vehicle alert"
         val builder = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_gauge_trans)
-            .setContentTitle(if (alert.severity == Severity.CRITICAL) "Stop or ease off" else "Vehicle alert")
+            .setContentTitle(if (demo) "DEMO: $title" else title)
             .setContentText(alert.text)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(ObdConnectionService.openApp(context))

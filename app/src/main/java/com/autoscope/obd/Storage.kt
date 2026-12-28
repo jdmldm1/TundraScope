@@ -158,7 +158,7 @@ object CsvLogger {
         dir.mkdirs()
         val file = File(dir, "AutoScope_Log_${System.currentTimeMillis()}.csv")
         writer = FileWriter(file).apply {
-            append("Timestamp,Gear," + Sensor.values().joinToString(",") { "${it.name} (${Units.label(it.quantity, false)})" } + "\n")
+            append("Timestamp,Gear," + Sensor.values().joinToString(",") { "${it.name} (${Units.label(it.quantity, false)})" } + ",Demo\n")
         }
         path.value = file.absolutePath
         isLogging.value = true
@@ -171,7 +171,7 @@ object CsvLogger {
         try {
             w.append("$nowMs,${ObdManager.currentGear.value}")
             for (s in Sensor.values()) w.append(',').append(ObdManager[s].let { if (it.isNaN()) "" else it.toString() })
-            w.append('\n').flush()
+            w.append(if (ObdManager.isDemo.value) ",yes" else ",no").append('\n').flush()
         } catch (_: IOException) {
             stop()
         }

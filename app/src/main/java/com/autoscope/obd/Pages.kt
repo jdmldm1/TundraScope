@@ -1,6 +1,7 @@
 package com.autoscope.obd
 
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.text.InputType
@@ -334,7 +335,8 @@ class PageBinder(private val activity: MainActivity) {
         val toggle = button(R.id.panelButton1, "") { ObdManager.setTowMode(!ObdManager.towMode.value) }
         ObdManager.towMode.show { toggle.text = if (it) "END TOW" else "START TOW" }
         combine(ObdManager.towMode, ObdManager.currentTow, ObdManager.panRise, metric) { on, tow, rise, m ->
-            val live = "Trans pan: ${Units.text(Quantity.TEMPERATURE, ObdManager[Sensor.TRANS_PAN], m)}   " +
+            val live = (if (ObdManager.isDemo.value) "DEMO DATA - not from your truck\n\n" else "") +
+                "Trans pan: ${Units.text(Quantity.TEMPERATURE, ObdManager[Sensor.TRANS_PAN], m)}   " +
                 "Converter: ${Units.text(Quantity.TEMPERATURE, ObdManager[Sensor.TRANS_CONVERTER], m)}\nTrend: ${trend(rise, m)}"
             when {
                 on -> "$live\n\n" + (tow?.let { "THIS TOW\n${towDetails(it, m)}" } ?: "Waiting for the vehicle...")
@@ -395,7 +397,7 @@ class PageBinder(private val activity: MainActivity) {
         lines += if (r.codes.isEmpty()) listOf("No trouble codes.") else r.codes.map { "${it.code}  ${it.status.label}\n${it.description}\n" }
         r.freezeFrame?.let { f ->
             lines += "When ${f.code} was set:"
-            lines += f.values.entries.joinToString("\n") { (s, v) -> "  ${s.name.lowercase().replace('_', ' ')}: ${Units.text(s.quantity, v, m)}" }
+            lines += f.values.entries.joinToString("\n") { (s, v) -> "  ${s.label}: ${Units.text(s.quantity, v, m)}" }
         }
         r.readiness?.let { rd ->
             lines += "\nCheck engine light: ${if (rd.checkEngineLight) "ON" else "off"}"
@@ -419,6 +421,13 @@ class PageBinder(private val activity: MainActivity) {
 
     private fun incline() {
         val image = view.findViewById<ImageView>(R.id.panelImage).apply { visibility = View.VISIBLE }
+        if (activity.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
+            // Side by side only suits landscape.
+            val body = image.parent as LinearLayout
+            body.orientation = LinearLayout.VERTICAL
+            for (i in 0 until body.childCount) body.getChildAt(i).layoutParams =
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, if (i == 0) 3f else 1f)
+        }
         button(R.id.panelButton1, "SET LEVEL") { Attitude.setLevel() }
         Attitude.isLevelSet.show { set ->
             panelText.text = if (set) "Relative to where you set level. Tap SET LEVEL again if you move the phone."
@@ -472,7 +481,7 @@ class PageBinder(private val activity: MainActivity) {
             setSelection(selected)
         }
         val unit = spinner(R.id.spUnit, FormulaUnit.values().map { it.label.ifEmpty { "Other" } }, pid.unit.ordinal)
-        val target = spinner(R.id.spTarget, targets.map { it?.name?.replace('_', ' ') ?: "None, list only" }, targets.indexOf(pid.target))
+        val target = spinner(R.id.spTarget, targets.map { it?.label ?: "None, list only" }, targets.indexOf(pid.target))
 
         fun current() = pid.copy(
             name = name.text.toString().trim(),

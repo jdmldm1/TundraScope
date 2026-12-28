@@ -112,4 +112,12 @@ class ObdDecoderTest {
         assertEquals("100 KM/H", Units.text(Quantity.SPEED, 62.1371f, true))
         assertEquals("--", Units.text(Quantity.TEMPERATURE, Float.NaN, false))
     }
+
+    @Test
+    fun `values just below zero never show as minus zero`() {
+        assertEquals("0%", Units.text(Quantity.PERCENT, -0.4f, false))
+        assertEquals("-1%", Units.text(Quantity.PERCENT, -0.8f, false))
+        assertEquals("0.0", Units.number(Quantity.ANGLE, -0.04f, false))
+        assertEquals("0", Units.whole(-0.3f))
+    }
 }

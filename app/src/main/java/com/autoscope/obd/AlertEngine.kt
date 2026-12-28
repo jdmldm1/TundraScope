@@ -133,6 +133,14 @@ class LaunchTimer {
 
     fun update(nowMs: Long, mph: Float) {
         if (mph.isNaN()) return
+        if (nowMs - lastMs !in 0..MAX_GAP_MS) {
+            // Without readings in between there's no telling when the truck moved off.
+            lastMph = Float.NaN
+            if (isTiming) {
+                isTiming = false
+                state = "ARMED"
+            }
+        }
         when {
             mph <= 0.5f -> {
                 isTiming = false
@@ -148,7 +156,8 @@ class LaunchTimer {
             elapsed = (nowMs - startMs) / 1000f
             if (mph >= 60f) {
                 val fraction = (60f - lastMph) / (mph - lastMph)
-                elapsed = (lastMs + fraction * (nowMs - lastMs) - startMs) / 1000f
+                // Subtract the clock values first: a Float can't hold them to better than two minutes.
+                elapsed = ((lastMs - startMs) + fraction * (nowMs - lastMs)) / 1000f
                 isTiming = false
                 state = "PASSED 60: %.2fs".format(elapsed)
                 best = minOf(best ?: elapsed, elapsed)
@@ -159,5 +168,9 @@ class LaunchTimer {
         }
         lastMs = nowMs
         lastMph = mph
+    }
+
+    private companion object {
+        const val MAX_GAP_MS = 3_000L
     }
 }

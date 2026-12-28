@@ -406,6 +406,7 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:text="START 5.7L V8 DEMO STREAM"
+            android:textColor="#FFFFFF"
             android:textSize="14sp"
             android:textStyle="bold"
             android:backgroundTint="#D32F2F"

@@ -72,7 +72,7 @@ object ObdManager {
     val panRise: StateFlow<Float> = _panRise
 
     // 0-60
-    private val launchTimer = LaunchTimer()
+    private var launchTimer = LaunchTimer()
     private val _launchState = MutableStateFlow("ARMED")
     val launchState: StateFlow<String> = _launchState
     private val _launchTime = MutableStateFlow(0f)
@@ -104,6 +104,7 @@ object ObdManager {
     private val lastUpdate = mutableMapOf<Sensor, Long>()
     @Volatile private var session: ElmSession? = null
     private var demoJob: Job? = null
+    private var lastSessionDemo: Boolean? = null
     private val sessionLock = Mutex()
     val isDemoActive: Boolean get() = demoJob?.isActive == true
 
@@ -125,7 +126,7 @@ object ObdManager {
         try {
             s.open()
             session = s
-            alertsReset()
+            startSession(demo)
             _connectionState.value = ConnectionState.CONNECTED
             _statusMessage.value = if (demo) "Demo mode (simulated Tundra)" else "Connected to $name"
             while (true) {
@@ -148,7 +149,18 @@ object ObdManager {
     }
 
     @Synchronized
-    private fun alertsReset() = alerts.reset()
+    private fun startSession(demo: Boolean) {
+        alerts.reset()
+        // Demo peaks, launch times and tows must never pass for the truck's own.
+        if (lastSessionDemo != demo) {
+            finishTrip()
+            _currentTrip.value = null
+            _currentTow.value = null
+            peaks.values.forEach { it.value = Float.NaN }
+            launchTimer = LaunchTimer()
+        }
+        lastSessionDemo = demo
+    }
 
     @Synchronized
     private fun onReadings(nowMs: Long, readings: Readings, demo: Boolean) {

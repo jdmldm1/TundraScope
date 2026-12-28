@@ -11,12 +11,18 @@
         android:paddingEnd="24dp"
         android:paddingTop="8dp">
 
-        <EditText android:id="@+id/etName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/pid_name" android:inputType="text" />
-        <EditText android:id="@+id/etHeader" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/pid_header" android:inputType="textCapCharacters|textNoSuggestions" />
-        <EditText android:id="@+id/etRequest" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/pid_request" android:inputType="textCapCharacters|textNoSuggestions" />
-        <EditText android:id="@+id/etFormula" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/pid_formula" android:inputType="textCapCharacters|textNoSuggestions" />
-        <EditText android:id="@+id/etBefore" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/pid_before" android:inputType="textCapCharacters|textNoSuggestions" />
-        <EditText android:id="@+id/etAfter" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/pid_after" android:inputType="textCapCharacters|textNoSuggestions" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:labelFor="@+id/etName" android:text="@string/pid_name" android:textSize="12sp" />
+        <EditText android:id="@id/etName" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="text" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:labelFor="@+id/etHeader" android:text="@string/pid_header" android:textSize="12sp" />
+        <EditText android:id="@id/etHeader" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapCharacters|textNoSuggestions" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:labelFor="@+id/etRequest" android:text="@string/pid_request" android:textSize="12sp" />
+        <EditText android:id="@id/etRequest" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapCharacters|textNoSuggestions" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:labelFor="@+id/etFormula" android:text="@string/pid_formula" android:textSize="12sp" />
+        <EditText android:id="@id/etFormula" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapCharacters|textNoSuggestions" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:labelFor="@+id/etBefore" android:text="@string/pid_before" android:textSize="12sp" />
+        <EditText android:id="@id/etBefore" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapCharacters|textNoSuggestions" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:labelFor="@+id/etAfter" android:text="@string/pid_after" android:textSize="12sp" />
+        <EditText android:id="@id/etAfter" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapCharacters|textNoSuggestions" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/pid_unit" />
         <Spinner android:id="@+id/spUnit" android:layout_width="match_parent" android:layout_height="48dp" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/pid_target" />

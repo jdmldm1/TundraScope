@@ -439,8 +439,8 @@ object GaugeRenderer {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("PITCH " + if (known) "%.0f°".format(pitch) else Units.NO_DATA, c, c - 14f, text)
-        canvas.drawText("ROLL " + if (known) "%.0f°".format(roll) else Units.NO_DATA, c, c + 36f, text)
+        canvas.drawText("PITCH " + if (known) Units.whole(pitch) + "°" else Units.NO_DATA, c, c - 14f, text)
+        canvas.drawText("ROLL " + if (known) Units.whole(roll) + "°" else Units.NO_DATA, c, c + 36f, text)
         return bitmap
     }
 }

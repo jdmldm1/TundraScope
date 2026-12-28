@@ -54,6 +54,20 @@ enum class Sensor(
     TIRE_RL(null, 0, Quantity.PRESSURE, NOT_A_PID),
     TIRE_RR(null, 0, Quantity.PRESSURE, NOT_A_PID);
 
+    /** Name shown to the user where there's no gauge title. */
+    val label: String
+        get() = when (this) {
+            RPM -> "Engine speed"
+            LOAD -> "Engine load"
+            MAF -> "Air flow"
+            STFT -> "Short-term fuel trim"
+            LTFT -> "Long-term fuel trim"
+            MANIFOLD -> "Manifold pressure"
+            TIMING -> "Ignition timing"
+            TIRE_FL, TIRE_FR, TIRE_RL, TIRE_RR -> "Tire " + name.takeLast(2)
+            else -> name.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
+        }
+
     companion object {
         /** Needed many times a second for the tachometer, launch timer and fuel use. */
         val FAST = listOf(RPM, SPEED, LOAD, THROTTLE, MAF)
@@ -87,6 +101,13 @@ object Units {
         Quantity.AIR_FUEL -> ":1"
     }
 
+    private val NEGATIVE_ZERO = Regex("-0(\\.0+)?")
+
+    /** Values just below zero round to "-0", which looks like a mistake. */
+    private fun String.withoutNegativeZero() = if (matches(NEGATIVE_ZERO)) drop(1) else this
+
+    fun whole(value: Float): String = String.format(Locale.US, "%.0f", value).withoutNegativeZero()
+
     fun number(quantity: Quantity, value: Float, metric: Boolean): String {
         if (value.isNaN()) return NO_DATA
         val v = convert(quantity, value, metric)
@@ -95,8 +116,8 @@ object Units {
             Quantity.SENSOR_VOLTS -> String.format(Locale.US, "%.2f", v)
             Quantity.VOLTS, Quantity.MASS_FLOW, Quantity.AIR_FUEL, Quantity.ANGLE -> String.format(Locale.US, "%.1f", v)
             Quantity.PRESSURE -> String.format(Locale.US, if (metric) "%.0f" else "%.1f", v)
-            else -> String.format(Locale.US, "%.0f", v)
-        }
+            else -> whole(v)
+        }.withoutNegativeZero()
     }
 
     fun text(quantity: Quantity, value: Float, metric: Boolean): String {

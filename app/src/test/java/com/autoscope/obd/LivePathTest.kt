@@ -24,6 +24,7 @@ import kotlin.random.Random
 class LivePathTest {
     private val saved = mutableListOf<TripSummary>()
     private var odometer = 0.0
+    private val epoch = 1_790_000_000_000 // a realistic wall clock, so rounding mistakes show up
 
     @Before
     fun setUp() {
@@ -52,7 +53,7 @@ class LivePathTest {
 
     private fun TestScope.connect(link: ObdTransport, demo: Boolean = false): Job = launch {
         try {
-            ObdManager.runSession(link, "test", demo, clock = { testScheduler.currentTime + 1 })
+            ObdManager.runSession(link, "test", demo, clock = { epoch + testScheduler.currentTime })
         } catch (_: IOException) {
         }
     }
@@ -122,6 +123,26 @@ class LivePathTest {
         ObdManager.finishTrip()
         assertEquals(0.0, odometer, 0.0)
         assertTrue(saved.isEmpty())
+    }
+
+    @Test
+    fun `demo peaks, launch times and tows don't carry over to the truck`() = runTest {
+        ObdManager.setTowMode(true)
+        val demo = connect(truck(pan = { 226f }), demo = true)
+        advanceTimeBy(45_000)
+        assertTrue(ObdManager.peak(Sensor.TRANS_PAN) > 220f)
+        assertNotNull(ObdManager.bestLaunch.value)
+        ObdManager.setTowMode(false)
+        assertNotNull(ObdManager.currentTow.value)
+        demo.cancelAndJoin()
+
+        val real = connect(truck(pan = { 190f }))
+        advanceTimeBy(5_000)
+        assertTrue("${ObdManager.peak(Sensor.TRANS_PAN)}", ObdManager.peak(Sensor.TRANS_PAN) < 195f)
+        assertNull(ObdManager.bestLaunch.value)
+        assertNull(ObdManager.currentTow.value)
+        assertTrue(saved.isEmpty())
+        real.cancelAndJoin()
     }
 
     @Test

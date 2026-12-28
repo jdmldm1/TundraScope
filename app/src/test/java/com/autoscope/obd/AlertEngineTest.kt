@@ -74,12 +74,13 @@ class AlertEngineTest {
 
     @Test
     fun `launch timer interpolates the 60 mph crossing`() {
+        val t0 = 1_790_000_000_000 // a real clock value, too big for a Float to hold exactly
         val timer = LaunchTimer()
-        timer.update(0, 0f)
-        timer.update(1_000, 0f)
-        for (s in 2..7) timer.update(s * 1000L, (s - 1) * 9f)
+        timer.update(t0, 0f)
+        timer.update(t0 + 1_000, 0f)
+        for (s in 2..7) timer.update(t0 + s * 1000L, (s - 1) * 9f)
         assertTrue(timer.isTiming)
-        timer.update(8_000, 66f) // 54 to 66 mph over this second, so 60 is halfway
+        timer.update(t0 + 8_000, 66f) // 54 to 66 mph over this second, so 60 is halfway
         assertEquals(6.5f, timer.elapsed, 0.01f)
         assertEquals(6.5f, timer.best!!, 0.01f)
     }
@@ -95,5 +96,14 @@ class AlertEngineTest {
         timer.update(4_000, 0f)
         assertEquals(false, timer.isTiming)
         assertNull(timer.best)
+    }
+
+    @Test
+    fun `launch timer ignores a stop and a highway speed on either side of a dropout`() {
+        val timer = LaunchTimer()
+        timer.update(0, 0f)
+        timer.update(20_000, 70f)
+        assertNull(timer.best)
+        assertEquals(false, timer.isTiming)
     }
 }
