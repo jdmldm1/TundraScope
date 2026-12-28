@@ -31,7 +31,9 @@ class Readings(val sensors: Map<Sensor, Float>, val custom: Map<String, Float>)
  */
 class ElmSession(
     private val link: ObdTransport,
-    private val customPids: () -> List<CustomPid>
+    private val customPids: () -> List<CustomPid>,
+    /** Sensors on the page being looked at. The [ModuleRequest] ones are only read while they're in here. */
+    private val watching: () -> Set<Sensor> = { emptySet() }
 ) {
     private val lock = Mutex()
     private var isCan = false
@@ -42,15 +44,20 @@ class ElmSession(
     private var watchedTurn = 0
     private var otherTurn = 0
     private var bodyTurn = 0
+    private var pageTurn = 0
     private var referenceTorque: Float? = null
 
     private val customWorked = mutableSetOf<String>()
     private val customFailures = mutableMapOf<String, Int>()
 
+    private val moduleWorked = mutableSetOf<ModuleRequest>()
+    private val moduleFailures = mutableMapOf<ModuleRequest, Int>()
+
     private var supported: Set<Sensor> = emptySet()
 
-    /** Everything this vehicle can fill in, leaving out custom requests it never answered. */
-    val available: Set<Sensor> get() = supported + Sensor.BATTERY + activeCustomPids().mapNotNull { it.target }
+    /** Everything this vehicle can fill in, leaving out requests it never answered. */
+    val available: Set<Sensor> get() = supported + Sensor.BATTERY + activeCustomPids().mapNotNull { it.target } +
+        (if (directEcu) activeModuleRequests().flatMap { it.sensors } else emptyList())
 
     suspend fun open() = lock.withLock {
         link.command("ATZ")
@@ -103,6 +110,8 @@ class ElmSession(
             round % 2 == 0 -> watched.turn(watchedTurn++)
             // Reaching another module takes many commands, which holds up the speed and RPM.
             round % BODY_EVERY == BODY_EVERY / 2 -> body.turn(bodyTurn++)
+            // Shares its slot with the line above, so there's only one such visit per cycle of the watched sensors.
+            round % 6 == 3 -> pageJobs().turn(pageTurn++) ?: others.turn(otherTurn++)
             else -> others.turn(otherTurn++)
         }
     }
@@ -118,6 +127,40 @@ class ElmSession(
             .map { group -> SlowJob(group.mapNotNull { it.target }, group.first().isBodyModule) { sensors, values -> readCustom(group, sensors, values) } }
         return standard + battery + custom
     }
+
+    /** Short visits to the modules the open page needs, so they never hold up the overheat warnings for long. */
+    private fun pageJobs(): List<SlowJob> {
+        if (!directEcu) return emptyList()
+        val wanted = watching()
+        return activeModuleRequests().filter { r -> r.sensors.any { it in wanted } }
+            .groupBy { it.module }
+            .flatMap { (module, all) -> all.chunked(REQUESTS_PER_VISIT).map { module to it } }
+            .map { (module, requests) ->
+                SlowJob(requests.flatMap { it.sensors }, bodyModule = true) { sensors, _ -> readModule(module, requests, sensors) }
+            }
+    }
+
+    private suspend fun readModule(module: VehicleModule, requests: List<ModuleRequest>, sensors: MutableMap<Sensor, Float>) {
+        // Only the ones behind an extra address send replies long enough to need the full setup.
+        val shared = module.sub.isNotEmpty()
+        val replies = try {
+            at(module.header, if (shared) module.setup else "", if (shared) module.teardown else "") {
+                requests.map { it to it.decode(link.command(it.request)) }
+            }
+        } catch (_: SetupRefused) {
+            requests.map { it to null }
+        }
+        for ((request, values) in replies) {
+            if (values == null) {
+                moduleFailures[request] = (moduleFailures[request] ?: 0) + 1
+            } else {
+                moduleWorked += request
+                sensors += values.filterValues { !it.isNaN() }
+            }
+        }
+    }
+
+    private fun activeModuleRequests() = ModuleRequest.ALL.filter { it in moduleWorked || (moduleFailures[it] ?: 0) < MAX_CUSTOM_FAILURES }
 
     private fun activeCustomPids() =
         customPids().filter { it.enabled && (it.id in customWorked || (customFailures[it.key()] ?: 0) < MAX_CUSTOM_FAILURES) }
@@ -304,6 +347,7 @@ class ElmSession(
         const val MAX_BATCH_FAILURES = 3
         const val MAX_CUSTOM_FAILURES = 5
         const val BODY_EVERY = 30
+        const val REQUESTS_PER_VISIT = 3
         const val PROBE = "1380"
         const val MAX_WAITS = 3
         val FREEZE_SENSORS = listOf(

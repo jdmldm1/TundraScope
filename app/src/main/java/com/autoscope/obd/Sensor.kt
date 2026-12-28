@@ -4,7 +4,8 @@ import java.util.Locale
 
 enum class Quantity {
     SPEED, TEMPERATURE, PRESSURE, PERCENT, RPM, VOLTS, SENSOR_VOLTS, MASS_FLOW, ANGLE, MINUTES, AIR_FUEL,
-    TORQUE, FUEL_RATE, DISTANCE, GEAR, LOCKUP
+    TORQUE, FUEL_RATE, DISTANCE, GEAR, LOCKUP,
+    G_FORCE, TURN_RATE, ON_OFF, COUNT
 }
 
 private fun word(b: IntArray) = b[0] * 256 + b[1]
@@ -22,7 +23,7 @@ private val NOT_A_PID: (IntArray) -> Float = { Float.NaN }
  * [Units] converts for display only, so alerts and trip maths never depend on the chosen units.
  *
  * [pid] is the standard mode 01 PID. Sensors without one come from the adapter itself (battery)
- * or from an editable [CustomPid] (transmission, oil, tires and body).
+ * from an editable [CustomPid] (transmission, oil, tires and cabin) or from a [ModuleRequest].
  */
 enum class Sensor(
     val pid: String?,
@@ -78,7 +79,35 @@ enum class Sensor(
     TIRE_FL(null, 0, Quantity.PRESSURE, NOT_A_PID),
     TIRE_FR(null, 0, Quantity.PRESSURE, NOT_A_PID),
     TIRE_RL(null, 0, Quantity.PRESSURE, NOT_A_PID),
-    TIRE_RR(null, 0, Quantity.PRESSURE, NOT_A_PID);
+    TIRE_RR(null, 0, Quantity.PRESSURE, NOT_A_PID),
+
+    // From other control units, read only while a page shows them.
+    WHEEL_FL(null, 0, Quantity.SPEED, NOT_A_PID),
+    WHEEL_FR(null, 0, Quantity.SPEED, NOT_A_PID),
+    WHEEL_RL(null, 0, Quantity.SPEED, NOT_A_PID),
+    WHEEL_RR(null, 0, Quantity.SPEED, NOT_A_PID),
+    STEERING(null, 0, Quantity.ANGLE, NOT_A_PID),
+    SIDE_G(null, 0, Quantity.G_FORCE, NOT_A_PID),
+    FORWARD_G(null, 0, Quantity.G_FORCE, NOT_A_PID),
+    YAW_RATE(null, 0, Quantity.TURN_RATE, NOT_A_PID),
+    BRAKE_PEDAL(null, 0, Quantity.ON_OFF, NOT_A_PID),
+    PARKING_BRAKE(null, 0, Quantity.ON_OFF, NOT_A_PID),
+    ABS_LIGHT(null, 0, Quantity.ON_OFF, NOT_A_PID),
+    BRAKE_LIGHT(null, 0, Quantity.ON_OFF, NOT_A_PID),
+    TRACTION_CONTROL(null, 0, Quantity.ON_OFF, NOT_A_PID),
+    STABILITY_CONTROL(null, 0, Quantity.ON_OFF, NOT_A_PID),
+    ABS_ACTIVE(null, 0, Quantity.ON_OFF, NOT_A_PID),
+    CLUSTER_VOLTS(null, 0, Quantity.VOLTS, NOT_A_PID),
+    SINCE_OIL_CHANGE(null, 0, Quantity.DISTANCE, NOT_A_PID),
+    EVAPORATOR(null, 0, Quantity.TEMPERATURE, NOT_A_PID),
+    BLOWER(null, 0, Quantity.COUNT, NOT_A_PID),
+    AIR_INLET_DOOR(null, 0, Quantity.COUNT, NOT_A_PID),
+    AIR_MIX_DOOR(null, 0, Quantity.COUNT, NOT_A_PID),
+    AIR_OUTLET_DOOR(null, 0, Quantity.COUNT, NOT_A_PID),
+    TIRE_TEMP_FL(null, 0, Quantity.TEMPERATURE, NOT_A_PID),
+    TIRE_TEMP_FR(null, 0, Quantity.TEMPERATURE, NOT_A_PID),
+    TIRE_TEMP_RL(null, 0, Quantity.TEMPERATURE, NOT_A_PID),
+    TIRE_TEMP_RR(null, 0, Quantity.TEMPERATURE, NOT_A_PID);
 
     /** Name shown to the user where there's no gauge title. */
     val label: String
@@ -111,6 +140,24 @@ enum class Sensor(
             MANIFOLD -> "Manifold pressure"
             TIMING -> "Ignition timing"
             TIRE_FL, TIRE_FR, TIRE_RL, TIRE_RR -> "Tire " + name.takeLast(2)
+            WHEEL_FL, WHEEL_FR, WHEEL_RL, WHEEL_RR -> "Wheel speed " + name.takeLast(2)
+            TIRE_TEMP_FL, TIRE_TEMP_FR, TIRE_TEMP_RL, TIRE_TEMP_RR -> "Tire temperature " + name.takeLast(2)
+            STEERING -> "Steering wheel angle"
+            SIDE_G -> "Side G-force"
+            FORWARD_G -> "Forward G-force"
+            YAW_RATE -> "Turning rate"
+            ABS_LIGHT -> "ABS warning light"
+            BRAKE_LIGHT -> "Brake warning light"
+            ABS_ACTIVE -> "ABS working"
+            TRACTION_CONTROL -> "Traction control working"
+            STABILITY_CONTROL -> "Stability control working"
+            CLUSTER_VOLTS -> "Instrument cluster voltage"
+            SINCE_OIL_CHANGE -> "Since oil change, per the dash"
+            EVAPORATOR -> "A/C evaporator"
+            BLOWER -> "Blower level"
+            AIR_INLET_DOOR -> "Fresh/recirculate door target"
+            AIR_MIX_DOOR -> "Temperature door target"
+            AIR_OUTLET_DOOR -> "Vent door target"
             else -> name.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
         }
 
@@ -118,6 +165,7 @@ enum class Sensor(
     val staleMs: Long
         get() = when {
             this in FAST || this in WATCHED -> 10_000
+            this in STABILITY -> 20_000
             this in TIRES || this == CABIN -> 180_000 // read about twice a minute
             else -> 30_000
         }
@@ -128,8 +176,11 @@ enum class Sensor(
         /** Behind the overheat warnings and the gear display, so read more often than the other slow ones. */
         val WATCHED = setOf(COOLANT, TRANS_PAN, TRANS_CONVERTER, GEAR)
         val TIRES = setOf(TIRE_FL, TIRE_FR, TIRE_RL, TIRE_RR)
+        private val FROM_MODULES: Set<Sensor> by lazy { ModuleRequest.ALL.flatMap { it.sensors }.toSet() }
+        /** Change quickly, so an old value would mislead. */
+        private val STABILITY: Set<Sensor> by lazy { ModuleRequest.ALL.filter { it.module.header == "7B0" }.flatMap { it.sensors }.toSet() }
         val SLOW = values().filter { it.pid != null && it !in FAST }
-        val CUSTOM_TARGETS = values().filter { it.pid == null && it != BATTERY }
+        val CUSTOM_TARGETS = values().filter { it.pid == null && it != BATTERY && it !in FROM_MODULES }
     }
 }
 
@@ -162,7 +213,9 @@ object Units {
         Quantity.TORQUE -> if (metric) "Nm" else "lb-ft"
         Quantity.FUEL_RATE -> if (metric) "L/h" else "gal/h"
         Quantity.DISTANCE -> if (metric) "km" else "mi"
-        Quantity.GEAR, Quantity.LOCKUP -> ""
+        Quantity.G_FORCE -> "g"
+        Quantity.TURN_RATE -> "°/s"
+        Quantity.GEAR, Quantity.LOCKUP, Quantity.ON_OFF, Quantity.COUNT -> ""
     }
 
     private val NEGATIVE_ZERO = Regex("-0(\\.0+)?")
@@ -177,9 +230,10 @@ object Units {
         val v = convert(quantity, value, metric)
         return when (quantity) {
             Quantity.RPM -> String.format(Locale.US, "%,d", v.toInt())
-            Quantity.SENSOR_VOLTS -> String.format(Locale.US, "%.2f", v)
+            Quantity.SENSOR_VOLTS, Quantity.G_FORCE -> String.format(Locale.US, "%.2f", v)
             Quantity.DISTANCE -> String.format(Locale.US, "%,.0f", v)
             Quantity.LOCKUP -> if (v >= 1f) "Locked" else "Open"
+            Quantity.ON_OFF -> if (v >= 1f) "On" else "Off"
             Quantity.VOLTS, Quantity.MASS_FLOW, Quantity.AIR_FUEL, Quantity.ANGLE, Quantity.FUEL_RATE -> String.format(Locale.US, "%.1f", v)
             Quantity.PRESSURE -> String.format(Locale.US, if (metric) "%.0f" else "%.1f", v)
             else -> whole(v)

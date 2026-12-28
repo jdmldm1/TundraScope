@@ -220,6 +220,7 @@ class LivePathTest {
     @Test
     fun `every sensor a 2021 Tundra has gets a reading`() = runTest {
         val job = connect(truck())
+        val page = launch { ObdManager.watch(Sensor.values().toSet()) }
         advanceTimeBy(30_000)
         val missingOn2021 = setOf(Sensor.MANIFOLD, Sensor.FUEL_PRESSURE, Sensor.O2_B1, Sensor.O2_B2)
         assertEquals(Sensor.values().toSet() - missingOn2021, ObdManager.available.value)
@@ -231,6 +232,49 @@ class LivePathTest {
         assertEquals(60_000f, ObdManager[Sensor.ODOMETER], 1f)
         assertTrue("${ObdManager.peak(Sensor.TORQUE)}", ObdManager.peak(Sensor.TORQUE) in 180f..220f) // 49% of 544 Nm
         assertFalse(ObdManager.currentGear.value, ObdManager.currentGear.value.startsWith("~"))
+        page.cancelAndJoin()
+        job.cancelAndJoin()
+    }
+
+    @Test
+    fun `other modules are only read while a page shows them`() = runTest {
+        val link = Recorder(truck())
+        val job = connect(link)
+        advanceTimeBy(30_000)
+        val extra = ModuleRequest.ALL.map { it.request }.toSet()
+        assertEquals("nothing is open", emptyList<String>(), link.sent.filter { it in extra })
+
+        val page = launch { ObdManager.watch(setOf(Sensor.WHEEL_FL, Sensor.STEERING)) }
+        advanceTimeBy(10_000)
+        assertEquals("only what the page shows", setOf("2103", "2147"), link.sent.filter { it in extra }.toSet())
+        assertEquals(-3f, ObdManager[Sensor.STEERING], 0.2f)
+        page.cancelAndJoin()
+        advanceTimeBy(1_000)
+        link.sent.clear()
+        advanceTimeBy(30_000)
+        assertEquals("closed again", emptyList<String>(), link.sent.filter { it in extra })
+        assertTrue("an old wheel speed must not linger", ObdManager[Sensor.WHEEL_FL].isNaN())
+        assertEquals(0, link.engineMisses)
+        job.cancelAndJoin()
+    }
+
+    @Test
+    fun `readings a module refuses are dropped and the rest carry on`() = runTest {
+        val truck = truck()
+        val asked = mutableListOf<String>()
+        val job = connect(object : ObdTransport {
+            override suspend fun command(cmd: String): String {
+                asked += cmd
+                return if (cmd == "2147" || cmd == "2116") "7F2112" else truck.command(cmd)
+            }
+        })
+        val page = launch { ObdManager.watch(Sensor.values().toSet()) }
+        advanceTimeBy(60_000)
+        assertEquals(5, asked.count { it == "2147" })
+        assertFalse(Sensor.SIDE_G in ObdManager.available.value!!)
+        assertFalse(Sensor.TIRE_TEMP_FL in ObdManager.available.value!!)
+        for (s in listOf(Sensor.WHEEL_FL, Sensor.TIRE_FL, Sensor.RPM)) assertFalse("$s must still work", ObdManager[s].isNaN())
+        page.cancelAndJoin()
         job.cancelAndJoin()
     }
 
@@ -271,7 +315,13 @@ class LivePathTest {
     }
 
     @Test
-    fun `a slow adapter still refreshes the sensors behind the warnings`() = runTest {
+    fun `a slow adapter still refreshes the sensors behind the warnings`() = slowAdapter(emptySet())
+
+    @Test
+    fun `and does so with every reading on screen`() = slowAdapter(Sensor.values().toSet())
+
+    private fun slowAdapter(shown: Set<Sensor>) = runTest {
+        val page = launch { ObdManager.watch(shown) }
         // 350 ms a command is a poor Bluetooth adapter.
         val slow = SimulatedTundra(clock = { testScheduler.currentTime }, latencyMs = 350, random = Random(1))
         val at = mutableMapOf<String, MutableList<Long>>()
@@ -288,6 +338,7 @@ class LivePathTest {
         for (s in listOf(Sensor.TRANS_PAN, Sensor.COOLANT, Sensor.GEAR, Sensor.TIRE_FL, Sensor.ODOMETER)) {
             assertFalse("$s must not blank out between reads", ObdManager[s].isNaN())
         }
+        page.cancelAndJoin()
         job.cancelAndJoin()
     }
 

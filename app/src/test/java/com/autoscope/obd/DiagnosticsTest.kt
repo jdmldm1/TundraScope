@@ -82,6 +82,37 @@ class DiagnosticsTest {
     }
 
     @Test
+    fun `readings from other modules match recorded 2021 Tundras`() {
+        fun read(header: String, request: String, reply: String) =
+            ModuleRequest.ALL.first { it.module.header == header && it.request == request }.decode(reply)!!
+        // Recorded with FL 20.48, FR 19.2, RL 20.48 and RR 19.2 km/h: the right side comes first.
+        val wheels = read("7B0", "2103", "61030F100F10")
+        for ((s, kmh) in mapOf(Sensor.WHEEL_FL to 20.48f, Sensor.WHEEL_FR to 19.2f, Sensor.WHEEL_RL to 20.48f, Sensor.WHEEL_RR to 19.2f)) {
+            assertEquals("$s", kmh * 0.621371f, wheels[s]!!, 0.01f)
+        }
+        val turning = read("7B0", "2147", "614706028F965B")
+        assertEquals(0.12f, turning[Sensor.SIDE_G]!!, 0.001f)
+        assertEquals(0.04f, turning[Sensor.FORWARD_G]!!, 0.001f)
+        assertEquals(15f, turning[Sensor.YAW_RATE]!!, 0.001f)
+        assertEquals(572.3f, turning[Sensor.STEERING]!!, 0.05f)
+        val left = read("7B0", "2147", "6147F0F862695B")
+        assertEquals(-0.32f, left[Sensor.SIDE_G]!!, 0.001f)
+        assertEquals(-579.7f, left[Sensor.STEERING]!!, 0.05f)
+        assertEquals("a reply cut short is refused", null,
+            ModuleRequest.ALL.first { it.request == "2147" }.decode("614706028F"))
+        assertEquals(1f, read("7B0", "211F", "611FA020")[Sensor.BRAKE_PEDAL])
+        assertEquals(0f, read("7B0", "211F", "611FA020")[Sensor.PARKING_BRAKE])
+        assertEquals(1f, read("7B0", "213D", "613DC008")[Sensor.BRAKE_LIGHT])
+        assertEquals(1f, read("7B0", "215A", "615AE008")[Sensor.TRACTION_CONTROL])
+        assertEquals(0f, read("7B0", "215A", "615AE008")[Sensor.STABILITY_CONTROL])
+        assertEquals("65 steps of 100 miles", 6_500f, read("7C0", "2141", "614141")[Sensor.SINCE_OIL_CHANGE])
+        assertEquals(13.1f, read("7C0", "2113", "611383")[Sensor.CLUSTER_VOLTS]!!, 0.01f)
+        assertEquals(0.05f * 1.8f + 32f, read("7C4", "214B", "614B55")[Sensor.EVAPORATOR]!!, 0.05f)
+        val tires = read("750", "2116", "007\r0:611632333333\r1:00000000000000")
+        assertEquals(50f, tires[Sensor.TIRE_TEMP_FL]!!, 0.01f)
+    }
+
+    @Test
     fun `the scan covers each address once and leaves the engine side alone`() {
         val all = VehicleModule.KNOWN + VehicleModule.UNKNOWN
         assertEquals(all.size, all.map { it.address }.toSet().size)

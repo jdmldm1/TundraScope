@@ -183,8 +183,31 @@ class SimulatedTundra(
                 val tires = listOf(33f, 33.5f, 32f, 32.5f).joinToString("") { "%02X".format(((it / 14.5038f + 0.5f) * 58f).toInt()) }
                 "007\r0:6130" + tires.take(6) + if (askedForMore) "\r1:" + tires.drop(6) + "0000000000" else ""
             }
+            header == "750" && cmd == "2116" && extended == "2A" && tester == "2A" ->
+                "007\r0:61164748" + "4849" + if (askedForMore) "\r1:FF000000000000" else ""
             extended.isNotEmpty() -> "NO DATA"
+            header == "7B0" -> stability(cmd)
+            header == "7C0" && cmd == "2113" -> "61138B"
+            header == "7C0" && cmd == "2141" -> "61412D"
+            header == "7C4" && cmd == "214B" -> "614B61"
+            header == "7C4" && cmd == "213C" -> "613C0C"
+            header == "7C4" && cmd == "2144" -> "614407"
+            header == "7C4" && cmd == "2141" -> "61415A"
+            header == "7C4" && cmd == "2143" -> "614319"
             header == "7C4" && cmd == "2121" -> "6121%02X".format((fahrenheit(6.5f, 72f) * 4f).toInt())
+            else -> "NO DATA"
+        }
+    }
+
+    private fun stability(cmd: String): String {
+        val slowing = !accelerating && mph > 0f
+        return when (cmd) {
+            "2103" -> "6103" + "%02X".format((mph / 0.621371f / 1.28f).toInt()).repeat(4)
+            "2147" -> "6147" + (if (parked) "0000" else if (slowing) "FEF2" else "0214") + "837FE2" // side, forward, turning, steering -3°
+            "211F" -> if (slowing) "611F8020" else "611F0000"
+            "213D" -> "613D0008"
+            "215A" -> "615A0000"
+            "215F" -> "615F0000"
             else -> "NO DATA"
         }
     }

@@ -41,6 +41,7 @@ enum class Page(val title: String, val layout: Int) {
     AIR_FLOW("Air flow", R.layout.page_gauges),
     TRANSMISSION("Transmission and load", R.layout.page_gauges),
     TIRES("Tire pressure", R.layout.page_gauges),
+    STABILITY("Stability and wheels", R.layout.page_gauges),
     POWERTRAIN("Powertrain and fuel", R.layout.page_gauges),
     REAR("Rear axle and exhaust", R.layout.page_gauges),
     FRONT("Front suspension", R.layout.page_gauges),
@@ -127,6 +128,15 @@ class PageBinder(private val activity: MainActivity) {
                     }
                 }
             }
+            Page.STABILITY -> {
+                fun wheel(title: String, sensor: Sensor) = GaugeInfo(title, sensor, 0f, 120f)
+                gauges(
+                    R.drawable.art_chassis_up, wheel("Wheel FL", Sensor.WHEEL_FL), wheel("Wheel RL", Sensor.WHEEL_RL),
+                    GaugeInfo("Steering", Sensor.STEERING, -600f, 600f), GaugeInfo("Turning", Sensor.YAW_RATE, -50f, 50f),
+                    wheel("Wheel FR", Sensor.WHEEL_FR), wheel("Wheel RR", Sensor.WHEEL_RR),
+                    GaugeInfo("Side G", Sensor.SIDE_G, -1f, 1f), GaugeInfo("Forward G", Sensor.FORWARD_G, -1f, 1f)
+                )
+            }
             Page.POWERTRAIN -> gauges(
                 R.drawable.art_engine, GaugeInfo.COOLANT, GaugeInfo.THROTTLE, GaugeInfo.INTAKE_AIR, GaugeInfo.MASS_AIR,
                 GaugeInfo("Air fuel B1", Sensor.AIR_FUEL_B1, 10f, 20f), GaugeInfo("Air fuel B2", Sensor.AIR_FUEL_B2, 10f, 20f),
@@ -204,6 +214,7 @@ class PageBinder(private val activity: MainActivity) {
                 column.addView(row, if (landscape) LinearLayout.LayoutParams(WRAP_CONTENT, 0, 1f) else LinearLayout.LayoutParams(MATCH_PARENT, size))
             }
         }
+        scope.launch { ObdManager.watch(all.map { it.sensor }.toSet()) }
         fill(view.findViewById(R.id.gaugesStart), all.take(all.size / 2))
         fill(view.findViewById(R.id.gaugesEnd), all.drop(all.size / 2))
     }
@@ -224,6 +235,7 @@ class PageBinder(private val activity: MainActivity) {
 
     /** Everything this truck answers, refreshed twice a second. */
     private fun allSensors() {
+        scope.launch { ObdManager.watch(SENSOR_GROUPS.flatMap { it.second }.toSet()) }
         scope.launch {
             while (true) {
                 val available = ObdManager.available.value
@@ -644,10 +656,18 @@ class PageBinder(private val activity: MainActivity) {
                 Sensor.CATALYST, Sensor.CATALYST_B2, Sensor.CATALYST_REAR_B1, Sensor.CATALYST_REAR_B2,
                 Sensor.O2_B1, Sensor.O2_B2, Sensor.O2_REAR_B1, Sensor.O2_REAR_B2
             ),
-            "TIRES" to Sensor.TIRES.toList(),
+            "TIRES" to Sensor.TIRES.toList() + listOf(Sensor.TIRE_TEMP_FL, Sensor.TIRE_TEMP_FR, Sensor.TIRE_TEMP_RL, Sensor.TIRE_TEMP_RR),
+            "BRAKES AND STABILITY" to listOf(
+                Sensor.WHEEL_FL, Sensor.WHEEL_FR, Sensor.WHEEL_RL, Sensor.WHEEL_RR, Sensor.STEERING, Sensor.SIDE_G, Sensor.FORWARD_G,
+                Sensor.YAW_RATE, Sensor.BRAKE_PEDAL, Sensor.PARKING_BRAKE, Sensor.ABS_LIGHT, Sensor.BRAKE_LIGHT,
+                Sensor.ABS_ACTIVE, Sensor.TRACTION_CONTROL, Sensor.STABILITY_CONTROL
+            ),
+            "CLIMATE" to listOf(
+                Sensor.CABIN, Sensor.EVAPORATOR, Sensor.BLOWER, Sensor.AIR_INLET_DOOR, Sensor.AIR_MIX_DOOR, Sensor.AIR_OUTLET_DOOR
+            ),
             "ELECTRICAL AND BODY" to listOf(
-                Sensor.BATTERY, Sensor.ECU_VOLTS, Sensor.AMBIENT, Sensor.CABIN, Sensor.BAROMETER,
-                Sensor.ODOMETER, Sensor.CODES_CLEARED
+                Sensor.BATTERY, Sensor.ECU_VOLTS, Sensor.CLUSTER_VOLTS, Sensor.AMBIENT, Sensor.BAROMETER,
+                Sensor.ODOMETER, Sensor.SINCE_OIL_CHANGE, Sensor.CODES_CLEARED
             )
         )
     }

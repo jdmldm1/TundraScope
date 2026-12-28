@@ -3,6 +3,7 @@ package com.autoscope.obd
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -63,6 +64,15 @@ object ObdManager {
     operator fun get(sensor: Sensor): Float = values.getValue(sensor).value
     fun peak(sensor: Sensor): Float = peaks.getValue(sensor).value
 
+    /** One entry per open page. */
+    private val watched = java.util.concurrent.CopyOnWriteArrayList<Set<Sensor>>()
+
+    /** Reads [sensors] often for as long as the calling coroutine runs. Those from other modules aren't read otherwise. */
+    suspend fun watch(sensors: Set<Sensor>): Nothing {
+        watched += sensors
+        try { awaitCancellation() } finally { watched -= sensors }
+    }
+
     // Alerts
     private val alerts = AlertEngine()
     private val _alert = MutableStateFlow<Alert?>(null)
@@ -121,7 +131,7 @@ object ObdManager {
         _isDemo.value = demo
         _connectionState.value = ConnectionState.CONNECTING
         _statusMessage.value = "Connecting to $name..."
-        val s = ElmSession(link, { customPids() })
+        val s = ElmSession(link, { customPids() }, { watched.flatten().toSet() })
         try {
             s.open()
             session = s
