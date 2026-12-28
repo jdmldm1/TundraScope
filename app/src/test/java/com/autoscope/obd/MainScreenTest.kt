@@ -162,7 +162,7 @@ class MainScreenTest {
             val full = tapAndWait(R.id.panelButton3, "AIRBAGS\nNo codes reported")
             assertTrue(full, full.startsWith("DEMO DATA"))
             assertFalse("a full scan did check them", "weren't checked" in full)
-            assertTrue(full, "C1201  Engine Control System Fault" in full && "MODULE 7D0\nCouldn't read codes" in full)
+            assertTrue(full, "C1201  Engine Control System Fault" in full && "RADIO AND DISPLAY\nCouldn't read codes" in full)
             idle()
             assertEquals(View.VISIBLE, pager.findViewById<View>(R.id.panelButton4).visibility)
         } finally {

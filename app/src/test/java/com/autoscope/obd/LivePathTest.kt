@@ -303,14 +303,14 @@ class LivePathTest {
 
         val codes = scan.results.associate { it.module.name to it.codes }
         assertEquals(listOf("C1201"), codes["ABS and stability control"])
-        assertEquals("needs the second frame", listOf("C2121", "C2122"), codes["Tire pressure"])
+        assertEquals("needs the second frame", listOf("C2121", "C2122", "C2123"), codes["Tire pressure"])
         for (clear in listOf("Airbags", "Instrument cluster", "Climate control")) assertEquals(clear, emptyList<String>(), codes[clear])
         assertEquals("found by searching", emptyList<String>(), codes["Steering angle sensor"])
-        assertTrue("answers but can't be read", "Module 7D0" in codes && codes["Module 7D0"] == null)
+        assertTrue("answers but can't be read", "Radio and display" in codes && codes["Radio and display"] == null)
         assertFalse("absent, and not expected on this truck", "Front radar" in codes)
         assertNull(scan.stopped)
         assertTrue(steps.last().contains("Looking for other systems"))
-        assertTrue(scan.log().contains("7B0  ABS and stability control") && scan.log().contains("1800FF00 > 5801520120"))
+        assertTrue(scan.log().contains("7B0  ABS and stability control") && scan.log().contains("1380 > 53015201"))
 
         // Nothing that writes, clears or controls may ever go out.
         val requests = sent.filter { !it.startsWith("AT") }.toSet()
@@ -318,6 +318,23 @@ class LivePathTest {
 
         advanceTimeBy(15_000)
         for (s in listOf(Sensor.RPM, Sensor.COOLANT, Sensor.TRANS_PAN, Sensor.OIL)) assertFalse("$s", ObdManager[s].isNaN())
+        job.cancelAndJoin()
+    }
+
+    @Test
+    fun `a module that asks for more time is asked again`() = runTest {
+        val truck = parkedTruck()
+        var waits = 2
+        val slow = object : ObdTransport {
+            override suspend fun command(cmd: String): String {
+                val reply = truck.command(cmd)
+                return if (reply == "53015201" && waits-- > 0) "7F1378" else reply
+            }
+        }
+        val job = connect(slow)
+        advanceTimeBy(5_000)
+        val scan = ObdManager.scanModules {}
+        assertEquals(listOf("C1201"), scan.results.first { it.module.header == "7B0" }.codes)
         job.cancelAndJoin()
     }
 

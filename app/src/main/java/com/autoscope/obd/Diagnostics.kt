@@ -51,8 +51,7 @@ object DtcDecoder {
     fun moduleCodes(response: String): List<String>? = ObdDecoder.messages(response).firstNotNullOfOrNull { message ->
         val d = ObdDecoder.bytes(message)
         when (d.firstOrNull()) {
-            0x53 -> counted(d, 2) // count, then two bytes a code
-            0x58 -> counted(d, 3) // count, then two bytes and a status (ISO 14230)
+            0x53 -> counted(d) // count, then two bytes a code
             0x59 -> { // two bytes, a failure type and a status (ISO 14229)
                 if (d.size < 3 || d[1] != 0x02 || (d.size - 3) % 4 != 0) null
                 else d.drop(3).chunked(4).map { code(it[0], it[1]) + String.format("-%02X", it[2]) }
@@ -61,9 +60,9 @@ object DtcDecoder {
         }
     }
 
-    private fun counted(d: IntArray, width: Int): List<String>? {
-        if (d.size < 2 || d.size != 2 + d[1] * width) return null
-        val pairs = d.drop(2).chunked(width)
+    private fun counted(d: IntArray): List<String>? {
+        if (d.size < 2 || d.size != 2 + d[1] * 2) return null
+        val pairs = d.drop(2).chunked(2)
         return if (pairs.any { it[0] == 0 && it[1] == 0 }) null else pairs.map { code(it[0], it[1]) }
     }
 
@@ -122,6 +121,9 @@ object DtcDecoder {
         "P0711" to "Transmission Fluid Temperature Sensor Performance",
         "P0741" to "Torque Converter Clutch Performance / Stuck Off",
         "P2714" to "Pressure Control Solenoid 'D' Performance / Stuck Off",
+        "B1324" to "Radio Lost Communication With the Instrument Cluster",
+        "B15DB" to "Radio Fault (see Toyota bulletin T-SB-0146-19, a radio software update)",
+        "B1442" to "Air Inlet Damper Motor Circuit (fresh air / recirculation door)",
         "C0200" to "Right Front Wheel Speed Sensor Signal",
         "C0205" to "Left Front Wheel Speed Sensor Signal",
         "C0210" to "Right Rear Wheel Speed Sensor Signal",

@@ -30,7 +30,7 @@ data class VehicleModule(val name: String, val header: String, val sub: String =
         )
         private val NAMES = mapOf(
             "7A0" to "Power steering", "7A1" to "Power steering", "7B3" to "Steering angle sensor",
-            "784" to "Airbags, second unit", "791" to "Driving support"
+            "784" to "Airbags, second unit", "791" to "Driving support", "7D0" to "Radio and display"
         )
 
         /** Every other address a module could use. 750 is shared, and 7E0-7E7 belong to the engine side. */
@@ -51,10 +51,11 @@ data class ModuleResult(val module: VehicleModule, val replies: List<Pair<String
 
     companion object {
         /**
-         * The ways a module may expect to be asked for its codes. Which one Toyota used on this truck isn't
-         * published, so all are tried. Services 13, 18 and 19 only read; the ones that clear are 04 and 14.
+         * The ways of asking for codes that worked on the user's 2021 Tundra. Plain 13 is left out on purpose:
+         * the climate control answered it with "no codes" while 1380 gave one. What 80 and 81 select isn't
+         * published. Services 13 and 19 only read; the ones that clear are 04 and 14.
          */
-        val REQUESTS = listOf("13", "1380", "1381", "1800FF00", "1802FF00", "19020D")
+        val REQUESTS = listOf("1380", "1381", "19020D")
     }
 }
 
@@ -71,8 +72,8 @@ data class ModuleScan(val results: List<ModuleResult>, val stopped: String?, val
             }
         }
         val ending = when {
-            demo -> null
-            else -> "This scan is new and hasn't been confirmed on your truck yet. Tap Share to pass on the raw replies so it can be checked."
+            results.any { !it.codes.isNullOrEmpty() } -> "These systems don't say whether a code is current or left over from an old event."
+            else -> null
         }
         return (listOfNotNull(stopped?.let { "Scan stopped early: $it" }) + blocks + listOfNotNull(ending)).joinToString("\n\n")
     }

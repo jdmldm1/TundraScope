@@ -220,7 +220,7 @@ class ElmSession(
         }
 
         suspend fun read(module: VehicleModule) = ModuleResult(module, try {
-            at(module.header, module.setup, module.teardown) { ModuleResult.REQUESTS.map { it to link.command(it) } }
+            at(module.header, module.setup, module.teardown) { ModuleResult.REQUESTS.map { it to askPatiently(it) } }
         } catch (e: SetupRefused) {
             listOf("setup" to e.message!!)
         })
@@ -244,6 +244,18 @@ class ElmSession(
             withContext(NonCancellable) { link.command("ATAT1") }
         }
         ModuleScan(results.filter { it.answered || it.module.expected }, stopped, demo = !parkedOnly, timeMs = System.currentTimeMillis())
+    }
+
+    /** Asks again while the module only says "please wait", which would otherwise hide its real answer. */
+    private suspend fun askPatiently(request: String): String {
+        var reply = link.command(request)
+        repeat(MAX_WAITS) {
+            val messages = ObdDecoder.messages(reply)
+            if (messages.isEmpty() || !messages.all { it == "7F${request.take(2)}78" }) return reply
+            delay(300)
+            reply = link.command(request)
+        }
+        return reply
     }
 
     /** Engine and transmission only. */
@@ -292,7 +304,8 @@ class ElmSession(
         const val MAX_BATCH_FAILURES = 3
         const val MAX_CUSTOM_FAILURES = 5
         const val BODY_EVERY = 30
-        const val PROBE = "1800FF00"
+        const val PROBE = "1380"
+        const val MAX_WAITS = 3
         val FREEZE_SENSORS = listOf(
             Sensor.RPM, Sensor.SPEED, Sensor.LOAD, Sensor.COOLANT, Sensor.THROTTLE,
             Sensor.STFT, Sensor.LTFT, Sensor.MAF, Sensor.INTAKE_AIR

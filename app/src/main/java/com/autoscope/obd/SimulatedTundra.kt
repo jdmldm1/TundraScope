@@ -177,7 +177,7 @@ class SimulatedTundra(
         if (receive != "%03X".format(header.toInt(16) + 8)) return "NO DATA"
         // The rest of a long reply only follows if the adapter asks for it at the right address.
         val askedForMore = flowMode == "1" && flowHeader == header && flowData == extended + "300000"
-        if (cmd.take(2) in listOf("13", "18", "19")) return moduleCodes(cmd, askedForMore)
+        if (cmd.take(2) in listOf("13", "19")) return moduleCodes(cmd, askedForMore)
         return when {
             header == "750" && cmd == "2130" && extended == "2A" && tester == "2A" -> {
                 val tires = listOf(33f, 33.5f, 32f, 32.5f).joinToString("") { "%02X".format(((it / 14.5038f + 0.5f) * 58f).toInt()) }
@@ -192,14 +192,14 @@ class SimulatedTundra(
     /** Each module understands one way of asking and refuses the others, as real ones do. */
     private fun moduleCodes(cmd: String, askedForMore: Boolean): String {
         val (request, reply) = when (header + extended) {
-            "7B0" -> "1800FF00" to "5801520120"
-            "780" -> "1800FF00" to "5800"
+            "7B0" -> "1380" to "53015201"
+            "780" -> "1380" to "5300"
             "7C0" -> "19020D" to "59020D"
-            "7C4" -> "13" to "5300"
-            "7B3" -> "1800FF00" to "5800"
+            "7C4" -> "1381" to "5300"
+            "7B3" -> "1380" to "5300"
             "7D0" -> "" to "" // answers, but not to anything the app knows
             "7502A" -> if (tester != "2A") return "NO DATA" else
-                "1800FF00" to "008\r0:5802612160" + if (askedForMore) "\r1:612260000000" else ""
+                "1380" to "008\r0:530361216122" + if (askedForMore) "\r1:61230000000000" else ""
             else -> return "NO DATA"
         }
         return if (cmd == request) reply else "7F${cmd.take(2)}11"
