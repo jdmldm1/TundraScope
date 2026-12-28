@@ -1,446 +1,182 @@
 package com.autoscope.obd
 
-import android.graphics.*
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RadialGradient
+import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.Typeface
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
+/**
+ * Draws every gauge on the phone and the car screen. They share one dial: ticks, an arc in the
+ * accent colour and a red needle. The rim, arc and figures change colour only for a warning.
+ */
 object GaugeRenderer {
 
-    private const val STD_SIZE = 240
+    /** Width and height of every gauge at a scale of 1. */
+    const val SIZE = 240
+    private const val CENTER = SIZE / 2f
+    private const val START = 135f
+    private const val SWEEP = 270f
+    private const val ARC = 102f
 
     /** Position along the dial. No data sits at zero. */
     private fun fraction(value: Float, min: Float, max: Float) =
         if (value.isNaN()) 0f else ((value - min) / (max - min)).coerceIn(0f, 1f)
 
-    /**
-     * Hero Cockpit Speedometer:
-     * Prominent center dial featuring outer ticks, glowing electric sweep,
-     * sweeping needle, large digital speed readout, peak speed marker, and automatic gear indicator pill.
-     */
-    fun drawHeroSpeedometer(
-        speedMph: Float,
-        gear: String,
-        peakSpeedMph: Float = 0f,
-        isWarning: Boolean = false,
-        metric: Boolean = false,
-        scale: Float = 1f
-    ): Bitmap {
-        val baseSize = 280
-        val size = (baseSize * scale).toInt()
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        canvas.scale(scale, scale)
-        val center = baseSize / 2f
-        val radius = center - 22f
-
-        // 1. Dial Face (Dark Gunmetal with subtle radial gradient)
-        val facePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = RadialGradient(
-                center, center, radius,
-                intArrayOf(Color.parseColor("#1E2028"), Color.parseColor("#0F1014")),
-                floatArrayOf(0.35f, 1f),
-                Shader.TileMode.CLAMP
-            )
-            style = Paint.Style.FILL
-        }
-        canvas.drawCircle(center, center, radius + 10f, facePaint)
-
-        // 2. Bezel Metallic Ring (Red glow if warning active)
-        val bezelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = if (isWarning) Color.parseColor("#FF1744") else Color.parseColor("#373B47")
-            style = Paint.Style.STROKE
-            strokeWidth = if (isWarning) 5f else 3f
-        }
-        canvas.drawCircle(center, center, radius + 8f, bezelPaint)
-
-        // 3. Tick Marks (from 135 deg to 405 deg)
-        val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#4B5161")
-            strokeWidth = 2f
-            style = Paint.Style.STROKE
-        }
-        val majorTickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#00E5FF")
-            strokeWidth = 3.5f
-            style = Paint.Style.STROKE
-        }
-
-        for (i in 0..12) {
-            val angleDeg = 135f + (i * (270f / 12f))
-            val angleRad = Math.toRadians(angleDeg.toDouble())
-            val isMajor = (i % 2 == 0)
-            val p = if (isMajor) majorTickPaint else tickPaint
-            val tickLen = if (isMajor) 14f else 8f
-
-            val startX = center + (radius - 2f) * cos(angleRad).toFloat()
-            val startY = center + (radius - 2f) * sin(angleRad).toFloat()
-            val stopX = center + (radius - 2f - tickLen) * cos(angleRad).toFloat()
-            val stopY = center + (radius - 2f - tickLen) * sin(angleRad).toFloat()
-
-            canvas.drawLine(startX, startY, stopX, stopY, p)
-        }
-
-        // 4. Background Track Arc
-        val oval = RectF(center - radius + 16f, center - radius + 16f, center + radius - 16f, center + radius - 16f)
-        val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#1E2128")
-            style = Paint.Style.STROKE
-            strokeWidth = 16f
-            strokeCap = Paint.Cap.ROUND
-        }
-        canvas.drawArc(oval, 135f, 270f, false, trackPaint)
-
-        // 5. Electric Cyan Speed Sweep Arc
-        val pct = fraction(speedMph, 0f, 120f)
-        val sweepAngle = 270f * pct
-        if (sweepAngle > 0f) {
-            val speedArcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#00E5FF")
-                style = Paint.Style.STROKE
-                strokeWidth = 16f
-                strokeCap = Paint.Cap.ROUND
-            }
-            canvas.drawArc(oval, 135f, sweepAngle, false, speedArcPaint)
-        }
-
-        // 5b. Peak Speed Marker Tick
-        if (peakSpeedMph > 2f) {
-            val peakPct = (peakSpeedMph / 120f).coerceIn(0f, 1f)
-            val peakAngleDeg = 135f + (270f * peakPct)
-            val peakRad = Math.toRadians(peakAngleDeg.toDouble())
-            val pX1 = center + (radius - 2f) * cos(peakRad).toFloat()
-            val pY1 = center + (radius - 2f) * sin(peakRad).toFloat()
-            val pX2 = center + (radius - 24f) * cos(peakRad).toFloat()
-            val pY2 = center + (radius - 24f) * sin(peakRad).toFloat()
-            val peakPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#FFD600")
-                strokeWidth = 3f
-            }
-            canvas.drawLine(pX1, pY1, pX2, pY2, peakPaint)
-        }
-
-        // 6. Sweeping Needle
-        val needleAngleDeg = 135f + sweepAngle
-        val needleRad = Math.toRadians(needleAngleDeg.toDouble())
-        val needleLen = radius - 20f
-        val needlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#FF1744")
-            strokeWidth = 4f
-            strokeCap = Paint.Cap.ROUND
-        }
-        val needleX = center + needleLen * cos(needleRad).toFloat()
-        val needleY = center + needleLen * sin(needleRad).toFloat()
-        canvas.drawLine(center, center, needleX, needleY, needlePaint)
-
-        // 7. Center Hub
-        val hubPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#0D0E12")
-            style = Paint.Style.FILL
-        }
-        canvas.drawCircle(center, center, 46f, hubPaint)
-
-        val hubRing = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#00E5FF")
-            style = Paint.Style.STROKE
-            strokeWidth = 2.5f
-        }
-        canvas.drawCircle(center, center, 46f, hubRing)
-
-        // 8. Large Speed Digits
-        val speedTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            textSize = 48f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-        }
-        canvas.drawText(Units.number(Quantity.SPEED, speedMph, metric), center, center + 6f, speedTextPaint)
-
-        // 9. "MPH" Unit
-        val mphPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#00E5FF")
-            textSize = 15f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-            letterSpacing = 0.1f
-        }
-        canvas.drawText(Units.label(Quantity.SPEED, metric), center, center + 26f, mphPaint)
-
-        // 10. Gear Pill Box at Bottom Center
-        val pillRect = RectF(center - 46f, center + 50f, center + 46f, center + 78f)
-        val pillBg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#21252D")
-            style = Paint.Style.FILL
-        }
-        canvas.drawRoundRect(pillRect, 8f, 8f, pillBg)
-
-        val pillBorder = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#3F4756")
-            style = Paint.Style.STROKE
-            strokeWidth = 1.8f
-        }
-        canvas.drawRoundRect(pillRect, 8f, 8f, pillBorder)
-
-        val gearTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#FFD600")
-            textSize = 14f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-        }
-        canvas.drawText(gear.uppercase(), center, center + 69f, gearTextPaint)
-
-        // 11. Subtle "TUNDRA i-FORCE" header
-        val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#78909C")
-            textSize = 13f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-            letterSpacing = 0.08f
-        }
-        canvas.drawText("5.7L V8 i-FORCE", center, center - 62f, headerPaint)
-
-        return bitmap
+    /** Speedometer with the gear in the gap at the bottom. [warning] colours the rim. */
+    fun drawSpeedometer(speedMph: Float, gear: String, peakMph: Float, warning: Int?, metric: Boolean, scale: Float = 1f): Bitmap {
+        // Whole numbers in the units shown: 0 to 120 mph, or 0 to 200 km/h.
+        val top = if (metric) 200 else 120
+        val shown = Units.convert(Quantity.SPEED, speedMph, metric)
+        return drawBigDial(
+            shown, top.toFloat(), Units.convert(Quantity.SPEED, peakMph, metric),
+            (0..top step if (metric) 40 else 20).map { it.toString() },
+            Units.number(Quantity.SPEED, speedMph, metric), Units.label(Quantity.SPEED, metric), gear, warning, scale
+        )
     }
 
-    /**
-     * Standard Circular Satellite Gauges with Peak-Hold Marker
-     */
+    /** Tachometer numbered in thousands. */
+    fun drawTachometer(rpm: Float, peakRpm: Float, scale: Float = 1f): Bitmap = drawBigDial(
+        rpm, 8000f, peakRpm, (0..8).map { it.toString() },
+        Units.number(Quantity.RPM, rpm, false), Units.label(Quantity.RPM, false), "x1000", null, scale
+    )
+
+    private fun drawBigDial(
+        value: Float, max: Float, peak: Float, numbers: List<String>, digits: String, unit: String, footer: String, warning: Int?, scale: Float
+    ): Bitmap = draw(scale) {
+        face(warning)
+        val parts = (numbers.size - 1) * 4
+        for (i in 0..parts) tick(i / parts.toFloat(), 93f, if (i % 4 == 0) 82f else 88f, Palette.textDim, if (i % 4 == 0) 2.5f else 1.2f)
+        numbers.forEachIndexed { i, number ->
+            val angle = angle(i / (numbers.size - 1f))
+            text(number, CENTER + 67f * cos(angle), CENTER + 67f * sin(angle) + 4.8f, 13.5f, Palette.textDim, Fonts.digits)
+        }
+        arc(fraction(value, 0f, max), Palette.accent.value)
+        if (peak > 0f) tick(fraction(peak, 0f, max), ARC + 7f, ARC - 7f, Palette.text, 3f)
+        needle(fraction(value, 0f, max), 58f)
+        text(digits, CENTER, CENTER + 14f, 52f, Palette.text, Fonts.digits, 100f)
+        text(unit, CENTER, CENTER + 33f, 14f, Palette.textDim, Fonts.label)
+        text(footer, CENTER, CENTER + 92f, 20f, Palette.text, Fonts.digits, 110f)
+    }
+
     fun drawCircularGauge(
-        value: Float,
-        min: Float,
-        max: Float,
-        unit: String,
-        displayValue: String,
-        label: String,
-        accentColor: Int,
-        warningColor: Int? = null,
-        isWarning: Boolean = false,
-        peakValue: Float? = null,
-        scale: Float = 1f
-    ): Bitmap {
-        val baseSize = STD_SIZE
-        val size = (baseSize * scale).toInt()
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        canvas.scale(scale, scale)
-        val center = baseSize / 2f
-        val radius = center - 22f
-
-        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = if (isWarning) Color.parseColor("#261418") else Color.parseColor("#15161A")
-            style = Paint.Style.FILL
-        }
-        canvas.drawCircle(center, center, center - 2f, bgPaint)
-
-        val bezelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = if (isWarning) Color.parseColor("#FF1744") else Color.parseColor("#262930")
-            style = Paint.Style.STROKE
-            strokeWidth = if (isWarning) 4f else 2.5f
-        }
-        canvas.drawCircle(center, center, center - 3f, bezelPaint)
-
-        val oval = RectF(center - radius, center - radius, center + radius, center + radius)
-        val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#22252C")
-            style = Paint.Style.STROKE
-            strokeWidth = 16f
-            strokeCap = Paint.Cap.ROUND
-        }
-        canvas.drawArc(oval, 135f, 270f, false, trackPaint)
-
-        val pct = fraction(value, min, max)
-        val sweepAngle = 270f * pct
-        val arcColor = if (isWarning && warningColor != null) warningColor else accentColor
-
-        val valPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = arcColor
-            style = Paint.Style.STROKE
-            strokeWidth = 16f
-            strokeCap = Paint.Cap.ROUND
-        }
-        if (sweepAngle > 0f) {
-            canvas.drawArc(oval, 135f, sweepAngle, false, valPaint)
-        }
-
-        // Peak Hold Marker
-        if (peakValue != null && peakValue > min) {
-            val peakPct = ((peakValue - min) / (max - min)).coerceIn(0f, 1f)
-            val peakAngle = 135f + (270f * peakPct)
-            val peakRad = Math.toRadians(peakAngle.toDouble())
-            val pX1 = center + (radius + 2f) * cos(peakRad).toFloat()
-            val pY1 = center + (radius + 2f) * sin(peakRad).toFloat()
-            val pX2 = center + (radius - 18f) * cos(peakRad).toFloat()
-            val pY2 = center + (radius - 18f) * sin(peakRad).toFloat()
-            val peakPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#FFD600")
-                strokeWidth = 3f
-            }
-            canvas.drawLine(pX1, pY1, pX2, pY2, peakPaint)
-        }
-
-        // Needle indicator on the satellite gauge
-        val needleAngleDeg = 135f + sweepAngle
-        val needleRad = Math.toRadians(needleAngleDeg.toDouble())
-        val needleX = center + (radius - 12f) * cos(needleRad).toFloat()
-        val needleY = center + (radius - 12f) * sin(needleRad).toFloat()
-        val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            style = Paint.Style.FILL
-        }
-        canvas.drawCircle(needleX, needleY, 4f, dotPaint)
-
-        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            textSize = 40f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-        }
-        canvas.drawText(displayValue, center, center + 8f, textPaint)
-
-        val unitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = arcColor
-            textSize = 17f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-        }
-        canvas.drawText(unit, center, center + 34f, unitPaint)
-
-        val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#8E99A4")
-            textSize = 14f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-            letterSpacing = 0.05f
-        }
-        canvas.drawText(label.uppercase(), center, center - 38f, labelPaint)
-
-        return bitmap
+        value: Float, min: Float, max: Float, unit: String, displayValue: String, label: String,
+        warning: Int? = null, peakValue: Float? = null, scale: Float = 1f
+    ): Bitmap = draw(scale) {
+        face(warning)
+        for (i in 0..12) tick(i / 12f, 92f, if (i % 3 == 0) 83f else 87f, Palette.outline, if (i % 3 == 0) 2.5f else 1.5f)
+        arc(fraction(value, min, max), warning ?: Palette.accent.value)
+        if (peakValue != null && peakValue > min) tick(fraction(peakValue, min, max), ARC + 7f, ARC - 7f, Palette.text, 3f)
+        needle(fraction(value, min, max), 76f)
+        text(label, CENTER, CENTER - 32f, 18f, Palette.textDim, Fonts.label, 122f)
+        text(displayValue, CENTER, CENTER + 20f, 54f, warning ?: Palette.text, Fonts.digits, 140f)
+        text(unit, CENTER, CENTER + 46f, 18f, Palette.textDim, Fonts.label, 100f)
     }
 
-    /**
-     * Dedicated 0-60 MPH Performance Gauge (TRD Sport Mode)
-     */
-    fun drawLaunchTimerGauge(
-        timeSec: Float,
-        stateText: String,
-        bestTimeSec: Float?,
-        scale: Float = 1f
-    ): Bitmap {
-        val baseSize = STD_SIZE
-        val size = (baseSize * scale).toInt()
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        canvas.scale(scale, scale)
-        val center = baseSize / 2f
-
-        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#15161A")
-            style = Paint.Style.FILL
-        }
-        canvas.drawCircle(center, center, center - 2f, bgPaint)
-
-        val bezelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#D50000")
-            style = Paint.Style.STROKE
-            strokeWidth = 3f
-        }
-        canvas.drawCircle(center, center, center - 3f, bezelPaint)
-
-        // Outer progress arc based on 0-60 target (8.0 sec max scale)
-        val oval = RectF(center - 90f, center - 90f, center + 90f, center + 90f)
-        val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#22252C")
-            style = Paint.Style.STROKE
-            strokeWidth = 12f
-            strokeCap = Paint.Cap.ROUND
-        }
-        canvas.drawArc(oval, 135f, 270f, false, trackPaint)
-
-        val pct = (timeSec / 8.0f).coerceIn(0f, 1f)
-        val valPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#00E676")
-            style = Paint.Style.STROKE
-            strokeWidth = 12f
-            strokeCap = Paint.Cap.ROUND
-        }
-        if (pct > 0f) {
-            canvas.drawArc(oval, 135f, 270f * pct, false, valPaint)
-        }
-
-        // Labels
-        val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#FFD600")
-            textSize = 15f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-            letterSpacing = 0.05f
-        }
-        canvas.drawText("0-60 MPH TIMER", center, center - 42f, headerPaint)
-
-        val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            textSize = 42f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-        }
-        canvas.drawText(String.format("%.2fs", timeSec), center, center + 8f, timePaint)
-
-        val statePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#00E5FF")
-            textSize = 14f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-        }
-        canvas.drawText(stateText, center, center + 34f, statePaint)
-
-        val bestPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#8E99A4")
-            textSize = 12f
-            textAlign = Paint.Align.CENTER
-        }
-        val bestStr = if (bestTimeSec != null) String.format("Best: %.2fs", bestTimeSec) else "Best: --"
-        canvas.drawText(bestStr, center, center + 54f, bestPaint)
-
-        return bitmap
+    /** 0-60 mph timer. The arc fills over 8 seconds. */
+    fun drawLaunchTimerGauge(timeSec: Float, stateText: String, bestTimeSec: Float?, scale: Float = 1f): Bitmap = draw(scale) {
+        face(null)
+        for (i in 0..8) tick(i / 8f, 92f, 84f, Palette.outline, 2f)
+        arc(fraction(timeSec, 0f, 8f), Palette.accent.value)
+        text("0-60 mph", CENTER, CENTER - 32f, 18f, Palette.textDim, Fonts.label, 122f)
+        text("%.2f".format(timeSec), CENTER, CENTER + 18f, 52f, Palette.text, Fonts.digits, 140f)
+        text(stateText, CENTER, CENTER + 42f, 14f, Palette.textDim, Fonts.label, 140f)
+        text(bestTimeSec?.let { "Best %.2f".format(it) } ?: "Best --", CENTER, CENTER + 88f, 17f, Palette.text, Fonts.digits, 100f)
     }
 
-    /** Horizon line that tilts with roll and moves with pitch. */
-    fun drawInclinometer(pitch: Float, roll: Float): Bitmap {
-        val size = STD_SIZE
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val c = size / 2f
+    /** Horizon that tilts with roll and moves with pitch. The red marks stand for the truck. */
+    fun drawInclinometer(pitch: Float, roll: Float, scale: Float = 1f): Bitmap = draw(scale) {
         val known = !pitch.isNaN() && !roll.isNaN()
-        val steep = known && (kotlin.math.abs(roll) > 25f || kotlin.math.abs(pitch) > 30f)
-        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#15161A") }
-        canvas.drawCircle(c, c, c - 2f, fill)
-
-        canvas.save()
-        canvas.clipPath(Path().apply { addCircle(c, c, c - 8f, Path.Direction.CW) })
+        face(if (known && (abs(roll) > 25f || abs(pitch) > 30f)) Palette.critical else null)
+        save()
+        clipPath(Path().apply { addCircle(CENTER, CENTER, ARC + 8f, Path.Direction.CW) })
         if (known) {
             // The truck stays still on screen, so the ground turns the opposite way.
-            canvas.rotate(-roll, c, c)
-            val horizon = c + pitch.coerceIn(-45f, 45f) * 2f
-            fill.color = Color.parseColor("#4E3B24")
-            canvas.drawRect(-c, horizon, size + c, size + c * 2, fill)
-            val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#FFD600"); strokeWidth = 4f }
-            canvas.drawLine(-c, horizon, size + c, horizon, line)
+            rotate(-roll, CENTER, CENTER)
+            val horizon = CENTER + pitch.coerceIn(-45f, 45f) * 2f
+            drawRect(-CENTER, horizon, SIZE + CENTER, SIZE * 2f, fill(Palette.surfaceHigh))
+            drawLine(-CENTER, horizon, SIZE + CENTER, horizon, stroke(Palette.accent.value, 3f))
         }
-        canvas.restore()
+        restore()
+        for (side in listOf(-1, 1)) drawLine(CENTER + side * 104f, CENTER, CENTER + side * 76f, CENTER, stroke(Palette.brand, 5f))
+        fun line(name: String, degrees: Float, y: Float) {
+            text(name, CENTER, y - 34f, 16f, Palette.textDim, Fonts.label)
+            text(if (known) Units.whole(degrees) + "°" else Units.NO_DATA, CENTER, y, 40f, Palette.text, Fonts.digits)
+        }
+        line("Pitch", pitch, CENTER - 12f)
+        line("Roll", roll, CENTER + 66f)
+    }
 
-        val bezel = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor(if (steep) "#FF1744" else "#00E5FF")
-            style = Paint.Style.STROKE
-            strokeWidth = 4f
-        }
-        canvas.drawCircle(c, c, c - 6f, bezel)
-        val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            textSize = 30f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-        }
-        canvas.drawText("PITCH " + if (known) Units.whole(pitch) + "°" else Units.NO_DATA, c, c - 14f, text)
-        canvas.drawText("ROLL " + if (known) Units.whole(roll) + "°" else Units.NO_DATA, c, c + 36f, text)
+    private fun draw(scale: Float, block: Canvas.() -> Unit): Bitmap {
+        val size = (SIZE * scale).toInt()
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        Canvas(bitmap).apply { scale(scale, scale) }.block()
         return bitmap
+    }
+
+    private fun fill(color: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+
+    private fun stroke(color: Int, width: Float) = fill(color).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = width
+        strokeCap = Paint.Cap.ROUND
+    }
+
+    /** Radians clockwise from the right, for a position along the dial. */
+    private fun angle(fraction: Float) = Math.toRadians((START + SWEEP * fraction).toDouble()).toFloat()
+
+    private fun Canvas.face(warning: Int?) {
+        val radius = CENTER - 4f
+        drawCircle(CENTER, CENTER, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = RadialGradient(CENTER, CENTER, radius, Palette.surfaceHigh, Palette.surface, Shader.TileMode.CLAMP)
+        })
+        drawCircle(CENTER, CENTER, radius, stroke(warning ?: Palette.outline, if (warning != null) 5f else 2f))
+    }
+
+    private fun Canvas.arc(fraction: Float, color: Int) {
+        val oval = RectF(CENTER - ARC, CENTER - ARC, CENTER + ARC, CENTER + ARC)
+        drawArc(oval, START, SWEEP, false, stroke(Palette.outline, 7f))
+        if (fraction > 0f) drawArc(oval, START, SWEEP * fraction, false, stroke(color, 7f))
+    }
+
+    private fun Canvas.tick(fraction: Float, from: Float, to: Float, color: Int, width: Float) {
+        val a = angle(fraction)
+        drawLine(CENTER + from * cos(a), CENTER + from * sin(a), CENTER + to * cos(a), CENTER + to * sin(a), stroke(color, width))
+    }
+
+    /** Tapers from [from] out to the arc, leaving the middle clear for the figures. */
+    private fun Canvas.needle(fraction: Float, from: Float) {
+        val a = angle(fraction)
+        val (x, y) = cos(a) to sin(a)
+        fun Path.point(radius: Float, side: Float, first: Boolean = false) {
+            val px = CENTER + radius * x - side * y
+            val py = CENTER + radius * y + side * x
+            if (first) moveTo(px, py) else lineTo(px, py)
+        }
+        val shape = Path().apply {
+            point(from, -3.4f, first = true)
+            point(ARC + 5f, -1.3f)
+            point(ARC + 5f, 1.3f)
+            point(from, 3.4f)
+            close()
+        }
+        drawPath(shape, fill(Palette.brand))
+    }
+
+    private fun Canvas.text(text: String, x: Float, y: Float, size: Float, color: Int, face: Typeface, maxWidth: Float = SIZE.toFloat()) {
+        val paint = fill(color).apply {
+            typeface = face
+            textAlign = Paint.Align.CENTER
+            textSize = size
+        }
+        val width = paint.measureText(text)
+        if (width > maxWidth) paint.textSize = size * maxWidth / width
+        drawText(text, x, y, paint)
     }
 }

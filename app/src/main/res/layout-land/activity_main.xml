@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000">
+    android:background="@color/background">
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewPagerGauges"
@@ -30,8 +30,9 @@
             android:contentDescription="@string/dimmer"
             android:max="100"
             android:progress="100"
-            android:progressTint="#212121"
-            android:thumbTint="#424242" />
+            android:progressBackgroundTint="@color/outline"
+            android:progressTint="@color/text_faint"
+            android:thumbTint="@color/text_dim" />
 
         <ImageButton
             android:id="@+id/btnOpenPage"
@@ -39,8 +40,8 @@
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackground"
             android:contentDescription="@string/open_page"
-            android:src="@android:drawable/ic_menu_sort_by_size"
-            app:tint="#FFFFFF" />
+            android:src="@drawable/ic_menu"
+            app:tint="@color/text_dim" />
 
         <ImageButton
             android:id="@+id/btnBluetooth"
@@ -48,8 +49,8 @@
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackground"
             android:contentDescription="@string/connect_adapter"
-            android:src="@android:drawable/stat_sys_data_bluetooth"
-            app:tint="#F44336" />
+            android:src="@drawable/ic_bluetooth"
+            app:tint="@color/text_dim" />
 
         <ImageButton
             android:id="@+id/btnNightMode"
@@ -57,8 +58,8 @@
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackground"
             android:contentDescription="@string/night_mode"
-            android:src="@android:drawable/ic_menu_recent_history"
-            app:tint="#FFFFFF" />
+            android:src="@drawable/ic_night"
+            app:tint="@color/text_dim" />
     </LinearLayout>
 
     <LinearLayout
@@ -66,7 +67,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_above="@+id/bottomBar"
-        android:background="#B71C1C"
+        android:background="@color/critical_banner"
         android:orientation="vertical"
         android:padding="12dp"
         android:visibility="gone">
@@ -75,10 +76,10 @@
             android:id="@+id/tvWarningMessage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:textColor="@color/text"
+            android:textSize="18sp" />
     </LinearLayout>
 
 </RelativeLayout>

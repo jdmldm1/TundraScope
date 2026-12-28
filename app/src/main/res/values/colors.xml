@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every colour in the app. Red and amber readings always mean a warning, so normal ones stay neutral. -->
+<resources>
+    <!-- The artwork in drawable-nodpi is blended onto this exact background. -->
+    <color name="background">#0E1113</color>
+    <color name="surface">#171B1E</color>
+    <color name="surface_high">#232A2E</color>
+    <color name="outline">#323B40</color>
+
+    <color name="text">#F1F4F2</color>
+    <color name="text_dim">#A9B4B1</color>
+    <color name="text_faint">#84918E</color>
+
+    <!-- The name, the main button and gauge needles. -->
+    <color name="brand">#D8372A</color>
+    <color name="brand_text">#E5493C</color>
+
+    <!-- Choices for gauge arcs and readouts. -->
+    <color name="accent_white">#DCE2DE</color>
+    <color name="accent_blue">#7FB2D9</color>
+    <color name="accent_green">#9CC28A</color>
+
+    <color name="good">#5FBF7A</color>
+    <color name="advisory">#FFB020</color>
+    <color name="critical">#FF4438</color>
+    <color name="advisory_banner">#B35A00</color>
+    <color name="critical_banner">#B3201A</color>
+    <color name="night">#B71C1C</color>
+</resources>

@@ -7,18 +7,11 @@
     android:paddingStart="16dp"
     android:paddingEnd="16dp"
     android:paddingBottom="8dp"
-    android:background="#0A0B0E">
+    android:background="@color/background">
 
     <TextView
         android:id="@+id/tvPageTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="8dp"
-        android:letterSpacing="0.1"
-        android:textColor="#00E5FF"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+        style="@style/PageTitle" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -48,11 +41,7 @@
 
                 <TextView
                     android:id="@+id/panelText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:lineSpacingMultiplier="1.15"
-                    android:textColor="#FFFFFF"
-                    android:textSize="16sp" />
+                    style="@style/Body" />
 
                 <LinearLayout
                     android:id="@+id/panelList"
@@ -71,37 +60,33 @@
 
         <Button
             android:id="@+id/panelButton1"
+            style="@style/Button.Small.Primary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
-            android:backgroundTint="#00838F"
-            android:textColor="#FFFFFF"
             android:visibility="gone" />
 
         <Button
             android:id="@+id/panelButton3"
+            style="@style/Button.Small"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
-            android:backgroundTint="#00838F"
-            android:textColor="#FFFFFF"
             android:visibility="gone" />
 
         <Button
             android:id="@+id/panelButton4"
+            style="@style/Button.Small"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
-            android:backgroundTint="#00838F"
-            android:textColor="#FFFFFF"
             android:visibility="gone" />
 
         <Button
             android:id="@+id/panelButton2"
+            style="@style/Button.Small"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:backgroundTint="#424242"
-            android:textColor="#FFFFFF"
             android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

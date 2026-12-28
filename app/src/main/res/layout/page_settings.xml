@@ -1,58 +1,166 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
-    android:padding="16dp">
+    android:background="@color/background"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="8dp">
+
     <TextView
         android:id="@+id/tvPageTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="0dp"
-        android:text="SYSTEM CONFIGURATION"
-        android:textColor="#FFFFFF"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:fontFamily="monospace"
-        android:background="#E6000000"
-        android:paddingHorizontal="32dp"
-        android:paddingVertical="4dp" />
+        style="@style/PageTitle" />
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:fillViewport="true"
-        app:layout_constraintTop_toBottomOf="@id/tvPageTitle"
-        app:layout_constraintBottom_toBottomOf="parent">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center">
+        android:layout_height="match_parent">
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="UI ACCENT COLOR" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="8dp">
-            <Button android:id="@+id/btnColorCyan" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CYAN" android:backgroundTint="#00E5FF" android:textColor="#000000" android:textStyle="bold" android:layout_marginEnd="8dp"/>
-            <Button android:id="@+id/btnColorRed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="RED" android:backgroundTint="#FF5252" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="8dp"/>
-            <Button android:id="@+id/btnColorGreen" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GREEN" android:backgroundTint="#00E676" android:textColor="#000000" android:textStyle="bold"/>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout style="@style/SettingRow">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/SettingTitle"
+                        android:text="Gauge color" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnColorWhite"
+                    style="@style/Button.Small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="White"
+                    android:textColor="@color/background"
+                    app:backgroundTint="@color/accent_white"
+                    app:strokeWidth="0dp" />
+
+                <Button
+                    android:id="@+id/btnColorBlue"
+                    style="@style/Button.Small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="Blue"
+                    android:textColor="@color/background"
+                    app:backgroundTint="@color/accent_blue"
+                    app:strokeWidth="0dp" />
+
+                <Button
+                    android:id="@+id/btnColorGreen"
+                    style="@style/Button.Small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="Green"
+                    android:textColor="@color/background"
+                    app:backgroundTint="@color/accent_green"
+                    app:strokeWidth="0dp" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/SettingRow">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/SettingTitle"
+                        android:text="Units" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnToggleUnits"
+                    style="@style/Button.Small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/SettingRow">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/SettingTitle"
+                        android:text="Spoken alerts" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnVoice"
+                    style="@style/Button.Small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/SettingRow">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/SettingTitle"
+                        android:text="Fuel tank" />
+
+                    <TextView
+                        style="@style/CardNote"
+                        android:text="Used to work out range" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnTank"
+                    style="@style/Button.Small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/SettingRow">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/SettingTitle"
+                        android:text="Data log" />
+
+                    <TextView
+                        android:id="@+id/tvLogStatus"
+                        style="@style/CardNote"
+                        android:text="Saves readings to a file" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnToggleLogging"
+                    style="@style/Button.Small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" />
+            </LinearLayout>
         </LinearLayout>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MEASUREMENT UNITS" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
-        <Button android:id="@+id/btnToggleUnits" android:layout_width="250dp" android:layout_height="wrap_content" android:text="UNITS: IMPERIAL (MPH/F)" android:backgroundTint="#424242" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="8dp"/>
-
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="8dp">
-            <Button android:id="@+id/btnVoice" android:layout_width="wrap_content" android:layout_height="wrap_content" android:backgroundTint="#424242" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="8dp"/>
-            <Button android:id="@+id/btnTank" android:layout_width="wrap_content" android:layout_height="wrap_content" android:backgroundTint="#424242" android:textColor="#FFFFFF" android:textStyle="bold"/>
-        </LinearLayout>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TELEMETRY DATALOGGING" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
-        <Button android:id="@+id/btnToggleLogging" android:layout_width="250dp" android:layout_height="wrap_content" android:text="START CSV DATALOG" android:backgroundTint="#D32F2F" android:textColor="#FFFFFF" android:textStyle="bold"/>
-        <TextView android:id="@+id/tvLogStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Status: Inactive" android:textColor="#78909C" android:textSize="12sp" android:layout_marginTop="8dp"/>
-
-    </LinearLayout>
     </ScrollView>
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

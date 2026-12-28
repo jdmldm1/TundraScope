@@ -1,0 +1,13 @@
+<!-- Notification icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <group android:translateY="30">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M1,27.6V16.4Q1,13.6 3.8,13.1L10,12.1L25,11.2L35.2,3.6Q37.2,2 39.8,2H67Q69.2,2 69.7,4L71.6,11.4V29H73V12.2H97.6Q99.2,12.2 99.2,13.8V24.4H100V29H92.2A9.4,9.4 0 0 0 73.4,29H31.2A9.4,9.4 0 0 0 12.4,29H2.4Q1,29 1,27.6zM41,5H51V12.4H31.4L39.2,5.7Q40,5 41,5zM53.6,5H66L67.8,12.4H53.6zM3,16.4H9.6L8.2,19.8H3zM21.8,21.6A7.9,7.9 0 1 0 21.8,37.4A7.9,7.9 0 1 0 21.8,21.6zM21.8,25.9A3.6,3.6 0 1 1 21.8,33.1A3.6,3.6 0 1 1 21.8,25.9zM82.8,21.6A7.9,7.9 0 1 0 82.8,37.4A7.9,7.9 0 1 0 82.8,21.6zM82.8,25.9A3.6,3.6 0 1 1 82.8,33.1A3.6,3.6 0 1 1 82.8,25.9z" />
+    </group>
+</vector>

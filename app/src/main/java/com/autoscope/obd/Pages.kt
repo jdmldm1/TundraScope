@@ -4,19 +4,22 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
-import android.graphics.Color
 import android.os.Environment
 import android.text.InputType
 import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,43 +36,57 @@ import java.text.DateFormat
 import java.util.Date
 
 enum class Page(val title: String, val layout: Int) {
-    DASHBOARD("DASHBOARD", R.layout.page_speedo),
-    INTAKE("INTAKE", R.layout.page_engine_front),
-    AIR_FLOW("AIR FLOW", R.layout.page_chassis_top),
-    TRANSMISSION("TRANSMISSION & LOAD", R.layout.page_truck_side),
-    TIRES("TIRE PRESSURE", R.layout.page_chassis_4_wheels),
-    POWERTRAIN("POWERTRAIN AND FUEL", R.layout.page_engine_block),
-    REAR("REAR AXLE & EXHAUST", R.layout.page_rear_axle),
-    FRONT("FRONT SUSPENSION", R.layout.page_front_suspension),
-    MANIFOLD("INTAKE & MANIFOLD", R.layout.page_intake_top),
-    ANALYSIS("HEALTH ANALYSIS", R.layout.page_ai_summary),
-    GRAPH("LIVE TELEMETRY GRAPH", R.layout.page_graph),
-    TRIP("TRIP COMPUTER", R.layout.page_trip),
-    SETTINGS("SYSTEM CONFIGURATION", R.layout.page_settings),
-    GARAGE("DIGITAL GARAGE", R.layout.page_digital_garage),
-    ADVANCED("ADVANCED DIAGNOSTICS", R.layout.page_advanced_diag),
-    VITALS("ENGINE VITALS", R.layout.page_engine_vitals),
-    SENSORS("ALL SENSORS", R.layout.page_panel),
-    TOW("TOW MODE", R.layout.page_panel),
-    CODES("TROUBLE CODES", R.layout.page_panel),
-    HISTORY("TRIP HISTORY", R.layout.page_panel),
-    CUSTOM("CUSTOM SENSORS", R.layout.page_panel),
-    INCLINE("PITCH & ROLL", R.layout.page_panel)
+    DASHBOARD("Dashboard", R.layout.page_speedo),
+    INTAKE("Engine bay", R.layout.page_gauges),
+    AIR_FLOW("Air flow", R.layout.page_gauges),
+    TRANSMISSION("Transmission and load", R.layout.page_gauges),
+    TIRES("Tire pressure", R.layout.page_gauges),
+    POWERTRAIN("Powertrain and fuel", R.layout.page_gauges),
+    REAR("Rear axle and exhaust", R.layout.page_gauges),
+    FRONT("Front suspension", R.layout.page_gauges),
+    MANIFOLD("Intake and manifold", R.layout.page_gauges),
+    ANALYSIS("Health analysis", R.layout.page_ai_summary),
+    GRAPH("Live graph", R.layout.page_graph),
+    TRIP("Trip computer", R.layout.page_trip),
+    SETTINGS("Settings", R.layout.page_settings),
+    GARAGE("Digital garage", R.layout.page_digital_garage),
+    ADVANCED("Advanced diagnostics", R.layout.page_advanced_diag),
+    VITALS("Engine vitals", R.layout.page_engine_vitals),
+    SENSORS("All sensors", R.layout.page_panel),
+    TOW("Tow mode", R.layout.page_panel),
+    CODES("Trouble codes", R.layout.page_panel),
+    HISTORY("Trip history", R.layout.page_panel),
+    CUSTOM("Custom sensors", R.layout.page_panel),
+    INCLINE("Pitch and roll", R.layout.page_panel)
 }
 
-/** [min] and [max] are in the sensor's stored (imperial) units. */
+/** [min], [max] and [warnAbove] are in the sensor's stored (imperial) units. */
 data class GaugeInfo(
-    val title: String, val sensor: Sensor, val min: Float, val max: Float, val colorHex: String, val showPeak: Boolean = false
+    val title: String, val sensor: Sensor, val min: Float, val max: Float, val showPeak: Boolean = false, val warnAbove: Float? = null
 ) {
     fun draw(value: Float, metric: Boolean, scale: Float = 1f): Bitmap = GaugeRenderer.drawCircularGauge(
         value = value, min = min, max = max,
         unit = Units.label(sensor.quantity, metric),
         displayValue = Units.number(sensor.quantity, value, metric),
         label = title,
-        accentColor = Color.parseColor(colorHex),
+        warning = if (warnAbove != null && value > warnAbove) Palette.critical else null,
         peakValue = if (showPeak) ObdManager.peak(sensor) else null,
         scale = scale
     )
+
+    /** Gauges shown in more than one place, on the phone and the car screen. */
+    companion object {
+        val COOLANT = GaugeInfo("Coolant", Sensor.COOLANT, 120f, 250f, true, 220f)
+        val OIL = GaugeInfo("Oil temp", Sensor.OIL, 100f, 260f, true)
+        val INTAKE_AIR = GaugeInfo("Intake air", Sensor.INTAKE_AIR, 0f, 200f)
+        val THROTTLE = GaugeInfo("Throttle", Sensor.THROTTLE, 0f, 100f)
+        val MASS_AIR = GaugeInfo("Mass air", Sensor.MAF, 0f, 300f)
+        val CATALYST = GaugeInfo("Cat temp B1", Sensor.CATALYST, 500f, 1800f, true)
+        val PAN = GaugeInfo("Trans pan", Sensor.TRANS_PAN, 100f, 240f, true, 215f)
+        val CONVERTER = GaugeInfo("Converter", Sensor.TRANS_CONVERTER, 100f, 250f, true, 225f)
+        val LOAD = GaugeInfo("Engine load", Sensor.LOAD, 0f, 100f)
+        val FUEL = GaugeInfo("Fuel", Sensor.FUEL_LEVEL, 0f, 100f)
+    }
 }
 
 /** Fills in one page. Everything it starts lives in the given scope, so it stops with the page. */
@@ -85,65 +102,46 @@ class PageBinder(private val activity: MainActivity) {
         bindHud()
         when (page) {
             Page.DASHBOARD -> dashboard()
-            Page.INTAKE -> {
-                gauge(R.id.gaugeTL, COOLANT)
-                gauge(R.id.gaugeTR, GaugeInfo("Ambient", Sensor.AMBIENT, 0f, 150f, "#FFC107"))
-                gauge(R.id.gaugeBL, INTAKE_AIR)
-                gauge(R.id.gaugeBR, OIL)
-            }
-            Page.AIR_FLOW -> {
-                gauge(R.id.gaugeTL, INTAKE_AIR)
-                gauge(R.id.gaugeTR, THROTTLE)
-                gauge(R.id.gaugeBL, MASS_AIR)
-                gauge(R.id.gaugeBR, GaugeInfo("Pedal", Sensor.ACCELERATOR, 0f, 100f, "#00BCD4"))
-            }
-            Page.TRANSMISSION -> {
-                gauge(R.id.gauge1, PAN)
-                gauge(R.id.gauge2, CONVERTER)
-                gauge(R.id.gauge3, GaugeInfo("Load", Sensor.LOAD, 0f, 100f, "#4CAF50"))
-                gauge(R.id.gauge4, GaugeInfo("Turbine", Sensor.TURBINE, 0f, 8000f, "#FF5252"))
-            }
+            Page.INTAKE -> gauges(
+                R.drawable.art_engine_bay, GaugeInfo.COOLANT, GaugeInfo.INTAKE_AIR,
+                GaugeInfo("Ambient", Sensor.AMBIENT, 0f, 150f), GaugeInfo.OIL
+            )
+            Page.AIR_FLOW -> gauges(
+                R.drawable.art_engine, GaugeInfo.INTAKE_AIR, GaugeInfo.MASS_AIR,
+                GaugeInfo.THROTTLE, GaugeInfo("Pedal", Sensor.ACCELERATOR, 0f, 100f)
+            )
+            Page.TRANSMISSION -> gauges(
+                R.drawable.art_chassis, GaugeInfo.PAN, GaugeInfo.CONVERTER,
+                GaugeInfo.LOAD, GaugeInfo("Turbine", Sensor.TURBINE, 0f, 8000f)
+            )
             Page.TIRES -> {
-                gauge(R.id.gaugeFL, GaugeInfo("Tire FL", Sensor.TIRE_FL, 0f, 50f, "#FF9800"))
-                gauge(R.id.gaugeFR, GaugeInfo("Tire FR", Sensor.TIRE_FR, 0f, 50f, "#FF9800"))
-                gauge(R.id.gaugeRL, GaugeInfo("Tire RL", Sensor.TIRE_RL, 0f, 50f, "#FF9800"))
-                gauge(R.id.gaugeRR, GaugeInfo("Tire RR", Sensor.TIRE_RR, 0f, 50f, "#FF9800"))
+                fun tire(title: String, sensor: Sensor) = GaugeInfo(title, sensor, 0f, 50f)
+                gauges(
+                    R.drawable.art_chassis_up, tire("Front left", Sensor.TIRE_FL), tire("Rear left", Sensor.TIRE_RL),
+                    tire("Front right", Sensor.TIRE_FR), tire("Rear right", Sensor.TIRE_RR)
+                )
                 // Say why rather than showing an empty page.
                 ObdManager.available.show { available ->
                     if (available != null && Sensor.TIRE_FL !in available) {
-                        view.findViewById<TextView>(R.id.tvPageTitle).text = "TIRE PRESSURE - NO REPLY, SEE CUSTOM SENSORS"
+                        view.findViewById<TextView>(R.id.tvPageTitle).text = "Tire pressure: no reply, see Custom sensors"
                     }
                 }
             }
-            Page.POWERTRAIN -> {
-                gauge(R.id.gaugeL1, INTAKE_AIR)
-                gauge(R.id.gaugeL2, THROTTLE)
-                gauge(R.id.gaugeL3, MASS_AIR)
-                gauge(R.id.gaugeM1, COOLANT)
-                gauge(R.id.gaugeM2, GaugeInfo("AF Target", Sensor.AIR_FUEL, 10f, 20f, "#4CAF50"))
-                gauge(R.id.gaugeR1, GaugeInfo("Air Fuel B1", Sensor.AIR_FUEL_B1, 10f, 20f, "#00BCD4"))
-                gauge(R.id.gaugeR2, GaugeInfo("Air Fuel B2", Sensor.AIR_FUEL_B2, 10f, 20f, "#00BCD4"))
-                gauge(R.id.gaugeR3, CATALYST)
-            }
+            Page.POWERTRAIN -> gauges(
+                R.drawable.art_engine, GaugeInfo.COOLANT, GaugeInfo.THROTTLE, GaugeInfo.INTAKE_AIR, GaugeInfo.MASS_AIR,
+                GaugeInfo("Air fuel B1", Sensor.AIR_FUEL_B1, 10f, 20f), GaugeInfo("Air fuel B2", Sensor.AIR_FUEL_B2, 10f, 20f),
+                GaugeInfo("AF target", Sensor.AIR_FUEL, 10f, 20f), GaugeInfo.CATALYST
+            )
             // The Tundra has no differential or brake sensors on OBD, so these pages show real ones.
-            Page.REAR -> {
-                gauge(R.id.gaugeTL, PAN)
-                gauge(R.id.gaugeTR, GaugeInfo("Fuel Level", Sensor.FUEL_LEVEL, 0f, 100f, "#FFC107"))
-                gauge(R.id.gaugeBL, GaugeInfo("Cat Temp B2", Sensor.CATALYST_B2, 500f, 1800f, "#FF4081", true))
-                gauge(R.id.gaugeBR, CATALYST)
-            }
-            Page.FRONT -> {
-                gauge(R.id.gaugeTL, CONVERTER)
-                gauge(R.id.gaugeTR, PAN)
-                gauge(R.id.gaugeBL, COOLANT)
-                gauge(R.id.gaugeBR, OIL)
-            }
-            Page.MANIFOLD -> {
-                gauge(R.id.gaugeTL, INTAKE_AIR)
-                gauge(R.id.gaugeTR, THROTTLE)
-                gauge(R.id.gaugeBL, MASS_AIR)
-                gauge(R.id.gaugeBR, GaugeInfo("Torque", Sensor.TORQUE, 0f, 450f, "#FF9800", true))
-            }
+            Page.REAR -> gauges(
+                R.drawable.art_rear, GaugeInfo.PAN, GaugeInfo.CATALYST,
+                GaugeInfo.FUEL, GaugeInfo("Cat temp B2", Sensor.CATALYST_B2, 500f, 1800f, true)
+            )
+            Page.FRONT -> gauges(R.drawable.art_front, GaugeInfo.CONVERTER, GaugeInfo.COOLANT, GaugeInfo.PAN, GaugeInfo.OIL)
+            Page.MANIFOLD -> gauges(
+                R.drawable.art_intake, GaugeInfo.INTAKE_AIR, GaugeInfo.MASS_AIR,
+                GaugeInfo.THROTTLE, GaugeInfo("Torque", Sensor.TORQUE, 0f, 450f, true)
+            )
             Page.ANALYSIS -> analysis()
             Page.GRAPH -> {
                 val graph = view.findViewById<TelemetryGraphView>(R.id.graphView)
@@ -183,10 +181,36 @@ class PageBinder(private val activity: MainActivity) {
         scope.launch { collect { block(it) } }
     }
 
-    private fun gauge(id: Int, info: GaugeInfo) {
-        val image = view.findViewById<ImageView>(id) ?: return
+    /** Artwork with the first half of the gauges on its left and the rest on its right, or below it in portrait. */
+    private fun gauges(art: Int, vararg all: GaugeInfo) {
+        view.findViewById<ImageView>(R.id.art).setImageResource(art)
+        val screen = activity.resources.configuration
+        val landscape = screen.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val perRow = if (landscape) all.size / 4 else 1
+        // Portrait gauges are half the screen wide, or smaller when there are many. The artwork gets the rest.
+        val sizeDp = if (landscape) (if (perRow == 1) 152f else 128f)
+        else minOf((screen.screenWidthDp - 32) / 2f, screen.screenHeightDp * 0.66f / (all.size / 2))
+        val size = (sizeDp * activity.resources.displayMetrics.density).toInt()
+        fun fill(column: LinearLayout, infos: List<GaugeInfo>) {
+            column.removeAllViews()
+            for (infosInRow in infos.chunked(perRow)) {
+                val row = LinearLayout(activity)
+                for (info in infosInRow) {
+                    val image = ImageView(activity).apply { contentDescription = info.title }
+                    row.addView(image, LinearLayout.LayoutParams(if (landscape) size else 0, MATCH_PARENT, if (landscape) 0f else 1f)
+                        .apply { setMargins(4, 4, 4, 4) })
+                    gauge(image, info, size / GaugeRenderer.SIZE.toFloat())
+                }
+                column.addView(row, if (landscape) LinearLayout.LayoutParams(WRAP_CONTENT, 0, 1f) else LinearLayout.LayoutParams(MATCH_PARENT, size))
+            }
+        }
+        fill(view.findViewById(R.id.gaugesStart), all.take(all.size / 2))
+        fill(view.findViewById(R.id.gaugesEnd), all.drop(all.size / 2))
+    }
+
+    private fun gauge(image: ImageView, info: GaugeInfo, scale: Float) {
         image.setOnClickListener { activity.showExpandedGauge(info) }
-        combine(ObdManager.flow(info.sensor), metric) { v, m -> info.draw(v, m) }.show { image.setImageBitmap(it) }
+        combine(ObdManager.flow(info.sensor), metric) { v, m -> info.draw(v, m, scale) }.show { image.setImageBitmap(it) }
         // Hide gauges this truck can't fill, but leave them visible until that's known.
         ObdManager.available.show { image.visibility = if (it == null || info.sensor in it) View.VISIBLE else View.INVISIBLE }
     }
@@ -203,13 +227,14 @@ class PageBinder(private val activity: MainActivity) {
         scope.launch {
             while (true) {
                 val available = ObdManager.available.value
-                panelText.text = if (available == null) "Connect to the truck to see every reading it gives."
+                val lines = if (available == null) "Connect to the truck to see every reading it gives."
                 else (if (ObdManager.isDemo.value) "DEMO DATA - not from your truck\n\n" else "") +
                     SENSOR_GROUPS.mapNotNull { (title, sensors) ->
                         sensors.filter { it in available }.ifEmpty { null }?.joinToString("\n", "$title\n") {
                             "${it.label}: ${Units.text(it.quantity, ObdManager[it], metric.value)}"
                         }
                     }.joinToString("\n\n")
+                panelText.text = withHeadings(lines)
                 delay(500)
             }
         }
@@ -218,30 +243,29 @@ class PageBinder(private val activity: MainActivity) {
     private fun bindHud() {
         val hud = view.findViewById<TextView>(R.id.tvGlobalHud) ?: return
         combine(
-            ObdManager.flow(Sensor.SPEED), ObdManager.flow(Sensor.RPM), ObdManager.isNightMode, ObdManager.accentColorHex, metric
+            ObdManager.flow(Sensor.SPEED), ObdManager.flow(Sensor.RPM), ObdManager.isNightMode, Palette.accent, metric
         ) { speed, rpm, night, accent, m ->
-            hud.setTextColor(Color.parseColor(if (night) "#B71C1C" else accent))
-            "SPD: ${Units.number(Quantity.SPEED, speed, m)} | RPM: ${Units.number(Quantity.RPM, rpm, m)} | " +
-                "GEAR: ${ObdManager.currentGear.value} | LOAD: ${Units.text(Quantity.PERCENT, ObdManager[Sensor.LOAD], m)}"
+            hud.setTextColor(if (night) Palette.night else accent)
+            "${Units.text(Quantity.SPEED, speed, m)}    ${Units.text(Quantity.RPM, rpm, m)}    " +
+                "Gear ${ObdManager.currentGear.value}    Load ${Units.text(Quantity.PERCENT, ObdManager[Sensor.LOAD], m)}"
         }.show { hud.text = it }
     }
 
     private fun dashboard() {
         val speedo = view.findViewById<ImageView>(R.id.ivHeroSpeed)
         combine(ObdManager.flow(Sensor.SPEED), ObdManager.alert, metric) { speed, alert, m ->
-            GaugeRenderer.drawHeroSpeedometer(speed, ObdManager.currentGear.value, ObdManager.peak(Sensor.SPEED), alert != null, m, 2f)
+            GaugeRenderer.drawSpeedometer(speed, ObdManager.currentGear.value, ObdManager.peak(Sensor.SPEED), Palette.of(alert), m, 3f)
         }.show { speedo.setImageBitmap(it) }
-        val tach = GaugeInfo("Engine", Sensor.RPM, 0f, 8000f, "#FF5252")
-        val tachView = view.findViewById<ImageView>(R.id.ivTachometer)
-        ObdManager.flow(Sensor.RPM).show { tachView.setImageBitmap(tach.draw(it, false, 2f)) }
+        val tach = view.findViewById<ImageView>(R.id.ivTachometer)
+        ObdManager.flow(Sensor.RPM).show { tach.setImageBitmap(GaugeRenderer.drawTachometer(it, ObdManager.peak(Sensor.RPM), 3f)) }
 
         fun corner(id: Int, label: String, sensor: Sensor) =
-            combine(ObdManager.flow(sensor), metric) { v, m -> "$label:\n${Units.text(sensor.quantity, v, m)}" }
+            combine(ObdManager.flow(sensor), metric) { v, m -> figure(label, Units.text(sensor.quantity, v, m)) }
                 .show { view.findViewById<TextView>(id).text = it }
-        corner(R.id.tvMetaTL, "COOLANT", Sensor.COOLANT)
-        corner(R.id.tvMetaTR, "INTAKE", Sensor.INTAKE_AIR)
-        corner(R.id.tvMetaBL, "BATTERY", Sensor.BATTERY)
-        corner(R.id.tvMetaBR, "FUEL", Sensor.FUEL_LEVEL)
+        corner(R.id.tvMetaTL, "Coolant", Sensor.COOLANT)
+        corner(R.id.tvMetaTR, "Intake", Sensor.INTAKE_AIR)
+        corner(R.id.tvMetaBL, "Battery", Sensor.BATTERY)
+        corner(R.id.tvMetaBR, "Fuel", Sensor.FUEL_LEVEL)
     }
 
     private fun analysis() {
@@ -249,7 +273,7 @@ class PageBinder(private val activity: MainActivity) {
         scope.launch {
             while (true) {
                 val m = metric.value
-                val history = withContext(Dispatchers.IO) { AutoScopeApp.trips(activity).recent() }
+                val history = withContext(Dispatchers.IO) { TundraScopeApp.trips(activity).recent() }
                 val live = ObdManager.currentTrip.value.takeIf { ObdManager.connectionState.value == ConnectionState.CONNECTED }
                 val subject = live ?: history.firstOrNull { !it.isTowLog }
                 val past = history.count { !it.isTowLog && it.id != subject?.id && it.towed == subject?.towed }
@@ -264,28 +288,27 @@ class PageBinder(private val activity: MainActivity) {
                 }
                 lines += "\nSERVICE"
                 lines += MaintenanceManager.dueSoon().ifEmpty { listOf("No maintenance due.") }
-                log.text = lines.joinToString("\n")
+                log.text = withHeadings(lines.joinToString("\n"))
                 delay(5_000)
             }
         }
     }
 
     private fun trip() {
-        fun set(id: Int, value: String, label: String) { view.findViewById<TextView>(id).text = "$value\n$label" }
-        ObdManager.liveMpg.show { set(R.id.tvLiveMpg, mpg(it), "MPG") }
+        fun set(id: Int, value: String, label: String) { view.findViewById<TextView>(id).text = figure(label, value) }
+        ObdManager.liveMpg.show { set(R.id.tvLiveMpg, mpg(it), "MPG now") }
         scope.launch {
-            val typical = withContext(Dispatchers.IO) { HealthAnalysis.typicalMpg(AutoScopeApp.trips(activity).recent()) }
+            val typical = withContext(Dispatchers.IO) { HealthAnalysis.typicalMpg(TundraScopeApp.trips(activity).recent()) }
             combine(ObdManager.currentTrip, ObdManager.flow(Sensor.FUEL_LEVEL), AppSettings.tankGallons) { t, fuel, tank ->
                 Triple(t, fuel, tank)
             }.collect { (t, fuel, tank) ->
-                set(R.id.tvAvgMpg, mpg(t?.mpg ?: Float.NaN), "AVG")
-                set(R.id.tvDistance, "%.2f".format(t?.miles ?: 0.0), "MILES")
-                set(R.id.tvFuelUsed, "%.2f".format(t?.gallons ?: 0.0), "GAL USED")
+                set(R.id.tvAvgMpg, mpg(t?.mpg ?: Float.NaN), "MPG this trip")
+                set(R.id.tvDistance, "%.2f".format(t?.miles ?: 0.0), "Miles")
+                set(R.id.tvFuelUsed, "%.2f".format(t?.gallons ?: 0.0), "Gallons used")
                 // Early in a drive the average swings wildly, so prefer recent history.
                 val economy = if (!typical.isNaN()) typical else if ((t?.miles ?: 0.0) > 5) t!!.mpg else Float.NaN
                 val range = HealthAnalysis.milesToEmpty(fuel, tank, economy)
-                view.findViewById<TextView>(R.id.tvRange).text =
-                    if (range.isNaN()) "RANGE: --" else "RANGE: ABOUT %.0f MILES (%.1f GAL TANK)".format(range, tank)
+                set(R.id.tvRange, if (range.isNaN()) Units.NO_DATA else "About %.0f miles".format(range), "Range on a %.1f gallon tank".format(tank))
             }
         }
     }
@@ -293,28 +316,31 @@ class PageBinder(private val activity: MainActivity) {
     private fun mpg(v: Float) = if (v.isNaN()) Units.NO_DATA else "%.1f".format(v)
 
     private fun settings() {
-        fun color(id: Int, hex: String) = view.findViewById<Button>(id).setOnClickListener { ObdManager.accentColorHex.value = hex }
-        color(R.id.btnColorCyan, "#00E5FF")
-        color(R.id.btnColorRed, "#FF5252")
-        color(R.id.btnColorGreen, "#00E676")
+        fun color(button: Int, color: Int) = view.findViewById<Button>(button).setOnClickListener {
+            Palette.accent.value = ContextCompat.getColor(activity, color)
+            activity.toast("Gauge color changed")
+        }
+        color(R.id.btnColorWhite, R.color.accent_white)
+        color(R.id.btnColorBlue, R.color.accent_blue)
+        color(R.id.btnColorGreen, R.color.accent_green)
 
         val units = view.findViewById<Button>(R.id.btnToggleUnits)
-        metric.show { units.text = if (it) "UNITS: METRIC (KMH/C)" else "UNITS: IMPERIAL (MPH/F)" }
+        metric.show { units.text = if (it) "Metric (km/h, °C)" else "Imperial (mph, °F)" }
         units.setOnClickListener { AppSettings.toggleMetric() }
         val voice = view.findViewById<Button>(R.id.btnVoice)
-        AppSettings.voiceAlerts.show { voice.text = if (it) "VOICE ALERTS: ON" else "VOICE ALERTS: OFF" }
+        AppSettings.voiceAlerts.show { voice.text = if (it) "On" else "Off" }
         voice.setOnClickListener { AppSettings.toggleVoice() }
         val tank = view.findViewById<Button>(R.id.btnTank)
-        AppSettings.tankGallons.show { tank.text = "TANK: %.1f GAL".format(it) }
+        AppSettings.tankGallons.show { tank.text = "%.1f gallons".format(it) }
         tank.setOnClickListener { AppSettings.toggleTank() }
 
         val log = view.findViewById<Button>(R.id.btnToggleLogging)
         val status = view.findViewById<TextView>(R.id.tvLogStatus)
         CsvLogger.isLogging.show { logging ->
             val path = CsvLogger.path.value
-            log.text = if (logging) "STOP DATALOGGING" else "START CSV DATALOG"
-            log.backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (logging) "#4CAF50" else "#D32F2F"))
-            status.text = if (logging) "Logging to: $path" else if (path.isNotEmpty()) "Saved: $path" else "Status: Inactive"
+            log.text = if (logging) "Stop" else "Start"
+            log.backgroundTintList = ColorStateList.valueOf(if (logging) Palette.brand else Palette.surfaceHigh)
+            status.text = if (logging) "Logging to: $path" else if (path.isNotEmpty()) "Saved: $path" else "Saves readings to a file"
         }
         log.setOnClickListener {
             if (CsvLogger.isLogging.value) CsvLogger.stop() else try {
@@ -327,27 +353,32 @@ class PageBinder(private val activity: MainActivity) {
 
     private fun garage() {
         val odometer = view.findViewById<TextView>(R.id.tvTotalMileage)
-        MaintenanceManager.totalMileage.show { odometer.text = "Odometer: %,.0f miles (tap to correct)".format(it) }
-        odometer.setOnClickListener {
+        MaintenanceManager.totalMileage.show { odometer.text = figure("Odometer", "%,.0f miles".format(it)) }
+        view.findViewById<Button>(R.id.btnOdometer).setOnClickListener {
             val reported = ObdManager[Sensor.ODOMETER].takeIf { !it.isNaN() && !ObdManager.isDemo.value }
             val input = EditText(activity).apply {
                 inputType = InputType.TYPE_CLASS_NUMBER
                 setText("%.0f".format(reported?.toDouble() ?: MaintenanceManager.totalMileage.value))
             }
-            AlertDialog.Builder(activity).setTitle(if (reported != null) "Odometer reported by the truck" else "Odometer from the dash").setView(input)
+            val padding = (20 * activity.resources.displayMetrics.density).toInt()
+            val box = FrameLayout(activity).apply { setPadding(padding, 0, padding, 0); addView(input) }
+            AlertDialog.Builder(activity).setTitle(if (reported != null) "Odometer reported by the truck" else "Odometer from the dash").setView(box)
                 .setPositiveButton("Save") { _, _ -> input.text.toString().toDoubleOrNull()?.let(MaintenanceManager::setOdometer) }
                 .setNegativeButton("Cancel", null).show()
         }
         fun service(textId: Int, buttonId: Int, label: String, miles: Flow<Float>, reset: () -> Unit) {
-            miles.show { view.findViewById<TextView>(textId).text = "$label:\n%,.0f miles".format(it) }
+            miles.show {
+                view.findViewById<TextView>(textId).text =
+                    if (it < 0) figure("$label overdue by", "%,.0f miles".format(-it)) else figure("$label in", "%,.0f miles".format(it))
+            }
             view.findViewById<Button>(buttonId).setOnClickListener {
-                AlertDialog.Builder(activity).setTitle("Mark as done today?").setMessage(label.removeSuffix(" in"))
+                AlertDialog.Builder(activity).setTitle("Mark as done today?").setMessage(label)
                     .setPositiveButton("Done today") { _, _ -> reset() }.setNegativeButton("Cancel", null).show()
             }
         }
-        service(R.id.tvOilStatus, R.id.btnResetOil, "Oil Change in", MaintenanceManager.milesUntilOilChange, MaintenanceManager::resetOilChange)
-        service(R.id.tvTireStatus, R.id.btnResetTires, "Tire Rotation in", MaintenanceManager.milesUntilTireRotation, MaintenanceManager::resetTireRotation)
-        service(R.id.tvTransStatus, R.id.btnResetTrans, "Trans Fluid in", MaintenanceManager.milesUntilTransFluid, MaintenanceManager::resetTransFluid)
+        service(R.id.tvOilStatus, R.id.btnResetOil, "Oil change", MaintenanceManager.milesUntilOilChange, MaintenanceManager::resetOilChange)
+        service(R.id.tvTireStatus, R.id.btnResetTires, "Tire rotation", MaintenanceManager.milesUntilTireRotation, MaintenanceManager::resetTireRotation)
+        service(R.id.tvTransStatus, R.id.btnResetTrans, "Trans fluid", MaintenanceManager.milesUntilTransFluid, MaintenanceManager::resetTransFluid)
     }
 
     private val panelText: TextView get() = view.findViewById(R.id.panelText)
@@ -360,7 +391,7 @@ class PageBinder(private val activity: MainActivity) {
 
     private fun tow() {
         val toggle = button(R.id.panelButton1, "") { ObdManager.setTowMode(!ObdManager.towMode.value) }
-        ObdManager.towMode.show { toggle.text = if (it) "END TOW" else "START TOW" }
+        ObdManager.towMode.show { toggle.text = if (it) "End tow" else "Start tow" }
         // currentTrip changes with every reading, which keeps the temperatures and gear up to date.
         combine(ObdManager.towMode, ObdManager.currentTow, ObdManager.panRise, metric, ObdManager.currentTrip) { on, tow, rise, m, _ ->
             val clutch = Units.text(Quantity.LOCKUP, ObdManager[Sensor.LOCKUP], m).lowercase()
@@ -374,7 +405,7 @@ class PageBinder(private val activity: MainActivity) {
                 else -> "$live\n\nTow mode warns you before the transmission overheats, based on how fast it's heating up, " +
                     "and saves a summary when you finish."
             }
-        }.show { panelText.text = it }
+        }.show { panelText.text = withHeadings(it) }
     }
 
     private fun trend(rise: Float, metric: Boolean): String {
@@ -400,34 +431,37 @@ class PageBinder(private val activity: MainActivity) {
                 buttons.forEach { it.isEnabled = false }
                 text.text = "Reading..."
                 job = scope.launch {
-                    text.text = try {
+                    val result = try {
                         withContext(Dispatchers.IO) { block() }
                     } catch (e: IOException) {
                         e.message ?: "Could not reach the vehicle"
                     } finally {
                         buttons.forEach { it.isEnabled = true }
                     }
+                    text.text = withHeadings(result)
                 }
             }
         }
         fun offerToShare() {
-            buttons += button(R.id.panelButton4, "SHARE") {
+            buttons += button(R.id.panelButton4, "Share") {
                 val log = ObdManager.lastModuleScan?.log() ?: return@button
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain")
-                    .putExtra(Intent.EXTRA_SUBJECT, "AutoScope system scan").putExtra(Intent.EXTRA_TEXT, log)
+                    .putExtra(Intent.EXTRA_SUBJECT, "TundraScope system scan").putExtra(Intent.EXTRA_TEXT, log)
                 activity.startActivity(Intent.createChooser(send, "Share the scan"))
             }
         }
         val previous = ObdManager.lastModuleScan
-        text.text = if (previous != null) "LAST SCAN OF THE OTHER SYSTEMS\n\n" + demoLabel(previous.demo) + previous.summary()
-        else "ENGINE checks the engine and transmission.\n\nALL SYSTEMS also asks the ABS, airbags, tire pressure, climate and any " +
-            "other system it can find. It only reads, takes a minute or two, and needs the truck parked with the ignition on."
+        text.text = withHeadings(
+            if (previous != null) "LAST SCAN OF THE OTHER SYSTEMS\n\n" + demoLabel(previous.demo) + previous.summary()
+            else "Engine checks the engine and transmission.\n\nAll systems also asks the ABS, airbags, tire pressure, climate and any " +
+                "other system it can find. It only reads, takes a minute or two, and needs the truck parked with the ignition on."
+        )
         if (previous != null) offerToShare()
 
-        buttons += button(R.id.panelButton1, "ENGINE") {
-            run { report(ObdManager.readDiagnostics()) + "\n\nABS, airbags and other systems weren't checked. Use ALL SYSTEMS for those." }
+        buttons += button(R.id.panelButton1, "Engine") {
+            run { report(ObdManager.readDiagnostics()) + "\n\nABS, airbags and other systems weren't checked. Use All systems for those." }
         }
-        buttons += button(R.id.panelButton3, "ALL SYSTEMS") {
+        buttons += button(R.id.panelButton3, "All systems") {
             run {
                 val scan = ObdManager.scanModules { step -> text.post { text.text = step } }
                 val saved = if (scan.demo) "" else save(scan)
@@ -436,7 +470,7 @@ class PageBinder(private val activity: MainActivity) {
                 "$engine\n\n${scan.summary()}$saved"
             }
         }
-        buttons += button(R.id.panelButton2, "CLEAR CODES") {
+        buttons += button(R.id.panelButton2, "Clear codes") {
             AlertDialog.Builder(activity).setTitle("Clear engine and transmission codes?")
                 .setMessage("This turns off the check engine light and also erases the freeze frame and emissions readiness, " +
                     "which take several drives to come back. Scan and note the codes first. Ignition on, engine off.")
@@ -451,7 +485,7 @@ class PageBinder(private val activity: MainActivity) {
     }
 
     private fun save(scan: ModuleScan): String = try {
-        val file = File(activity.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), "AutoScope_Scan_${scan.timeMs}.txt")
+        val file = File(activity.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), "TundraScope_Scan_${scan.timeMs}.txt")
         file.writeText(scan.log())
         "\n\nSaved: ${file.absolutePath}"
     } catch (e: IOException) {
@@ -480,7 +514,7 @@ class PageBinder(private val activity: MainActivity) {
     private fun history() {
         val format = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
         scope.launch {
-            val trips = withContext(Dispatchers.IO) { AutoScopeApp.trips(activity).recent() }
+            val trips = withContext(Dispatchers.IO) { TundraScopeApp.trips(activity).recent() }
             val m = metric.value
             panelText.text = if (trips.isEmpty()) "No drives recorded yet. Drives are saved automatically once you've gone a tenth of a mile."
             else trips.joinToString("\n\n") { t ->
@@ -496,14 +530,14 @@ class PageBinder(private val activity: MainActivity) {
             val body = image.parent as LinearLayout
             body.orientation = LinearLayout.VERTICAL
             for (i in 0 until body.childCount) body.getChildAt(i).layoutParams =
-                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, if (i == 0) 3f else 1f)
+                LinearLayout.LayoutParams(MATCH_PARENT, 0, if (i == 0) 3f else 1f)
         }
-        button(R.id.panelButton1, "SET LEVEL") { Attitude.setLevel() }
+        button(R.id.panelButton1, "Set level") { Attitude.setLevel() }
         Attitude.isLevelSet.show { set ->
-            panelText.text = if (set) "Relative to where you set level. Tap SET LEVEL again if you move the phone."
-            else "Mount the phone upright facing you, park on level ground, then tap SET LEVEL."
+            panelText.text = if (set) "Relative to where you set level. Tap Set level again if you move the phone."
+            else "Mount the phone upright facing you, park on level ground, then tap Set level."
         }
-        Attitude.tilt.show { image.setImageBitmap(GaugeRenderer.drawInclinometer(it.pitch, it.roll)) }
+        Attitude.tilt.show { image.setImageBitmap(GaugeRenderer.drawInclinometer(it.pitch, it.roll, 3f)) }
         scope.launch {
             Attitude.acquire(activity)
             try { kotlinx.coroutines.awaitCancellation() } finally { Attitude.release(activity) }
@@ -513,10 +547,10 @@ class PageBinder(private val activity: MainActivity) {
     private fun customSensors() {
         panelText.text = "Tap a sensor to edit its request or formula. Only read requests are allowed."
         val list = view.findViewById<LinearLayout>(R.id.panelList)
-        button(R.id.panelButton1, "ADD SENSOR") {
+        button(R.id.panelButton1, "Add sensor") {
             edit(CustomPid("custom_${System.currentTimeMillis()}", "", "7E0", "", "A", FormulaUnit.OTHER))
         }
-        button(R.id.panelButton2, "RESTORE DEFAULTS") {
+        button(R.id.panelButton2, "Restore defaults") {
             AlertDialog.Builder(activity).setTitle("Restore the built-in sensors?")
                 .setMessage("Your changes to the built-in sensors are undone. Sensors you added are kept.")
                 .setPositiveButton("Restore") { _, _ -> AppSettings.restoreDefaultPids() }.setNegativeButton("Cancel", null).show()
@@ -525,7 +559,7 @@ class PageBinder(private val activity: MainActivity) {
             list.removeAllViews()
             for (pid in pids) list.addView(TextView(activity).apply {
                 textSize = 16f
-                setTextColor(if (pid.enabled) Color.WHITE else Color.GRAY)
+                setTextColor(if (pid.enabled) Palette.text else Palette.textFaint)
                 setPadding(0, 24, 0, 24)
                 setOnClickListener { edit(pid) }
                 ObdManager.customValues.map { it[pid.id] }.show { v ->
@@ -616,14 +650,5 @@ class PageBinder(private val activity: MainActivity) {
                 Sensor.ODOMETER, Sensor.CODES_CLEARED
             )
         )
-
-        val COOLANT = GaugeInfo("Coolant", Sensor.COOLANT, 120f, 250f, "#E91E63", true)
-        val OIL = GaugeInfo("Oil Temp", Sensor.OIL, 100f, 260f, "#FF5252", true)
-        val INTAKE_AIR = GaugeInfo("Intake Air", Sensor.INTAKE_AIR, 0f, 200f, "#4CAF50")
-        val THROTTLE = GaugeInfo("Throttle", Sensor.THROTTLE, 0f, 100f, "#FFC107")
-        val MASS_AIR = GaugeInfo("Mass Air", Sensor.MAF, 0f, 300f, "#4CAF50")
-        val CATALYST = GaugeInfo("Cat Temp", Sensor.CATALYST, 500f, 1800f, "#FF4081", true)
-        val PAN = GaugeInfo("Trans Pan", Sensor.TRANS_PAN, 100f, 240f, "#FF9800", true)
-        val CONVERTER = GaugeInfo("Converter", Sensor.TRANS_CONVERTER, 100f, 250f, "#FF5722", true)
     }
 }

@@ -3,7 +3,7 @@
     android:id="@+id/rootScrollView"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0A0B0E"
+    android:background="@color/background"
     android:fillViewport="true">
 
     <LinearLayout
@@ -12,438 +12,334 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingStart="16dp"
+        android:paddingTop="10dp"
         android:paddingEnd="16dp"
-        android:paddingBottom="16dp"
-        android:paddingTop="0dp"
-        android:gravity="center_horizontal">
+        android:paddingBottom="20dp">
 
-        <!-- Top Header & Quick Actions -->
+        <!-- Name, status and quick actions -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="top"
-            android:layout_marginBottom="8dp">
+            android:layout_marginBottom="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical">
-                <TextView
+
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="AUTOSCOPE OBD"
-                    android:textColor="#D32F2F"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.08"/>
-                <TextView
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Wordmark"
+                        android:text="TUNDRA"
+                        android:textColor="@color/text" />
+
+                    <TextView
+                        style="@style/Wordmark"
+                        android:text="SCOPE"
+                        android:textColor="@color/brand_text" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="2021 Tundra 5.7L V8 Cockpit"
-                    android:textColor="#90A4AE"
-                    android:textSize="12sp"/>
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:id="@+id/statusDot"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:layout_marginEnd="7dp"
+                        android:background="@drawable/dot" />
+
+                    <TextView
+                        android:id="@+id/statusText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:text="Ready to connect"
+                        android:textColor="@color/text_dim"
+                        android:textSize="13sp" />
+                </LinearLayout>
             </LinearLayout>
 
-            <!-- Quick Action: HUD Toggle -->
             <Button
                 android:id="@+id/btnQuickHud"
+                style="@style/Button.Small"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:text="HUD"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:textColor="#00E5FF"
-                android:backgroundTint="#1B222C"
-                android:layout_marginEnd="6dp"/>
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:text="HUD" />
 
-            <!-- Quick Action: Reset Peaks -->
             <Button
                 android:id="@+id/btnResetPeaks"
+                style="@style/Button.Small"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:text="RESET"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:textColor="#FFD600"
-                android:backgroundTint="#242116"/>
+                android:layout_height="wrap_content"
+                android:text="Reset peaks" />
         </LinearLayout>
 
-        <!-- Overheat Warning Banner (Visible on alert) -->
         <LinearLayout
             android:id="@+id/warningBanner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#B71C1C"
-            android:padding="10dp"
-            android:orientation="horizontal"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/card"
             android:gravity="center_vertical"
-            android:layout_marginBottom="12dp"
+            android:orientation="horizontal"
+            android:padding="14dp"
             android:visibility="gone">
 
             <TextView
                 android:id="@+id/tvWarningMessage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="⚠️ TRANS PAN OVERHEAT WARNING (224°F)"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:gravity="center"/>
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:textColor="@color/text"
+                android:textSize="15sp" />
         </LinearLayout>
 
-        <!-- Status Pill -->
+        <!-- The truck until something is connected, then the speedometer. -->
         <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="#16181F"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:paddingTop="5dp"
-            android:paddingBottom="5dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:layout_marginBottom="14dp">
-
-            <View
-                android:id="@+id/statusDot"
-                android:layout_width="8dp"
-                android:layout_height="8dp"
-                android:background="#00E676"
-                android:layout_marginEnd="8dp"/>
-
-            <TextView
-                android:id="@+id/statusText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Status: Ready to Connect"
-                android:textColor="#00E676"
-                android:textSize="13sp"
-                android:textStyle="bold"/>
-        </LinearLayout>
-
-        <!-- Hero Center Speedometer -->
-        <ImageView
-            android:id="@+id/ivHeroSpeed"
-            android:layout_width="240dp"
-            android:layout_height="240dp"
-            android:layout_gravity="center"
-            android:layout_marginBottom="12dp"/>
-
-        <!-- 0-60 Launch Performance Card -->
-        <LinearLayout
+            android:id="@+id/truck"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#14171F"
-            android:padding="12dp"
-            android:orientation="horizontal"
+            android:layout_marginBottom="12dp"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:importantForAccessibility="no"
+                android:src="@drawable/art_truck" />
+
+            <TextView
+                style="@style/CardTitle"
+                android:layout_gravity="center_horizontal"
+                android:text="2021 Tundra 5.7L V8" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/ivHeroSpeed"
+            android:layout_width="256dp"
+            android:layout_height="256dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="12dp"
+            android:contentDescription="@string/speedometer"
+            android:visibility="gone" />
+
+        <!-- 0-60 timer -->
+        <LinearLayout
+            style="@style/Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp"
             android:gravity="center_vertical"
-            android:layout_marginBottom="14dp">
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical">
+
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="0-60 MPH LAUNCH TIMER"
-                    android:textColor="#FFD600"
-                    android:textSize="11sp"
-                    android:textStyle="bold"/>
+                    style="@style/CardTitle"
+                    android:text="0-60 mph" />
+
                 <TextView
                     android:id="@+id/tvLaunchState"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="ARMED (LAUNCH READY)"
-                    android:textColor="#00E5FF"
-                    android:textSize="13sp"
-                    android:textStyle="bold"/>
+                    style="@style/CardNote" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:gravity="end">
+                android:gravity="end"
+                android:orientation="vertical">
+
                 <TextView
                     android:id="@+id/tvLaunchTimer"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="0.00s"
-                    android:textColor="#FFFFFF"
-                    android:textSize="22sp"
-                    android:textStyle="bold"/>
+                    style="@style/CardValue"
+                    android:text="0.00s" />
+
                 <TextView
                     android:id="@+id/tvBestLaunch"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Best: --"
-                    android:textColor="#8E99A4"
-                    android:textSize="11sp"/>
+                    style="@style/CardNote"
+                    android:text="Best: --" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Surrounding Satellite Cards Grid (2 Columns) -->
         <GridLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:columnCount="2"
-            android:rowCount="3"
-            android:alignmentMode="alignMargins"
-            android:columnOrderPreserved="false"
-            android:useDefaultMargins="true">
+            android:layout_marginStart="-4dp"
+            android:layout_marginEnd="-4dp"
+            android:columnCount="2">
 
-            <!-- Trans Pan Temp -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:background="#16181D"
-                android:padding="12dp"
-                android:orientation="vertical">
+            <LinearLayout style="@style/Card.Cell">
+
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="TRANS PAN"
-                    android:textColor="#FF9800"
-                    android:textSize="11sp"
-                    android:textStyle="bold"/>
+                    style="@style/CardTitle"
+                    android:text="Trans pan" />
+
                 <TextView
                     android:id="@+id/tvTransPan"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="--"
-                    android:textColor="#FFFFFF"
-                    android:textSize="22sp"
-                    android:textStyle="bold"/>
+                    style="@style/CardValue"
+                    android:text="--" />
+
                 <TextView
                     android:id="@+id/tvPeakPan"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Peak: --"
-                    android:textColor="#78909C"
-                    android:textSize="11sp"/>
+                    style="@style/CardNote"
+                    android:text="Peak: --" />
             </LinearLayout>
 
-            <!-- Converter Temp -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:background="#16181D"
-                android:padding="12dp"
-                android:orientation="vertical">
+            <LinearLayout style="@style/Card.Cell">
+
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="CONVERTER OUT"
-                    android:textColor="#FF5722"
-                    android:textSize="11sp"
-                    android:textStyle="bold"/>
+                    style="@style/CardTitle"
+                    android:text="Converter" />
+
                 <TextView
                     android:id="@+id/tvTransTC"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="--"
-                    android:textColor="#FFFFFF"
-                    android:textSize="22sp"
-                    android:textStyle="bold"/>
+                    style="@style/CardValue"
+                    android:text="--" />
+
                 <TextView
                     android:id="@+id/tvPeakTC"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Peak: --"
-                    android:textColor="#78909C"
-                    android:textSize="11sp"/>
+                    style="@style/CardNote"
+                    android:text="Peak: --" />
             </LinearLayout>
 
-            <!-- Engine Coolant -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:background="#16181D"
-                android:padding="12dp"
-                android:orientation="vertical">
+            <LinearLayout style="@style/Card.Cell">
+
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="ENGINE COOLANT"
-                    android:textColor="#E91E63"
-                    android:textSize="11sp"
-                    android:textStyle="bold"/>
+                    style="@style/CardTitle"
+                    android:text="Coolant" />
+
                 <TextView
                     android:id="@+id/tvCoolant"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="--"
-                    android:textColor="#FFFFFF"
-                    android:textSize="22sp"
-                    android:textStyle="bold"/>
+                    style="@style/CardValue"
+                    android:text="--" />
+
                 <TextView
                     android:id="@+id/tvPeakCoolant"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Peak: --"
-                    android:textColor="#78909C"
-                    android:textSize="11sp"/>
+                    style="@style/CardNote"
+                    android:text="Peak: --" />
             </LinearLayout>
 
-            <!-- Engine Tachometer -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:background="#16181D"
-                android:padding="12dp"
-                android:orientation="vertical">
+            <LinearLayout style="@style/Card.Cell">
+
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="TACHOMETER"
-                    android:textColor="#D50000"
-                    android:textSize="11sp"
-                    android:textStyle="bold"/>
+                    style="@style/CardTitle"
+                    android:text="Tachometer" />
+
                 <TextView
                     android:id="@+id/tvRpm"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="--"
-                    android:textColor="#FFFFFF"
-                    android:textSize="22sp"
-                    android:textStyle="bold"/>
+                    style="@style/CardValue"
+                    android:text="--" />
+
                 <TextView
                     android:id="@+id/tvPeakRpm"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Peak: --"
-                    android:textColor="#78909C"
-                    android:textSize="11sp"/>
+                    style="@style/CardNote"
+                    android:text="Peak: --" />
             </LinearLayout>
 
-            <!-- Battery Voltage -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:background="#16181D"
-                android:padding="12dp"
-                android:orientation="vertical">
+            <LinearLayout style="@style/Card.Cell">
+
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="BATTERY / ALT"
-                    android:textColor="#00E676"
-                    android:textSize="11sp"
-                    android:textStyle="bold"/>
+                    style="@style/CardTitle"
+                    android:text="Battery" />
+
                 <TextView
                     android:id="@+id/tvBattery"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="--"
-                    android:textColor="#FFFFFF"
-                    android:textSize="22sp"
-                    android:textStyle="bold"/>
+                    style="@style/CardValue"
+                    android:text="--" />
+
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Adapter reading"
-                    android:textColor="#78909C"
-                    android:textSize="11sp"/>
+                    style="@style/CardNote"
+                    android:text="Read by the adapter" />
             </LinearLayout>
 
-            <!-- Transmission Gear -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:background="#16181D"
-                android:padding="12dp"
-                android:orientation="vertical">
+            <LinearLayout style="@style/Card.Cell">
+
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="TRANSMISSION GEAR"
-                    android:textColor="#FFD600"
-                    android:textSize="11sp"
-                    android:textStyle="bold"/>
+                    style="@style/CardTitle"
+                    android:text="Gear" />
+
                 <TextView
                     android:id="@+id/tvGearLabel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="--"
-                    android:textColor="#FFFFFF"
-                    android:textSize="22sp"
-                    android:textStyle="bold"/>
+                    style="@style/CardValue"
+                    android:text="--" />
+
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Estimated from speed"
-                    android:textColor="#78909C"
-                    android:textSize="11sp"/>
+                    android:id="@+id/tvGearNote"
+                    style="@style/CardNote"
+                    android:text="" />
             </LinearLayout>
 
         </GridLayout>
 
-        <!-- Primary Action Buttons -->
         <Button
             android:id="@+id/connectButton"
+            style="@style/Button.Primary"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:text="CONNECT BLUETOOTH OBD2 SCANNER"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#00838F"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="8dp"/>
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="56dp"
+            android:text="Connect OBD2 adapter" />
 
-        <Button
-            android:id="@+id/demoButton"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:text="START 5.7L V8 DEMO STREAM"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:backgroundTint="#D32F2F"
-            android:layout_marginBottom="8dp"/>
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/btnTow"
+            <Button
+                android:id="@+id/demoButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="Try the demo" />
+
+            <Button
+                android:id="@+id/btnTow"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/tow_mode" />
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:text="@string/tow_mode"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#E65100"
-            android:layout_marginBottom="8dp"/>
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/btnPages"
-            android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:text="@string/more_pages"
-            android:textColor="#CFD8DC"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:backgroundTint="#21252F"
-            android:layout_marginBottom="8dp"/>
+            <Button
+                android:id="@+id/btnDtcScan"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="Trouble codes" />
 
-        <Button
-            android:id="@+id/btnDtcScan"
-            android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:text="CHECK ENGINE DTC CODE SCANNER"
-            android:textColor="#CFD8DC"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:backgroundTint="#21252F"
-            android:layout_marginBottom="24dp"/>
-
+            <Button
+                android:id="@+id/btnPages"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/more_pages" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

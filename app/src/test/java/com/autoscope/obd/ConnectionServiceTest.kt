@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
 class ConnectionServiceTest {
     @Test
     fun `a status arriving after the service stops leaves no notification behind`() {
-        val manager = ApplicationProvider.getApplicationContext<AutoScopeApp>().getSystemService(NotificationManager::class.java)
+        val manager = ApplicationProvider.getApplicationContext<TundraScopeApp>().getSystemService(NotificationManager::class.java)
         val idle = { shadowOf(Looper.getMainLooper()).idle() }
         val service = Robolectric.buildService(ObdConnectionService::class.java).create().startCommand(0, 1)
         idle()

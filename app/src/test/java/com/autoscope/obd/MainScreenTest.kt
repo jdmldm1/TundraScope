@@ -1,5 +1,6 @@
 package com.autoscope.obd
 
+import android.graphics.Rect
 import android.os.Bundle
 import android.os.Looper
 import android.view.View
@@ -68,9 +69,7 @@ class MainScreenTest {
         idle()
         val pager = controller.get().findViewById<ViewPager2>(R.id.viewPagerGauges)
         assertEquals(Page.values().size, pager.adapter!!.itemCount)
-        // These backgrounds hold a PNG chunk that desktop Java can't read. Android can.
-        val unreadableHere = setOf(R.layout.page_engine_front, R.layout.page_chassis_top, R.layout.page_truck_side)
-        for (page in Page.values().filter { it.layout !in unreadableHere }) {
+        for (page in Page.values()) {
             pager.setCurrentItem(page.ordinal, false)
             idle()
             assertEquals(page.ordinal, pager.currentItem)
@@ -85,11 +84,15 @@ class MainScreenTest {
         val pager = controller.get().findViewById<ViewPager2>(R.id.viewPagerGauges)
         pager.setCurrentItem(Page.TIRES.ordinal, false)
         idle()
-        fun gauge(id: Int) = pager.findViewById<View>(id)
-        val (fl, fr) = gauge(R.id.gaugeFL) to gauge(R.id.gaugeFR)
-        val (rl, rr) = gauge(R.id.gaugeRL) to gauge(R.id.gaugeRR)
-        assertTrue("left and right", fl.x < fr.x && rl.x < rr.x)
-        assertTrue("front above rear", fl.y < rl.y && fr.y < rr.y)
+        fun gauge(name: String): Rect {
+            val found = ArrayList<View>()
+            pager.findViewsWithText(found, name, View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION)
+            return Rect().also { pager.offsetDescendantRectToMyCoords(found.single(), it) }
+        }
+        val (fl, fr) = gauge("Front left") to gauge("Front right")
+        val (rl, rr) = gauge("Rear left") to gauge("Rear right")
+        assertTrue("left and right", fl.left < fr.left && rl.left < rr.left)
+        assertTrue("front above rear", fl.top < rl.top && fr.top < rr.top)
     }
 
     @Test

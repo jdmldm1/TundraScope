@@ -32,7 +32,6 @@ interface TripSink {
 object ObdManager {
 
     // Settings the UI can change
-    val accentColorHex = MutableStateFlow("#00E5FF")
     val isMetric = MutableStateFlow(false)
     val isNightMode = MutableStateFlow(false)
 
@@ -73,7 +72,7 @@ object ObdManager {
 
     // 0-60
     private var launchTimer = LaunchTimer()
-    private val _launchState = MutableStateFlow("ARMED")
+    private val _launchState = MutableStateFlow("Armed")
     val launchState: StateFlow<String> = _launchState
     private val _launchTime = MutableStateFlow(0f)
     val launchTime: StateFlow<Float> = _launchTime

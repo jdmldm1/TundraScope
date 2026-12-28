@@ -156,7 +156,7 @@ object CsvLogger {
         if (isLogging.value) return
         val dir = context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS) ?: throw IOException("Storage unavailable")
         dir.mkdirs()
-        val file = File(dir, "AutoScope_Log_${System.currentTimeMillis()}.csv")
+        val file = File(dir, "TundraScope_Log_${System.currentTimeMillis()}.csv")
         writer = FileWriter(file).apply {
             append("Timestamp,Gear shown," + Sensor.values().joinToString(",") { s ->
                 val unit = Units.label(s.quantity, false)

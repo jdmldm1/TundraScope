@@ -131,7 +131,7 @@ class LaunchTimer {
     private var startMs = 0L
 
     var isTiming = false; private set
-    var state = "ARMED"; private set
+    var state = "Armed"; private set
     var elapsed = 0f; private set
     var best: Float? = null; private set
 
@@ -142,18 +142,18 @@ class LaunchTimer {
             lastMph = Float.NaN
             if (isTiming) {
                 isTiming = false
-                state = "ARMED"
+                state = "Armed"
             }
         }
         when {
             mph <= 0.5f -> {
                 isTiming = false
-                state = "ARMED (LAUNCH READY)"
+                state = "Ready to launch"
             }
             !isTiming && lastMph <= 0.5f -> {
                 isTiming = true
                 startMs = lastMs
-                state = "LAUNCHING..."
+                state = "Launching..."
             }
         }
         if (isTiming) {
@@ -163,11 +163,11 @@ class LaunchTimer {
                 // Subtract the clock values first: a Float can't hold them to better than two minutes.
                 elapsed = ((lastMs - startMs) + fraction * (nowMs - lastMs)) / 1000f
                 isTiming = false
-                state = "PASSED 60: %.2fs".format(elapsed)
+                state = "Finished"
                 best = minOf(best ?: elapsed, elapsed)
             } else if (elapsed > 30f) {
                 isTiming = false
-                state = "TIMEOUT"
+                state = "Timed out"
             }
         }
         lastMs = nowMs

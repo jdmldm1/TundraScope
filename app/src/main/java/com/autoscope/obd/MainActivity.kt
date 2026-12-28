@@ -6,7 +6,6 @@ import android.app.Dialog
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
@@ -69,23 +68,26 @@ class MainActivity : AppCompatActivity() {
     private fun bindPortrait() {
         val statusText = findViewById<TextView>(R.id.statusText) ?: return
         val statusDot = findViewById<View>(R.id.statusDot)
+        val truck = findViewById<View>(R.id.truck)
         val hero = findViewById<ImageView>(R.id.ivHeroSpeed)
         val metric = ObdManager.isMetric
 
-        ObdManager.statusMessage.show { statusText.text = "Status: $it" }
+        ObdManager.statusMessage.show { statusText.text = it }
         ObdManager.connectionState.show { state ->
             val color = when (state) {
-                ConnectionState.CONNECTED -> 0xFF00E676.toInt()
-                ConnectionState.CONNECTING -> 0xFFFFD600.toInt()
-                ConnectionState.ERROR -> 0xFFFF1744.toInt()
-                ConnectionState.DISCONNECTED -> 0xFF90A4AE.toInt()
+                ConnectionState.CONNECTED -> Palette.good
+                ConnectionState.CONNECTING -> Palette.advisory
+                ConnectionState.ERROR -> Palette.critical
+                ConnectionState.DISCONNECTED -> Palette.textFaint
             }
-            statusText.setTextColor(color)
-            statusDot.setBackgroundColor(color)
+            statusDot.backgroundTintList = ColorStateList.valueOf(color)
+            val idle = state == ConnectionState.DISCONNECTED
+            truck.visibility = if (idle) View.VISIBLE else View.GONE
+            hero.visibility = if (idle) View.GONE else View.VISIBLE
         }
 
         combine(ObdManager.flow(Sensor.SPEED), ObdManager.currentGear, ObdManager.alert, metric) { speed, gear, alert, m ->
-            GaugeRenderer.drawHeroSpeedometer(speed, gear, ObdManager.peak(Sensor.SPEED), alert != null, m)
+            GaugeRenderer.drawSpeedometer(speed, gear, ObdManager.peak(Sensor.SPEED), Palette.of(alert), m, 3f)
         }.show { hero.setImageBitmap(it) }
 
         fun value(id: Int, sensor: Sensor) = combine(ObdManager.flow(sensor), metric) { v, m ->
@@ -100,7 +102,14 @@ class MainActivity : AppCompatActivity() {
         value(R.id.tvTransTC, Sensor.TRANS_CONVERTER); peak(R.id.tvPeakTC, Sensor.TRANS_CONVERTER)
         value(R.id.tvCoolant, Sensor.COOLANT); peak(R.id.tvPeakCoolant, Sensor.COOLANT)
         value(R.id.tvBattery, Sensor.BATTERY)
-        ObdManager.currentGear.show { findViewById<TextView>(R.id.tvGearLabel).text = it.uppercase() }
+        ObdManager.currentGear.show {
+            findViewById<TextView>(R.id.tvGearLabel).text = it.removePrefix("~")
+            findViewById<TextView>(R.id.tvGearNote).text = when {
+                it == Units.NO_DATA -> ""
+                it.startsWith("~") -> "Estimated from speed"
+                else -> "Read from the truck"
+            }
+        }
 
         ObdManager.launchTime.show { findViewById<TextView>(R.id.tvLaunchTimer).text = "%.2fs".format(it) }
         ObdManager.launchState.show { findViewById<TextView>(R.id.tvLaunchState).text = it }
@@ -110,8 +119,7 @@ class MainActivity : AppCompatActivity() {
 
         val demoButton = findViewById<Button>(R.id.demoButton)
         ObdManager.isDemo.show { demo ->
-            demoButton.text = if (demo) "STOP DEMO STREAM" else "START 5.7L V8 DEMO STREAM"
-            demoButton.backgroundTintList = ColorStateList.valueOf(if (demo) 0xFF757575.toInt() else 0xFFD32F2F.toInt())
+            demoButton.text = if (demo) "Stop the demo" else "Try the demo"
         }
         demoButton.setOnClickListener {
             if (ObdManager.isDemoActive) {
@@ -135,9 +143,7 @@ class MainActivity : AppCompatActivity() {
         hud.setOnClickListener {
             isHudMode = !isHudMode
             findViewById<LinearLayout>(R.id.mainContentLayout).scaleX = if (isHudMode) -1f else 1f
-            hud.text = if (isHudMode) "EXIT HUD" else "HUD"
-            hud.backgroundTintList = ColorStateList.valueOf(if (isHudMode) 0xFF00E5FF.toInt() else 0xFF1B222C.toInt())
-            hud.setTextColor(if (isHudMode) Color.BLACK else 0xFF00E5FF.toInt())
+            hud.text = if (isHudMode) "Exit HUD" else "HUD"
             if (isHudMode) toast("HUD mode on. Place the phone on the dash.")
         }
     }
@@ -149,7 +155,9 @@ class MainActivity : AppCompatActivity() {
             banner.visibility = if (alert != null) View.VISIBLE else View.GONE
             if (alert != null) {
                 message.text = "${alert.text}\nTap to dismiss for 5 minutes"
-                banner.setBackgroundColor(if (alert.severity == Severity.ADVISORY) 0xFFBF5B00.toInt() else 0xFFB71C1C.toInt())
+                banner.backgroundTintList = ContextCompat.getColorStateList(
+                    this, if (alert.severity == Severity.ADVISORY) R.color.advisory_banner else R.color.critical_banner
+                )
             }
         }
         banner.setOnClickListener { ObdManager.dismissAlert() }
@@ -171,7 +179,7 @@ class MainActivity : AppCompatActivity() {
         val bluetooth = findViewById<ImageButton>(R.id.btnBluetooth)
         bluetooth.setOnClickListener { showDeviceSelectionDialog() }
         ObdManager.connectionState.show {
-            bluetooth.setColorFilter(Color.parseColor(if (it == ConnectionState.CONNECTED) "#4CAF50" else "#F44336"))
+            bluetooth.setColorFilter(if (it == ConnectionState.CONNECTED) Palette.good else Palette.textDim)
         }
         val dimmer = findViewById<SeekBar>(R.id.dimmerSeekBar)
         fun applyBrightness() {
@@ -201,7 +209,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Opens a pager page on its own, for the portrait layout. */
     private fun showPage(page: Page) {
-        val dialog = Dialog(this, android.R.style.Theme_Black_NoTitleBar)
+        val dialog = Dialog(this, R.style.Theme_TundraScope)
         val view = layoutInflater.inflate(page.layout, null)
         dialog.setContentView(view)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -245,7 +253,7 @@ class MainActivity : AppCompatActivity() {
 
         if (!ObdConnectionService.hasBluetoothPermission(this)) {
             requestMissingPermissions()
-            explain("Permission needed", "Allow Nearby devices for AutoScope in Android Settings, then try again.")
+            explain("Permission needed", "Allow Nearby devices for TundraScope in Android Settings, then try again.")
             return
         }
         val adapter = BluetoothService.adapter(this)

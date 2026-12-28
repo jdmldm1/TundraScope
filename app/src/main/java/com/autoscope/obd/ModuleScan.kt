@@ -72,14 +72,14 @@ data class ModuleScan(val results: List<ModuleResult>, val stopped: String?, val
         }
         val ending = when {
             demo -> null
-            else -> "This scan is new and hasn't been confirmed on your truck yet. Tap SHARE to pass on the raw replies so it can be checked."
+            else -> "This scan is new and hasn't been confirmed on your truck yet. Tap Share to pass on the raw replies so it can be checked."
         }
         return (listOfNotNull(stopped?.let { "Scan stopped early: $it" }) + blocks + listOfNotNull(ending)).joinToString("\n\n")
     }
 
     /** Raw replies, for working out how each module reports its codes. Holds nothing that identifies the truck. */
     fun log(): String = buildString {
-        appendLine("AutoScope system scan, ${Date(timeMs)}" + if (demo) " - DEMO DATA" else "")
+        appendLine("TundraScope system scan, ${Date(timeMs)}" + if (demo) " - DEMO DATA" else "")
         stopped?.let { appendLine("Stopped early: $it") }
         for (r in results) {
             appendLine("\n${r.module.address}  ${r.module.name}")

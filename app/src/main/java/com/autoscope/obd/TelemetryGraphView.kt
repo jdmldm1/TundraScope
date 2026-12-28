@@ -2,7 +2,6 @@ package com.autoscope.obd
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
@@ -15,9 +14,9 @@ class TelemetryGraphView @JvmOverloads constructor(
     private val rpmData = mutableListOf<Float>()
     private val speedData = mutableListOf<Float>()
 
-    private val rpmPaint = Paint().apply { color = Color.parseColor("#FF5252"); strokeWidth = 6f; style = Paint.Style.STROKE; isAntiAlias = true }
-    private val speedPaint = Paint().apply { color = Color.parseColor("#00BCD4"); strokeWidth = 6f; style = Paint.Style.STROKE; isAntiAlias = true }
-    private val gridPaint = Paint().apply { color = Color.parseColor("#33FFFFFF"); strokeWidth = 2f; style = Paint.Style.STROKE }
+    private val rpmPaint = Paint().apply { color = Palette.accent.value; strokeWidth = 6f; style = Paint.Style.STROKE; isAntiAlias = true }
+    private val speedPaint = Paint().apply { color = Palette.speedLine; strokeWidth = 6f; style = Paint.Style.STROKE; isAntiAlias = true }
+    private val gridPaint = Paint().apply { color = Palette.outline; strokeWidth = 2f; style = Paint.Style.STROKE }
 
     fun addData(rpm: Float, speed: Float) {
         rpmData.add(rpm)

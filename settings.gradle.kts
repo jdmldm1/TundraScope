@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "AutoScope"
+rootProject.name = "TundraScope"
 include(":app")
