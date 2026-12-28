@@ -12,7 +12,9 @@ class SimulatedTundra(
     private val latencyMs: Long = 15,
     private val random: Random = Random.Default,
     /** Overrides the simulated transmission pan temperature (°F). */
-    private val panOverride: ((Long) -> Float)? = null
+    private val panOverride: ((Long) -> Float)? = null,
+    /** Sits still with the engine idling. */
+    var parked: Boolean = false
 ) : ObdTransport {
 
     private var header = "7DF"
@@ -61,7 +63,9 @@ class SimulatedTundra(
         val now = clock()
         val dt = ((now - lastMs) / 1000f).coerceIn(0f, 1f)
         lastMs = now
-        if (accelerating) {
+        if (parked) {
+            mph = 0f
+        } else if (accelerating) {
             mph += 8.8f * dt
             if (mph >= 72f) accelerating = false
         } else {
@@ -171,17 +175,34 @@ class SimulatedTundra(
     /** Cabin and tire modules. They only get through if the adapter was set up for that module. */
     private fun bodyModule(cmd: String): String {
         if (receive != "%03X".format(header.toInt(16) + 8)) return "NO DATA"
+        // The rest of a long reply only follows if the adapter asks for it at the right address.
+        val askedForMore = flowMode == "1" && flowHeader == header && flowData == extended + "300000"
+        if (cmd.take(2) in listOf("13", "18", "19")) return moduleCodes(cmd, askedForMore)
         return when {
             header == "750" && cmd == "2130" && extended == "2A" && tester == "2A" -> {
                 val tires = listOf(33f, 33.5f, 32f, 32.5f).joinToString("") { "%02X".format(((it / 14.5038f + 0.5f) * 58f).toInt()) }
-                // The rest only follows if the adapter asks for it at the extended address.
-                val askedForMore = flowMode == "1" && flowHeader == header && flowData == extended + "300000"
                 "007\r0:6130" + tires.take(6) + if (askedForMore) "\r1:" + tires.drop(6) + "0000000000" else ""
             }
             extended.isNotEmpty() -> "NO DATA"
             header == "7C4" && cmd == "2121" -> "6121%02X".format((fahrenheit(6.5f, 72f) * 4f).toInt())
             else -> "NO DATA"
         }
+    }
+
+    /** Each module understands one way of asking and refuses the others, as real ones do. */
+    private fun moduleCodes(cmd: String, askedForMore: Boolean): String {
+        val (request, reply) = when (header + extended) {
+            "7B0" -> "1800FF00" to "5801520120"
+            "780" -> "1800FF00" to "5800"
+            "7C0" -> "19020D" to "59020D"
+            "7C4" -> "13" to "5300"
+            "7B3" -> "1800FF00" to "5800"
+            "7D0" -> "" to "" // answers, but not to anything the app knows
+            "7502A" -> if (tester != "2A") return "NO DATA" else
+                "1800FF00" to "008\r0:5802612160" + if (askedForMore) "\r1:612260000000" else ""
+            else -> return "NO DATA"
+        }
+        return if (cmd == request) reply else "7F${cmd.take(2)}11"
     }
 
     private fun trans(f: Float) = "%04X".format((fahrenheit(40f, f) * 256f).toInt().coerceIn(0, 65535))

@@ -2,6 +2,7 @@ package com.autoscope.obd
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -39,6 +40,44 @@ class DiagnosticsTest {
         assertEquals(listOf("P0711"), codes("47010711", status = CodeStatus.PENDING))
         assertEquals(emptyList<String>(), codes("47010711", status = CodeStatus.STORED))
         assertEquals(listOf("P0420"), codes("4A010420", status = CodeStatus.PERMANENT))
+    }
+
+    @Test
+    fun `codes from other modules decode in all three published layouts`() {
+        // The worked example in the KWP2000 standard: P0130, P0120 and U0101, each with a status byte.
+        assertEquals(listOf("P0130", "P0120", "U0101"), DtcDecoder.moduleCodes("00B\r0:580301302001\r1:20E0C101600000"))
+        assertEquals(listOf("C1201", "C0205"), DtcDecoder.moduleCodes("530252014205"))
+        assertEquals(listOf("C1201-13"), DtcDecoder.moduleCodes("59020D52011308"))
+        for (none in listOf("5300", "5800", "59020D")) assertEquals(none, emptyList<String>(), DtcDecoder.moduleCodes(none))
+        assertEquals("a \"please wait\" may come first", listOf("C1201"), DtcDecoder.moduleCodes("7F1878\r5801520120"))
+    }
+
+    @Test
+    fun `an unfamiliar reply is never read as no codes`() {
+        val unclear = listOf("", "NO DATA", "?", "7F1811", "53", "58", "5380", "538000", "5801520", "58025201", "5802520120", "5801000000", "5902", "59020D52", "59010D01", "6100")
+        for (reply in unclear) assertNull(reply, DtcDecoder.moduleCodes(reply))
+    }
+
+    @Test
+    fun `the summary keeps no codes, no answer and unreadable apart`() {
+        val abs = VehicleModule("ABS", "7B0")
+        fun summary(vararg replies: String) =
+            ModuleScan(listOf(ModuleResult(abs, replies.map { "13" to it })), null, demo = false, timeMs = 0).summary()
+        assertTrue(summary("7F1311", "5800").contains("No codes reported"))
+        assertTrue(summary("NO DATA", "NO DATA").contains("No answer"))
+        assertTrue(summary("7F1311", "7F1811").contains("Couldn't read codes"))
+        assertTrue(summary("This adapter doesn't support ATFCSM1").contains("No answer"))
+        for (s in listOf(summary("NO DATA"), summary("7F1311"), summary("5380"))) assertFalse(s, s.contains("No codes"))
+        assertTrue("codes from any way of asking win", summary("5800", "530142 05").contains("C0205  Left Front Wheel"))
+    }
+
+    @Test
+    fun `the scan covers each address once and leaves the engine side alone`() {
+        val all = VehicleModule.KNOWN + VehicleModule.UNKNOWN
+        assertEquals(all.size, all.map { it.address }.toSet().size)
+        assertTrue(all.none { it.header.startsWith("7E") || it.header == "7DF" })
+        assertTrue("750 always needs its extra byte", all.filter { it.header == "750" }.all { it.sub.length == 2 })
+        for (request in ModuleResult.REQUESTS) assertTrue(request, request.take(2) in listOf("13", "18", "19"))
     }
 
     @Test

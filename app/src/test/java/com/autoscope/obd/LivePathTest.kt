@@ -51,6 +51,19 @@ class LivePathTest {
     private fun TestScope.truck(pan: ((Long) -> Float)? = null) =
         SimulatedTundra(clock = { testScheduler.currentTime }, random = Random(1), panOverride = pan)
 
+    private fun TestScope.parkedTruck() =
+        SimulatedTundra(clock = { testScheduler.currentTime }, random = Random(1), parked = true)
+
+    /** Passes everything on while keeping a list of what was sent. */
+    private class Recorder(private val link: ObdTransport) : ObdTransport {
+        val sent = mutableListOf<String>()
+        var engineMisses = 0
+        override suspend fun command(cmd: String): String {
+            sent += cmd
+            return link.command(cmd).also { if (cmd.startsWith("010C") && it == "NO DATA") engineMisses++ }
+        }
+    }
+
     private fun TestScope.connect(link: ObdTransport, demo: Boolean = false): Job = launch {
         try {
             ObdManager.runSession(link, "test", demo, clock = { epoch + testScheduler.currentTime })
@@ -276,6 +289,79 @@ class LivePathTest {
             assertFalse("$s must not blank out between reads", ObdManager[s].isNaN())
         }
         job.cancelAndJoin()
+    }
+
+    @Test
+    fun `scanning all systems reads each one and then the gauges carry on`() = runTest {
+        val link = Recorder(parkedTruck())
+        val job = connect(link)
+        advanceTimeBy(5_000)
+        link.sent.clear()
+        val steps = mutableListOf<String>()
+        val scan = ObdManager.scanModules { steps += it }
+        val sent = link.sent.toList()
+
+        val codes = scan.results.associate { it.module.name to it.codes }
+        assertEquals(listOf("C1201"), codes["ABS and stability control"])
+        assertEquals("needs the second frame", listOf("C2121", "C2122"), codes["Tire pressure"])
+        for (clear in listOf("Airbags", "Instrument cluster", "Climate control")) assertEquals(clear, emptyList<String>(), codes[clear])
+        assertEquals("found by searching", emptyList<String>(), codes["Steering angle sensor"])
+        assertTrue("answers but can't be read", "Module 7D0" in codes && codes["Module 7D0"] == null)
+        assertFalse("absent, and not expected on this truck", "Front radar" in codes)
+        assertNull(scan.stopped)
+        assertTrue(steps.last().contains("Looking for other systems"))
+        assertTrue(scan.log().contains("7B0  ABS and stability control") && scan.log().contains("1800FF00 > 5801520120"))
+
+        // Nothing that writes, clears or controls may ever go out.
+        val requests = sent.filter { !it.startsWith("AT") }.toSet()
+        assertEquals(emptySet<String>(), requests - ModuleResult.REQUESTS.toSet() - "010D" - pollRequests(requests))
+
+        advanceTimeBy(15_000)
+        for (s in listOf(Sensor.RPM, Sensor.COOLANT, Sensor.TRANS_PAN, Sensor.OIL)) assertFalse("$s", ObdManager[s].isNaN())
+        job.cancelAndJoin()
+    }
+
+    /** Ordinary gauge requests: they read live data only. */
+    private fun pollRequests(requests: Set<String>) = requests.filter { it.take(2) in listOf("01", "21") }.toSet()
+
+    @Test
+    fun `a full scan is refused on the move and stops if the truck sets off`() = runTest {
+        val driving = connect(truck())
+        advanceTimeBy(5_000)
+        val error = try { ObdManager.scanModules {}; null } catch (e: IOException) { e }
+        assertTrue("${error?.message}", error!!.message!!.contains("Park first"))
+        driving.cancelAndJoin()
+
+        val truck = parkedTruck()
+        val job = connect(truck)
+        advanceTimeBy(5_000)
+        val scan = ObdManager.scanModules { if ("cluster" in it) truck.parked = false }
+        assertEquals("the truck started moving", scan.stopped)
+        assertTrue(scan.summary().startsWith("Scan stopped early"))
+        assertTrue(scan.results.none { it.module.name == "Steering angle sensor" })
+        advanceTimeBy(15_000)
+        assertFalse(ObdManager[Sensor.TRANS_PAN].isNaN())
+        job.cancelAndJoin()
+    }
+
+    @Test
+    fun `leaving the page mid-scan never strands the adapter on another module`() = runTest {
+        // Stop at every point of the exchange, not just a convenient one.
+        for (ms in 20L..620L step 40) {
+            val link = Recorder(parkedTruck())
+            val job = connect(link)
+            advanceTimeBy(3_000)
+            val scan = launch { ObdManager.scanModules {} }
+            advanceTimeBy(ms)
+            scan.cancelAndJoin()
+            val codes = launch { ObdManager.readDiagnostics() }
+            advanceTimeBy(ms / 4)
+            codes.cancelAndJoin()
+            advanceTimeBy(5_000)
+            assertEquals("RPM requests that reached the wrong module after $ms ms", 0, link.engineMisses)
+            assertFalse(ObdManager[Sensor.RPM].isNaN())
+            job.cancelAndJoin()
+        }
     }
 
     @Test

@@ -32,7 +32,7 @@ data class CustomPid(
         get() = String.format("%02X", request.take(2).toInt(16) + 0x40) + request.drop(2)
 
     /** Neither the engine nor the transmission, so the adapter needs extra setup to reach it. */
-    val isBodyModule: Boolean get() = !header.startsWith("7E")
+    val isBodyModule: Boolean get() = isBodyModule(header)
 
     /** Value in the formula's own unit, or null if the reply doesn't fit. */
     fun evaluate(response: String): Float? {
@@ -69,6 +69,8 @@ data class CustomPid(
     }
 
     companion object {
+        fun isBodyModule(header: String) = !header.startsWith("7E")
+
         /** Services that only read data. Everything that can write, clear or actuate is excluded. */
         val READ_ONLY_MODES = listOf("01", "09", "21", "22")
         private val SAFE_COMMANDS = listOf("ATCEA", "ATCRA", "ATTA", "ATAR", "ATST", "ATFC")
@@ -95,9 +97,10 @@ data class CustomPid(
             Triple("A", "FL", Sensor.TIRE_FL), Triple("B", "FR", Sensor.TIRE_FR),
             Triple("C", "RL", Sensor.TIRE_RL), Triple("D", "RR", Sensor.TIRE_RR)
         ).map { (variable, corner, sensor) ->
+            val module = VehicleModule("Tire pressure", "750", "2A")
             CustomPid(
-                "tire_${corner.lowercase()}", "Tire $corner", "750", "2130", "$variable/58-0.5", FormulaUnit.BAR, sensor,
-                before = "ATFCSH750;ATFCSD2A300000;ATFCSM1;ATCEA2A;ATTA2A", after = "ATCEA;ATFCSM0;ATTAF1"
+                "tire_${corner.lowercase()}", "Tire $corner", module.header, "2130", "$variable/58-0.5", FormulaUnit.BAR, sensor,
+                before = module.setup, after = module.teardown
             )
         }
 

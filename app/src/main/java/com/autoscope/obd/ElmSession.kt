@@ -1,8 +1,12 @@
 package com.autoscope.obd
 
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /** One request/reply exchange with an ELM327 adapter. Replies keep their line breaks. */
@@ -16,6 +20,8 @@ private class SlowJob(
     val bodyModule: Boolean = false,
     val run: suspend (MutableMap<Sensor, Float>, MutableMap<String, Float>) -> Unit
 )
+
+private class SetupRefused(command: String) : IOException("This adapter doesn't support $command")
 
 class Readings(val sensors: Map<Sensor, Float>, val custom: Map<String, Float>)
 
@@ -159,21 +165,34 @@ class ElmSession(
 
     private suspend fun requestCustom(pid: CustomPid): String {
         if (!directEcu) return ""
-        val otherEcu = pid.header != ENGINE
-        // Adapters only listen for engine and transmission replies (7E8-7EF) unless told otherwise.
+        return try {
+            at(pid.header, pid.before, pid.after) { link.command(pid.request) }
+        } catch (e: SetupRefused) {
+            e.message!!
+        }
+    }
+
+    /**
+     * Points the adapter at one module, runs [block], then points it back at the engine. Can't be
+     * cancelled partway, because an adapter left on another module would blank every gauge.
+     */
+    private suspend fun <T> at(header: String, before: String, after: String, block: suspend () -> T): T = withContext(NonCancellable) {
+        val otherEcu = header != ENGINE
+        val bodyModule = CustomPid.isBodyModule(header)
         val setup = mutableListOf<String>()
-        if (otherEcu) setup += "ATSH${pid.header}"
-        if (pid.isBodyModule) setup += String.format("ATCRA%03X", pid.header.toInt(16) + 8)
-        setup += CustomPid.commands(pid.before)
+        if (otherEcu) setup += "ATSH$header"
+        // Adapters only listen for engine and transmission replies (7E8-7EF) unless told otherwise.
+        if (bodyModule) setup += String.format("ATCRA%03X", header.toInt(16) + 8)
+        setup += CustomPid.commands(before)
         try {
             for (c in setup) {
                 // Without its setup the request could reach the wrong module, so don't send it.
-                if ("OK" !in link.command(c).uppercase()) return "This adapter doesn't support $c"
+                if ("OK" !in link.command(c).uppercase()) throw SetupRefused(c)
             }
-            return link.command(pid.request)
+            block()
         } finally {
-            for (c in CustomPid.commands(pid.after)) link.command(c)
-            if (pid.isBodyModule) link.command("ATAR")
+            for (c in CustomPid.commands(after)) link.command(c)
+            if (bodyModule) link.command("ATAR")
             if (otherEcu) link.command("ATSH$ENGINE")
         }
     }
@@ -181,7 +200,54 @@ class ElmSession(
     /** Runs a custom request once and returns the raw reply, for checking a formula in the app. */
     suspend fun test(pid: CustomPid): String = lock.withLock { requestCustom(pid) }
 
-    suspend fun readDiagnostics(): DiagnosticReport = lock.withLock {
+    /**
+     * Asks every module for its codes: the known ones, then any others that answer. Only sends requests
+     * that read. Gauges pause meanwhile, so with [parkedOnly] it stops as soon as the truck moves.
+     */
+    suspend fun scanModules(parkedOnly: Boolean, onProgress: (String) -> Unit): ModuleScan = lock.withLock {
+        if (!directEcu) throw IOException("This vehicle's network can't be scanned for other systems")
+        val results = mutableListOf<ModuleResult>()
+        var stopped: String? = null
+
+        suspend fun mayContinue(): Boolean {
+            currentCoroutineContext().ensureActive() // the page was closed
+            if (parkedOnly) {
+                val speed = ObdDecoder.decode(Sensor.SPEED, link.command("010D"))
+                if (speed == null) stopped = "couldn't confirm the truck is still parked"
+                else if (speed > 0f) stopped = "the truck started moving"
+            }
+            return stopped == null
+        }
+
+        suspend fun read(module: VehicleModule) = ModuleResult(module, try {
+            at(module.header, module.setup, module.teardown) { ModuleResult.REQUESTS.map { it to link.command(it) } }
+        } catch (e: SetupRefused) {
+            listOf("setup" to e.message!!)
+        })
+
+        try {
+            // Other modules can be slower than the engine, which is what the adapter has tuned its wait to.
+            link.command("ATAT0")
+            for (module in VehicleModule.KNOWN) {
+                if (!mayContinue()) break
+                onProgress("Reading ${module.name.lowercase()}...")
+                results += read(module)
+            }
+            for ((i, module) in VehicleModule.UNKNOWN.withIndex()) {
+                if (stopped != null || (i % 8 == 0 && !mayContinue())) break
+                currentCoroutineContext().ensureActive()
+                onProgress("Looking for other systems... ${i * 100 / VehicleModule.UNKNOWN.size}%")
+                val probe = at(module.header, "", "") { link.command(PROBE) }
+                if (ObdDecoder.messages(probe).isNotEmpty()) results += read(module)
+            }
+        } finally {
+            withContext(NonCancellable) { link.command("ATAT1") }
+        }
+        ModuleScan(results.filter { it.answered || it.module.expected }, stopped, demo = !parkedOnly, timeMs = System.currentTimeMillis())
+    }
+
+    /** Engine and transmission only. */
+    suspend fun readDiagnostics(): DiagnosticReport = uninterrupted {
         val codes = mutableListOf<TroubleCode>()
         val ecus = if (directEcu) listOf(ENGINE, TRANSMISSION) else listOf(null)
         try {
@@ -206,8 +272,11 @@ class ElmSession(
         return FreezeFrame(DtcDecoder.code(cause[0], cause[1]), values)
     }
 
-    /** Clears codes on every module. True only if the vehicle confirmed it. */
-    suspend fun clearCodes(): Boolean = lock.withLock {
+    /** Finishes even if the page that asked is closed, so the adapter is never left on another module. */
+    private suspend fun <T> uninterrupted(block: suspend () -> T): T = lock.withLock { withContext(NonCancellable) { block() } }
+
+    /** Clears engine and transmission codes. True only if the vehicle confirmed it. */
+    suspend fun clearCodes(): Boolean = uninterrupted {
         try {
             if (directEcu) link.command("ATSH$ALL_MODULES")
             ObdDecoder.messages(link.command("04")).any { it.startsWith("44") }
@@ -223,6 +292,7 @@ class ElmSession(
         const val MAX_BATCH_FAILURES = 3
         const val MAX_CUSTOM_FAILURES = 5
         const val BODY_EVERY = 30
+        const val PROBE = "1800FF00"
         val FREEZE_SENSORS = listOf(
             Sensor.RPM, Sensor.SPEED, Sensor.LOAD, Sensor.COOLANT, Sensor.THROTTLE,
             Sensor.STFT, Sensor.LTFT, Sensor.MAF, Sensor.INTAKE_AIR

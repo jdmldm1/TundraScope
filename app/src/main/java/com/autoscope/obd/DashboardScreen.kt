@@ -143,7 +143,7 @@ class CarMenuScreen(carContext: CarContext, private val dashboard: DashboardScre
             CarToast.makeText(carContext, if (towing) "Tow ended" else "Tow mode on", CarToast.LENGTH_SHORT).show()
             screenManager.pop()
         })
-        list.addItem(row("Trouble codes", "Check engine light") { screenManager.push(CarCodesScreen(carContext)) })
+        list.addItem(row("Trouble codes", "Engine and transmission") { screenManager.push(CarCodesScreen(carContext)) })
         list.addItem(row("Digital garage", "Mileage and service") { screenManager.push(MaintenanceScreen(carContext)) })
         list.addItem(row("Reset peaks", null) {
             ObdManager.resetPeaks()
@@ -160,7 +160,7 @@ class CarMenuScreen(carContext: CarContext, private val dashboard: DashboardScre
 class CarCodesScreen(carContext: CarContext) : Screen(carContext) {
     private var loading = true
     private var codes: List<TroubleCode> = emptyList()
-    private var message = "No trouble codes"
+    private var message = "No engine or transmission codes"
 
     init {
         lifecycleScope.launch {

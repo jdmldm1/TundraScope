@@ -46,6 +46,29 @@ object DtcDecoder {
             .distinct()
     }
 
+    /**
+     * Codes in another module's reply to one of [ModuleResult.REQUESTS]. Null unless the reply's length
+     * matches its own layout exactly, so an unfamiliar reply is never passed off as "no codes".
+     */
+    fun moduleCodes(response: String): List<String>? = ObdDecoder.messages(response).firstNotNullOfOrNull { message ->
+        val d = ObdDecoder.bytes(message)
+        when (d.firstOrNull()) {
+            0x53 -> counted(d, 2) // count, then two bytes a code
+            0x58 -> counted(d, 3) // count, then two bytes and a status (ISO 14230)
+            0x59 -> { // two bytes, a failure type and a status (ISO 14229)
+                if (d.size < 3 || d[1] != 0x02 || (d.size - 3) % 4 != 0) null
+                else d.drop(3).chunked(4).map { code(it[0], it[1]) + String.format("-%02X", it[2]) }
+            }
+            else -> null
+        }
+    }
+
+    private fun counted(d: IntArray, width: Int): List<String>? {
+        if (d.size < 2 || d.size != 2 + d[1] * width) return null
+        val pairs = d.drop(2).chunked(width)
+        return if (pairs.any { it[0] == 0 && it[1] == 0 }) null else pairs.map { code(it[0], it[1]) }
+    }
+
     /** Mode 01 PID 01, spark-ignition layout. */
     fun readiness(response: String): Readiness? {
         val d = ObdDecoder.payload(response, "4101", 4) ?: return null
@@ -100,6 +123,21 @@ object DtcDecoder {
         "P0705" to "Transmission Range Sensor Circuit Malfunction (PRNDL)",
         "P0711" to "Transmission Fluid Temperature Sensor Performance",
         "P0741" to "Torque Converter Clutch Performance / Stuck Off",
-        "P2714" to "Pressure Control Solenoid 'D' Performance / Stuck Off"
+        "P2714" to "Pressure Control Solenoid 'D' Performance / Stuck Off",
+        "C0200" to "Right Front Wheel Speed Sensor Signal",
+        "C0205" to "Left Front Wheel Speed Sensor Signal",
+        "C0210" to "Right Rear Wheel Speed Sensor Signal",
+        "C0215" to "Left Rear Wheel Speed Sensor Signal",
+        "C1201" to "Engine Control System Fault (stability control switches off until it's fixed)",
+        "C1223" to "ABS Control System Malfunction",
+        "C1241" to "Low or High Supply Voltage to the ABS",
+        "C1249" to "Stop Light Switch Circuit Open",
+        "C2121" to "No Signal From Tire Sensor 1",
+        "C2122" to "No Signal From Tire Sensor 2",
+        "C2123" to "No Signal From Tire Sensor 3",
+        "C2124" to "No Signal From Tire Sensor 4",
+        "C2171" to "Tire Sensors Not Registered",
+        "U0100" to "Lost Communication With the Engine Computer",
+        "U0121" to "Lost Communication With the ABS Module"
     )
 }

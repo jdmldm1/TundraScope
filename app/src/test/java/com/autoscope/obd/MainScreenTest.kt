@@ -134,6 +134,40 @@ class MainScreenTest {
     }
 
     @Test
+    fun `an engine scan says what it didn't check, and a full scan covers it`() {
+        RuntimeEnvironment.setQualifiers("+land")
+        controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        idle()
+        val pager = controller.get().findViewById<ViewPager2>(R.id.viewPagerGauges)
+        val truck = SimulatedTundra(latencyMs = 0, parked = true)
+        val drive = CoroutineScope(Dispatchers.Default).launch { ObdManager.runSession(truck, "test", demo = true, pauseMs = 1) }
+        fun text() = pager.findViewById<TextView>(R.id.panelText).text.toString()
+        fun tapAndWait(id: Int, expected: String): String {
+            pager.findViewById<View>(id).performClick()
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
+            while (expected !in text() && System.nanoTime() < deadline) { idle(); Thread.sleep(20) }
+            assertTrue("$expected missing from\n${text()}", expected in text())
+            return text()
+        }
+        try {
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+            while (ObdManager[Sensor.SPEED].isNaN() && System.nanoTime() < deadline) Thread.sleep(20)
+            pager.setCurrentItem(Page.CODES.ordinal, false)
+            idle()
+            tapAndWait(R.id.panelButton1, "ABS, airbags and other systems weren't checked")
+            assertEquals(View.GONE, pager.findViewById<View>(R.id.panelButton4).visibility)
+            val full = tapAndWait(R.id.panelButton3, "AIRBAGS\nNo codes reported")
+            assertTrue(full, full.startsWith("DEMO DATA"))
+            assertFalse("a full scan did check them", "weren't checked" in full)
+            assertTrue(full, "C1201  Engine Control System Fault" in full && "MODULE 7D0\nCouldn't read codes" in full)
+            idle()
+            assertEquals(View.VISIBLE, pager.findViewById<View>(R.id.panelButton4).visibility)
+        } finally {
+            runBlocking { drive.cancelAndJoin() }
+        }
+    }
+
+    @Test
     fun `the dimmer changes screen brightness`() {
         RuntimeEnvironment.setQualifiers("+land")
         controller = Robolectric.buildActivity(MainActivity::class.java).setup()

@@ -1,9 +1,11 @@
 package com.autoscope.obd
 
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.os.Environment
 import android.text.InputType
 import android.view.View
 import android.widget.ArrayAdapter
@@ -25,6 +27,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.io.IOException
 import java.text.DateFormat
 import java.util.Date
@@ -389,22 +392,52 @@ class PageBinder(private val activity: MainActivity) {
     ).joinToString("\n")
 
     private fun codes() {
-        panelText.text = "Reads stored, pending and permanent codes from the engine and transmission."
+        val text = panelText
+        val buttons = mutableListOf<Button>()
         var job: Job? = null
-        lateinit var scan: Button
         val run = { block: suspend () -> String ->
             if (job?.isActive != true) {
-                scan.isEnabled = false
-                panelText.text = "Reading..."
+                buttons.forEach { it.isEnabled = false }
+                text.text = "Reading..."
                 job = scope.launch {
-                    panelText.text = try { block() } catch (e: IOException) { e.message ?: "Could not reach the vehicle" }
-                    scan.isEnabled = true
+                    text.text = try {
+                        withContext(Dispatchers.IO) { block() }
+                    } catch (e: IOException) {
+                        e.message ?: "Could not reach the vehicle"
+                    } finally {
+                        buttons.forEach { it.isEnabled = true }
+                    }
                 }
             }
         }
-        scan = button(R.id.panelButton1, "SCAN") { run { report(ObdManager.readDiagnostics()) } }
-        button(R.id.panelButton2, "CLEAR CODES") {
-            AlertDialog.Builder(activity).setTitle("Clear all codes?")
+        fun offerToShare() {
+            buttons += button(R.id.panelButton4, "SHARE") {
+                val log = ObdManager.lastModuleScan?.log() ?: return@button
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_SUBJECT, "AutoScope system scan").putExtra(Intent.EXTRA_TEXT, log)
+                activity.startActivity(Intent.createChooser(send, "Share the scan"))
+            }
+        }
+        val previous = ObdManager.lastModuleScan
+        text.text = if (previous != null) "LAST SCAN OF THE OTHER SYSTEMS\n\n" + demoLabel(previous.demo) + previous.summary()
+        else "ENGINE checks the engine and transmission.\n\nALL SYSTEMS also asks the ABS, airbags, tire pressure, climate and any " +
+            "other system it can find. It only reads, takes a minute or two, and needs the truck parked with the ignition on."
+        if (previous != null) offerToShare()
+
+        buttons += button(R.id.panelButton1, "ENGINE") {
+            run { report(ObdManager.readDiagnostics()) + "\n\nABS, airbags and other systems weren't checked. Use ALL SYSTEMS for those." }
+        }
+        buttons += button(R.id.panelButton3, "ALL SYSTEMS") {
+            run {
+                val scan = ObdManager.scanModules { step -> text.post { text.text = step } }
+                val saved = if (scan.demo) "" else save(scan)
+                val engine = report(ObdManager.readDiagnostics())
+                text.post { offerToShare() }
+                "$engine\n\n${scan.summary()}$saved"
+            }
+        }
+        buttons += button(R.id.panelButton2, "CLEAR CODES") {
+            AlertDialog.Builder(activity).setTitle("Clear engine and transmission codes?")
                 .setMessage("This turns off the check engine light and also erases the freeze frame and emissions readiness, " +
                     "which take several drives to come back. Scan and note the codes first. Ignition on, engine off.")
                 .setPositiveButton("Clear codes") { _, _ ->
@@ -417,11 +450,21 @@ class PageBinder(private val activity: MainActivity) {
         }
     }
 
+    private fun save(scan: ModuleScan): String = try {
+        val file = File(activity.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), "AutoScope_Scan_${scan.timeMs}.txt")
+        file.writeText(scan.log())
+        "\n\nSaved: ${file.absolutePath}"
+    } catch (e: IOException) {
+        "\n\nCouldn't save the scan: ${e.message}"
+    }
+
+    private fun demoLabel(demo: Boolean) = if (demo) "DEMO DATA - not from your truck\n\n" else ""
+
     private fun report(r: DiagnosticReport): String {
         val m = metric.value
         val lines = mutableListOf<String>()
         if (ObdManager.isDemo.value) lines += "DEMO DATA - not from your truck\n"
-        lines += if (r.codes.isEmpty()) listOf("No trouble codes.") else r.codes.map { "${it.code}  ${it.status.label}\n${it.description}\n" }
+        lines += if (r.codes.isEmpty()) listOf("No engine or transmission codes.") else r.codes.map { "${it.code}  ${it.status.label}\n${it.description}\n" }
         r.freezeFrame?.let { f ->
             lines += "When ${f.code} was set:"
             lines += f.values.entries.joinToString("\n") { (s, v) -> "  ${s.label}: ${Units.text(s.quantity, v, m)}" }

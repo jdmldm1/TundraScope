@@ -290,6 +290,17 @@ object ObdManager {
 
     suspend fun readDiagnostics(): DiagnosticReport = requireSession().readDiagnostics()
 
+    /** The last scan of the other systems, kept so it's still there after leaving the page. */
+    var lastModuleScan: ModuleScan? = null
+        private set
+
+    suspend fun scanModules(onProgress: (String) -> Unit): ModuleScan {
+        val s = requireSession()
+        val demo = _isDemo.value
+        if (!demo && this[Sensor.SPEED] != 0f) throw IOException("Park first. Gauges and warnings pause during this scan.")
+        return s.scanModules(parkedOnly = !demo, onProgress).also { lastModuleScan = it }
+    }
+
     suspend fun clearCodes(): Boolean {
         val s = requireSession()
         if (!_isDemo.value && this[Sensor.RPM] > 0f) throw IOException("Turn the engine off (ignition on) before clearing codes")
