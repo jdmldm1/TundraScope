@@ -31,6 +31,9 @@ data class CustomPid(
     val responseHeader: String
         get() = String.format("%02X", request.take(2).toInt(16) + 0x40) + request.drop(2)
 
+    /** Neither the engine nor the transmission, so the adapter needs extra setup to reach it. */
+    val isBodyModule: Boolean get() = !header.startsWith("7E")
+
     /** Value in the formula's own unit, or null if the reply doesn't fit. */
     fun evaluate(response: String): Float? {
         val data = ObdDecoder.payload(response, responseHeader) ?: return null
@@ -41,9 +44,12 @@ data class CustomPid(
     /** [evaluate] converted for its [target], with impossible values rejected. */
     fun targetValue(value: Float): Float? {
         val imperial = unit.toImperial(value)
-        return when (target?.quantity) {
-            Quantity.TEMPERATURE -> imperial.takeIf { it in -40f..400f }
-            Quantity.PRESSURE -> imperial.takeIf { it in 0f..150f }
+        return when {
+            // Tire bytes of 00 and FF mean "no reading". They'd decode to -7 and 56.5 psi.
+            target in Sensor.TIRES -> imperial.takeIf { it in -2f..56.4f }?.coerceAtLeast(0f)
+            target?.quantity == Quantity.TEMPERATURE -> imperial.takeIf { it in -40f..400f }
+            target?.quantity == Quantity.PRESSURE -> imperial.takeIf { it in 0f..150f }
+            target == Sensor.GEAR -> imperial.takeIf { it in 1f..6f }
             else -> imperial
         }
     }
@@ -71,22 +77,36 @@ data class CustomPid(
             text.uppercase().split(';').map { it.replace(" ", "") }.filter { it.isNotEmpty() }
 
         /**
-         * Transmission: published Toyota formulas agree with each other as (A*256+B)/256-40 °C, which is
-         * the same as (A*256+B)*0.00703-40 °F.
-         * Tires: community-reported for other Toyotas, not confirmed on a Tundra, so off by default.
+         * Toyota doesn't publish these. The requests and formulas match replies recorded from 2021 Tundras
+         * by the OBDb project (https://github.com/OBDb/Toyota-Tundra, CC BY-SA 4.0).
+         *
+         * Tires sit behind an extended address (2A), and the last tire arrives in a second frame, so the
+         * adapter also has to be told how to ask for that frame.
          */
         val DEFAULTS: List<CustomPid> = listOf(
             CustomPid("trans_pan", "Trans pan temp", "7E0", "2182", "(A*256+B)/256-40", FormulaUnit.CELSIUS, Sensor.TRANS_PAN),
-            CustomPid("trans_tc", "Trans converter temp", "7E0", "2182", "(C*256+D)/256-40", FormulaUnit.CELSIUS, Sensor.TRANS_CONVERTER)
+            CustomPid("trans_tc", "Trans converter temp", "7E0", "2182", "(C*256+D)/256-40", FormulaUnit.CELSIUS, Sensor.TRANS_CONVERTER),
+            CustomPid("gear", "Gear", "7E0", "2185", "A", FormulaUnit.OTHER, Sensor.GEAR),
+            CustomPid("lockup", "Converter clutch (1 = locked)", "7E0", "2185", "B/128", FormulaUnit.OTHER, Sensor.LOCKUP),
+            CustomPid("turbine", "Turbine speed (RPM)", "7E0", "2181", "A*50", FormulaUnit.OTHER, Sensor.TURBINE),
+            CustomPid("oil", "Engine oil temp", "7E0", "2151", "J-40", FormulaUnit.CELSIUS, Sensor.OIL),
+            CustomPid("cabin", "Cabin temp", "7C4", "2121", "A*0.25-6.5", FormulaUnit.CELSIUS, Sensor.CABIN)
         ) + listOf(
             Triple("A", "FL", Sensor.TIRE_FL), Triple("B", "FR", Sensor.TIRE_FR),
             Triple("C", "RL", Sensor.TIRE_RL), Triple("D", "RR", Sensor.TIRE_RR)
         ).map { (variable, corner, sensor) ->
             CustomPid(
-                "tire_${corner.lowercase()}", "Tire $corner (unverified)", "750", "2130",
-                "$variable*0.0172-0.4829", FormulaUnit.BAR, sensor, enabled = false,
-                before = "ATCEA2A;ATTA2A", after = "ATCEA;ATAR"
+                "tire_${corner.lowercase()}", "Tire $corner", "750", "2130", "$variable/58-0.5", FormulaUnit.BAR, sensor,
+                before = "ATFCSH750;ATFCSD2A300000;ATFCSM1;ATCEA2A;ATTA2A", after = "ATCEA;ATFCSM0;ATTAF1"
             )
+        }
+
+        /** A saved list from an older version, plus any built-in sensors added since. Edits are kept. */
+        fun withNewDefaults(saved: List<CustomPid>): List<CustomPid> {
+            // The first tire sensors shipped switched off with a guessed formula, so replace those.
+            fun guessed(p: CustomPid) = p.name.endsWith("(unverified)") && p.formula.endsWith("*0.0172-0.4829")
+            val current = saved.map { old -> if (guessed(old)) DEFAULTS.find { it.id == old.id } ?: old else old }
+            return current + DEFAULTS.filter { d -> current.none { it.id == d.id } }
         }
     }
 }

@@ -10,7 +10,12 @@ interface ObdTransport {
     suspend fun command(cmd: String): String
 }
 
-private typealias SlowJob = suspend (MutableMap<Sensor, Float>, MutableMap<String, Float>) -> Unit
+/** One request in the slow rotation and the sensors it fills. */
+private class SlowJob(
+    val sensors: List<Sensor>,
+    val bodyModule: Boolean = false,
+    val run: suspend (MutableMap<Sensor, Float>, MutableMap<String, Float>) -> Unit
+)
 
 class Readings(val sensors: Map<Sensor, Float>, val custom: Map<String, Float>)
 
@@ -28,12 +33,18 @@ class ElmSession(
     private var canBatch = false
     private var batchFailures = 0
     private var round = 0
+    private var watchedTurn = 0
+    private var otherTurn = 0
+    private var bodyTurn = 0
+    private var referenceTorque: Float? = null
 
     private val customWorked = mutableSetOf<String>()
     private val customFailures = mutableMapOf<String, Int>()
 
-    var supported: Set<Sensor> = emptySet()
-        private set
+    private var supported: Set<Sensor> = emptySet()
+
+    /** Everything this vehicle can fill in, leaving out custom requests it never answered. */
+    val available: Set<Sensor> get() = supported + Sensor.BATTERY + activeCustomPids().mapNotNull { it.target }
 
     suspend fun open() = lock.withLock {
         link.command("ATZ")
@@ -52,15 +63,18 @@ class ElmSession(
         if (directEcu) link.command("ATSH$ENGINE")
 
         val pids = mutableSetOf<String>()
-        for (base in listOf(0x00, 0x20, 0x40, 0x60)) {
+        for (base in 0x00..0xA0 step 0x20) {
             if (base != 0 && String.format("%02X", base) !in pids) break
             pids += ObdDecoder.supportedPids(link.command(String.format("01%02X", base)), base)
         }
-        supported = Sensor.values().filter { it.pid in pids }.toSet()
+        // Torque comes as a percentage of this figure, which is fixed for the engine.
+        referenceTorque = if ("63" !in pids) null
+        else ObdDecoder.payload(link.command("0163"), "4163", 2)?.let { (it[0] * 256 + it[1]) * 0.737562f }
+        supported = Sensor.values().filter { it.pid in pids && (it != Sensor.TORQUE || referenceTorque != null) }.toSet()
     }
 
-    /** One polling round: the fast sensors, plus one slower item in rotation unless [fastOnly]. */
-    suspend fun poll(fastOnly: Boolean = false): Readings = lock.withLock {
+    /** One polling round: the fast sensors, plus one slower item in rotation. */
+    suspend fun poll(launching: Boolean = false): Readings = lock.withLock {
         val sensors = readSensors(Sensor.FAST.filter { it in supported }).toMutableMap()
         val custom = mutableMapOf<String, Float>()
 
@@ -68,25 +82,39 @@ class ElmSession(
         val engineOff = sensors[Sensor.RPM] == 0f
         if (engineOff) readBattery()?.let { sensors[Sensor.BATTERY] = it }
 
-        if (!fastOnly) {
-            val jobs = slowJobs()
-            jobs[round++ % jobs.size](sensors, custom)
-        }
+        nextSlowJob(launching)?.run?.invoke(sensors, custom)
         Readings(sensors, custom)
     }
 
-    private fun slowJobs(): List<SlowJob> {
-        val standard = Sensor.SLOW.filter { it in supported }.chunked(6).map<List<Sensor>, SlowJob> { group ->
-            { sensors, _ -> sensors += readSensors(group) }
+    private fun nextSlowJob(launching: Boolean): SlowJob? {
+        val (body, engine) = slowJobs().partition { it.bodyModule }
+        val (watched, others) = engine.partition { job -> job.sensors.any { it in Sensor.WATCHED } }
+        fun List<SlowJob>.turn(n: Int) = if (isEmpty()) null else this[n % size]
+        round++
+        return when {
+            // Timing a launch needs quick speed readings, but the overheat warnings can't wait for it to end.
+            launching -> if (round % 4 == 0) watched.turn(watchedTurn++) else null
+            round % 2 == 0 -> watched.turn(watchedTurn++)
+            // Reaching another module takes many commands, which holds up the speed and RPM.
+            round % BODY_EVERY == BODY_EVERY / 2 -> body.turn(bodyTurn++)
+            else -> others.turn(otherTurn++)
         }
-        val battery: SlowJob = { sensors, _ -> readBattery()?.let { sensors[Sensor.BATTERY] = it } }
-        val custom = customPids()
-            .filter { it.enabled && (it.id in customWorked || (customFailures[it.key()] ?: 0) < MAX_CUSTOM_FAILURES) }
+    }
+
+    private fun slowJobs(): List<SlowJob> {
+        val standard = Sensor.SLOW.filter { it in supported }.chunked(6).map { group ->
+            SlowJob(group) { sensors, _ -> sensors += readSensors(group) }
+        }
+        val battery = SlowJob(listOf(Sensor.BATTERY)) { sensors, _ -> readBattery()?.let { sensors[Sensor.BATTERY] = it } }
+        val custom = activeCustomPids()
             .groupBy { listOf(it.header, it.request, it.before, it.after) }
             .values
-            .map<List<CustomPid>, SlowJob> { group -> { sensors, values -> readCustom(group, sensors, values) } }
+            .map { group -> SlowJob(group.mapNotNull { it.target }, group.first().isBodyModule) { sensors, values -> readCustom(group, sensors, values) } }
         return standard + battery + custom
     }
+
+    private fun activeCustomPids() =
+        customPids().filter { it.enabled && (it.id in customWorked || (customFailures[it.key()] ?: 0) < MAX_CUSTOM_FAILURES) }
 
     /** Editing a request gives it a fresh set of attempts. */
     private fun CustomPid.key() = "$header/$request/$before/$formula"
@@ -97,12 +125,17 @@ class ElmSession(
             val result = ObdDecoder.decodeBatch(link.command("01" + sensors.joinToString("") { it.pid!! }), sensors)
             if (result.isNotEmpty()) {
                 batchFailures = 0
-                return result
+                return result.withTorque()
             }
             // Some cheap adapters can't combine requests, so go back to one at a time.
             if (++batchFailures >= MAX_BATCH_FAILURES) canBatch = false
         }
-        return sensors.mapNotNull { s -> ObdDecoder.decode(s, link.command("01${s.pid}"))?.let { s to it } }.toMap()
+        return sensors.mapNotNull { s -> ObdDecoder.decode(s, link.command("01${s.pid}"))?.let { s to it } }.toMap().withTorque()
+    }
+
+    private fun Map<Sensor, Float>.withTorque(): Map<Sensor, Float> {
+        val fraction = this[Sensor.TORQUE] ?: return this
+        return this + (Sensor.TORQUE to fraction * (referenceTorque ?: Float.NaN))
     }
 
     private suspend fun readBattery(): Float? =
@@ -112,26 +145,35 @@ class ElmSession(
         val response = requestCustom(group.first())
         for (pid in group) {
             val value = pid.evaluate(response)
-            val target = value?.let { pid.targetValue(it) }
-            if (value == null || (pid.target != null && target == null)) {
+            if (value == null) {
                 customFailures[pid.key()] = (customFailures[pid.key()] ?: 0) + 1
                 continue
             }
             customWorked += pid.id
+            // A good reply can still mean "no reading yet": tire sensors sleep until the wheels turn.
+            val converted = pid.targetValue(value) ?: continue
             custom[pid.id] = value
-            pid.target?.let { sensors[it] = target!! }
+            pid.target?.let { sensors[it] = converted }
         }
     }
 
     private suspend fun requestCustom(pid: CustomPid): String {
         if (!directEcu) return ""
         val otherEcu = pid.header != ENGINE
+        // Adapters only listen for engine and transmission replies (7E8-7EF) unless told otherwise.
+        val setup = mutableListOf<String>()
+        if (otherEcu) setup += "ATSH${pid.header}"
+        if (pid.isBodyModule) setup += String.format("ATCRA%03X", pid.header.toInt(16) + 8)
+        setup += CustomPid.commands(pid.before)
         try {
-            if (otherEcu) link.command("ATSH${pid.header}")
-            for (c in CustomPid.commands(pid.before)) link.command(c)
+            for (c in setup) {
+                // Without its setup the request could reach the wrong module, so don't send it.
+                if ("OK" !in link.command(c).uppercase()) return "This adapter doesn't support $c"
+            }
             return link.command(pid.request)
         } finally {
             for (c in CustomPid.commands(pid.after)) link.command(c)
+            if (pid.isBodyModule) link.command("ATAR")
             if (otherEcu) link.command("ATSH$ENGINE")
         }
     }
@@ -180,6 +222,7 @@ class ElmSession(
         const val ALL_MODULES = "7DF"
         const val MAX_BATCH_FAILURES = 3
         const val MAX_CUSTOM_FAILURES = 5
+        const val BODY_EVERY = 30
         val FREEZE_SENSORS = listOf(
             Sensor.RPM, Sensor.SPEED, Sensor.LOAD, Sensor.COOLANT, Sensor.THROTTLE,
             Sensor.STFT, Sensor.LTFT, Sensor.MAF, Sensor.INTAKE_AIR

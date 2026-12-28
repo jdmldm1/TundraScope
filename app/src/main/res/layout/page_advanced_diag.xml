@@ -41,7 +41,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="FUEL TRIM (STFT)"
+                android:text="SHORT FUEL TRIM B1 / B2"
                 android:textColor="#FF9800"
                 android:textSize="11sp"
                 android:textStyle="bold"/>
@@ -65,7 +65,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="FUEL TRIM (LTFT)"
+                android:text="LONG FUEL TRIM B1 / B2"
                 android:textColor="#FF9800"
                 android:textSize="11sp"
                 android:textStyle="bold"/>
@@ -137,15 +137,15 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="MANIFOLD PRESS"
+                android:text="ENGINE TORQUE"
                 android:textColor="#26C6DA"
                 android:textSize="11sp"
                 android:textStyle="bold"/>
             <TextView
-                android:id="@+id/tvMap"
+                android:id="@+id/tvTorque"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="0.0 psi"
+                android:text="--"
                 android:textColor="#FFFFFF"
                 android:textSize="22sp"
                 android:textStyle="bold"/>

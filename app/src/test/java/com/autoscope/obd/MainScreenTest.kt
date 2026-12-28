@@ -6,8 +6,14 @@ import android.view.View
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.viewpager2.widget.ViewPager2
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -19,6 +25,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "w411dp-h891dp-port")
@@ -82,6 +90,47 @@ class MainScreenTest {
         val (rl, rr) = gauge(R.id.gaugeRL) to gauge(R.id.gaugeRR)
         assertTrue("left and right", fl.x < fr.x && rl.x < rr.x)
         assertTrue("front above rear", fl.y < rl.y && fr.y < rr.y)
+    }
+
+    @Test
+    fun `the all sensors page lists every sensor exactly once`() {
+        controller = Robolectric.buildActivity(MainActivity::class.java).setup() // for tearDown
+        val listed = PageBinder.SENSOR_GROUPS.flatMap { it.second }
+        assertEquals(Sensor.values().toSet(), listed.toSet())
+        assertEquals(Sensor.values().size, listed.size)
+        assertEquals("labels must tell sensors apart", listed.size, listed.map { it.label }.toSet().size)
+    }
+
+    @Test
+    fun `the all sensors page fills in on a drive`() {
+        RuntimeEnvironment.setQualifiers("+land")
+        controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        idle()
+        val pager = controller.get().findViewById<ViewPager2>(R.id.viewPagerGauges)
+        pager.setCurrentItem(Page.SENSORS.ordinal, false)
+        idle()
+        fun shown(): String {
+            shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.SECONDS)
+            return pager.findViewById<TextView>(R.id.panelText).text.toString()
+        }
+        assertTrue(shown(), shown().startsWith("Connect to the truck"))
+
+        val clock = AtomicLong(1_790_000_000_000) // every look at the clock moves the drive on by 10 ms
+        val truck = SimulatedTundra(clock = { clock.addAndGet(10) }, latencyMs = 0)
+        val drive = CoroutineScope(Dispatchers.Default).launch {
+            ObdManager.runSession(truck, "test", demo = true, clock = clock::get, pauseMs = 1)
+        }
+        try {
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
+            while ((": --" in shown() || "Tire RR" !in shown()) && System.nanoTime() < deadline) Thread.sleep(50)
+            val text = shown()
+            assertFalse(text, ": --" in text)
+            for (line in listOf("DEMO DATA", "Engine oil: 20", "Converter clutch: ", "Tire RR: 32", "Odometer: 60,000 mi")) {
+                assertTrue("$line missing from\n$text", line in text)
+            }
+        } finally {
+            runBlocking { drive.cancelAndJoin() }
+        }
     }
 
     @Test

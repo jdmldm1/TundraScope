@@ -53,6 +53,59 @@ class CustomPidTest {
         assertNull(pan.targetValue(1160f))
     }
 
+    /**
+     * Replies recorded from 2021 Tundras by the OBDb project (https://github.com/OBDb/Toyota-Tundra,
+     * CC BY-SA 4.0), rewritten the way an adapter prints them with headers off.
+     */
+    @Test
+    fun `recorded 2021 Tundra replies decode to sensible values`() {
+        fun read(id: String, reply: String): Float? {
+            val pid = CustomPid.DEFAULTS.single { it.id == id }
+            return pid.evaluate(reply)?.let(pid::targetValue)
+        }
+        assertEquals(180.5f, read("trans_pan", "61827A808160")!!, 0.1f)
+        assertEquals(192.9f, read("trans_tc", "61827A808160")!!, 0.1f)
+        assertEquals(4f, read("gear", "6185048018")!!, 0f)
+        assertEquals(1f, read("lockup", "6185048018")!!, 0f)
+        assertEquals(6f, read("gear", "6185060010")!!, 0f)
+        assertEquals(0f, read("lockup", "6185060010")!!, 0f)
+        assertEquals(900f, read("turbine", "61811200")!!, 0f)
+        val hot = "023\r0:615100000300\r1:01000083466E7B\r2:3C3C0000166902\r3:28001780008F49\r4:80098000803100\r5:00000000000000"
+        assertEquals(158f, read("oil", hot)!!, 0f)
+        val cold = "023\r0:615100000301\r1:01001673332E58\r2:2B2F04A42FF403\r3:EC000080528F96\r4:80008000826200\r5:00000000000000"
+        assertEquals(42.8f, read("oil", cold)!!, 0.01f)
+        assertEquals(63.5f, read("cabin", "612160")!!, 0.1f)
+        val tires = "007\r0:61309A959F\r1:960000000000"
+        val psi = listOf("fl", "fr", "rl", "rr").map { read("tire_$it", tires)!! }
+        assertEquals(listOf(31.3f, 30.0f, 32.5f, 30.3f), psi.map { Math.round(it * 10) / 10f })
+    }
+
+    @Test
+    fun `tires without a reading are blank, but a flat one is not`() {
+        val tire = CustomPid.DEFAULTS.single { it.id == "tire_fl" }
+        fun psi(byte: String) = tire.targetValue(tire.evaluate("6130" + byte + "8F958F00")!!)
+        assertNull("asleep", psi("00"))
+        assertNull("no sensor", psi("FF"))
+        assertEquals(0f, psi("1D")!!, 0.01f)
+        assertEquals("sensor reads a touch under zero", 0f, psi("1B")!!, 0f)
+    }
+
+    @Test
+    fun `a saved sensor list gains new built-ins and keeps edits`() {
+        val edited = pan.copy(formula = "A-40")
+        val mine = pan.copy(id = "custom_1", name = "Mine", target = null)
+        val oldTire = CustomPid(
+            "tire_fl", "Tire FL (unverified)", "750", "2130", "A*0.0172-0.4829", FormulaUnit.BAR, Sensor.TIRE_FL,
+            enabled = false, before = "ATCEA2A;ATTA2A", after = "ATCEA;ATAR"
+        )
+        val merged = CustomPid.withNewDefaults(listOf(edited, oldTire, mine))
+        assertEquals(edited, merged.single { it.id == "trans_pan" })
+        assertEquals(mine, merged.single { it.id == "custom_1" })
+        assertEquals(CustomPid.DEFAULTS.single { it.id == "tire_fl" }, merged.single { it.id == "tire_fl" })
+        assertEquals(CustomPid.DEFAULTS.map { it.id }.toSet() + "custom_1", merged.map { it.id }.toSet())
+        assertEquals(merged.size, merged.map { it.id }.toSet().size)
+    }
+
     @Test
     fun `built-in sensors are valid`() {
         for (pid in CustomPid.DEFAULTS) assertNull(pid.name, pid.problem())

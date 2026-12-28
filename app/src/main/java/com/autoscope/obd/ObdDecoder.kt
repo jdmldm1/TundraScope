@@ -86,7 +86,7 @@ object ObdDecoder {
         return result
     }
 
-    /** PIDs flagged in a "supported PIDs" reply. [base] is 00, 20, 40 or 60. */
+    /** PIDs flagged in a "supported PIDs" reply. [base] is 00, 20, 40 and so on. */
     fun supportedPids(response: String, base: Int): Set<String> {
         val mask = payload(response, String.format("41%02X", base), 4) ?: return emptySet()
         return (0 until 32)
@@ -95,15 +95,13 @@ object ObdDecoder {
             .toSet()
     }
 
-    /** Estimated gear from road speed, using 6-speed AB60E/F ratios. */
-    fun gearForMph(mph: Float): String = when {
+    private val GEARS = listOf("1st", "2nd", "3rd", "4th", "5th", "6th OD")
+
+    /** The gear the transmission reports, or one estimated from road speed and marked with "~". */
+    fun gearText(reported: Float, mph: Float): String = when {
         mph.isNaN() -> Units.NO_DATA
         mph < 0.5f -> "Park/Stop"
-        mph < 14f -> "1st"
-        mph < 26f -> "2nd"
-        mph < 38f -> "3rd"
-        mph < 48f -> "4th"
-        mph < 58f -> "5th"
-        else -> "6th OD"
+        !reported.isNaN() -> GEARS.getOrNull(reported.toInt() - 1) ?: Units.NO_DATA
+        else -> "~" + GEARS[listOf(14f, 26f, 38f, 48f, 58f).count { mph >= it }]
     }
 }

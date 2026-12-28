@@ -2,13 +2,19 @@ package com.autoscope.obd
 
 import java.util.Locale
 
-enum class Quantity { SPEED, TEMPERATURE, PRESSURE, PERCENT, RPM, VOLTS, SENSOR_VOLTS, MASS_FLOW, ANGLE, MINUTES, AIR_FUEL }
+enum class Quantity {
+    SPEED, TEMPERATURE, PRESSURE, PERCENT, RPM, VOLTS, SENSOR_VOLTS, MASS_FLOW, ANGLE, MINUTES, AIR_FUEL,
+    TORQUE, FUEL_RATE, DISTANCE, GEAR, LOCKUP
+}
 
 private fun word(b: IntArray) = b[0] * 256 + b[1]
 private fun cToF(c: Float) = c * 9f / 5f + 32f
 private fun percent(b: IntArray) = b[0] * 100f / 255f
 private fun trim(b: IntArray) = (b[0] - 128) * 100f / 128f
 private fun kpaToPsi(kpa: Float) = kpa * 0.145038f
+private fun kmToMiles(km: Float) = km * 0.621371f
+private fun airFuel(b: IntArray) = word(b) / 32768f * 14.7f
+private fun catalyst(b: IntArray) = cToF(word(b) / 10f - 40f)
 private val NOT_A_PID: (IntArray) -> Float = { Float.NaN }
 
 /**
@@ -16,7 +22,7 @@ private val NOT_A_PID: (IntArray) -> Float = { Float.NaN }
  * [Units] converts for display only, so alerts and trip maths never depend on the chosen units.
  *
  * [pid] is the standard mode 01 PID. Sensors without one come from the adapter itself (battery)
- * or from an editable [CustomPid] (transmission and tires).
+ * or from an editable [CustomPid] (transmission, oil, tires and body).
  */
 enum class Sensor(
     val pid: String?,
@@ -32,23 +38,43 @@ enum class Sensor(
     COOLANT("05", 1, Quantity.TEMPERATURE, { cToF(it[0] - 40f) }),
     INTAKE_AIR("0F", 1, Quantity.TEMPERATURE, { cToF(it[0] - 40f) }),
     AMBIENT("46", 1, Quantity.TEMPERATURE, { cToF(it[0] - 40f) }),
-    OIL("5C", 1, Quantity.TEMPERATURE, { cToF(it[0] - 40f) }),
-    CATALYST("3C", 2, Quantity.TEMPERATURE, { cToF(word(it) / 10f - 40f) }),
+    CATALYST("3C", 2, Quantity.TEMPERATURE, ::catalyst),
     FUEL_LEVEL("2F", 1, Quantity.PERCENT, ::percent),
     MANIFOLD("0B", 1, Quantity.PRESSURE, { kpaToPsi(it[0].toFloat()) }),
     BAROMETER("33", 1, Quantity.PRESSURE, { kpaToPsi(it[0].toFloat()) }),
     FUEL_PRESSURE("0A", 1, Quantity.PRESSURE, { kpaToPsi(it[0] * 3f) }),
     STFT("06", 1, Quantity.PERCENT, ::trim),
     LTFT("07", 1, Quantity.PERCENT, ::trim),
-    AIR_FUEL("44", 2, Quantity.AIR_FUEL, { word(it) / 32768f * 14.7f }),
+    AIR_FUEL("44", 2, Quantity.AIR_FUEL, ::airFuel),
     TIMING("0E", 1, Quantity.ANGLE, { it[0] / 2f - 64f }),
     O2_B1("14", 2, Quantity.SENSOR_VOLTS, { it[0] / 200f }),
     O2_B2("18", 2, Quantity.SENSOR_VOLTS, { it[0] / 200f }),
     RUN_TIME("1F", 2, Quantity.MINUTES, { word(it) / 60f }),
+    STFT_B2("08", 1, Quantity.PERCENT, ::trim),
+    LTFT_B2("09", 1, Quantity.PERCENT, ::trim),
+    AIR_FUEL_B1("24", 4, Quantity.AIR_FUEL, ::airFuel),
+    AIR_FUEL_B2("28", 4, Quantity.AIR_FUEL, ::airFuel),
+    O2_REAR_B1("15", 2, Quantity.SENSOR_VOLTS, { it[0] / 200f }),
+    O2_REAR_B2("19", 2, Quantity.SENSOR_VOLTS, { it[0] / 200f }),
+    CATALYST_B2("3D", 2, Quantity.TEMPERATURE, ::catalyst),
+    CATALYST_REAR_B1("3E", 2, Quantity.TEMPERATURE, ::catalyst),
+    CATALYST_REAR_B2("3F", 2, Quantity.TEMPERATURE, ::catalyst),
+    ACCELERATOR("49", 1, Quantity.PERCENT, ::percent),
+    /** Decodes to a fraction of the engine's reference torque; [ElmSession] turns it into lb-ft. */
+    TORQUE("62", 1, Quantity.TORQUE, { (it[0] - 125) / 100f }),
+    FUEL_RATE("9D", 4, Quantity.FUEL_RATE, { word(it) / 50f * 14.7f / TripAccumulator.GRAMS_PER_SEC_PER_GPH.toFloat() }),
+    ECU_VOLTS("42", 2, Quantity.VOLTS, { word(it) / 1000f }),
+    ODOMETER("A6", 4, Quantity.DISTANCE, { kmToMiles((word(it) * 65536L + it[2] * 256 + it[3]) / 10f) }),
+    CODES_CLEARED("31", 2, Quantity.DISTANCE, { kmToMiles(word(it).toFloat()) }),
 
     BATTERY(null, 0, Quantity.VOLTS, NOT_A_PID),
     TRANS_PAN(null, 0, Quantity.TEMPERATURE, NOT_A_PID),
     TRANS_CONVERTER(null, 0, Quantity.TEMPERATURE, NOT_A_PID),
+    GEAR(null, 0, Quantity.GEAR, NOT_A_PID),
+    LOCKUP(null, 0, Quantity.LOCKUP, NOT_A_PID),
+    TURBINE(null, 0, Quantity.RPM, NOT_A_PID),
+    OIL(null, 0, Quantity.TEMPERATURE, NOT_A_PID),
+    CABIN(null, 0, Quantity.TEMPERATURE, NOT_A_PID),
     TIRE_FL(null, 0, Quantity.PRESSURE, NOT_A_PID),
     TIRE_FR(null, 0, Quantity.PRESSURE, NOT_A_PID),
     TIRE_RL(null, 0, Quantity.PRESSURE, NOT_A_PID),
@@ -60,17 +86,48 @@ enum class Sensor(
             RPM -> "Engine speed"
             LOAD -> "Engine load"
             MAF -> "Air flow"
-            STFT -> "Short-term fuel trim"
-            LTFT -> "Long-term fuel trim"
+            STFT -> "Short-term fuel trim, bank 1"
+            LTFT -> "Long-term fuel trim, bank 1"
+            STFT_B2 -> "Short-term fuel trim, bank 2"
+            LTFT_B2 -> "Long-term fuel trim, bank 2"
+            AIR_FUEL -> "Air/fuel target"
+            AIR_FUEL_B1 -> "Air/fuel measured, bank 1"
+            AIR_FUEL_B2 -> "Air/fuel measured, bank 2"
+            O2_B1 -> "Front O2, bank 1"
+            O2_B2 -> "Front O2, bank 2"
+            O2_REAR_B1 -> "Rear O2, bank 1"
+            O2_REAR_B2 -> "Rear O2, bank 2"
+            CATALYST -> "Catalyst front, bank 1"
+            CATALYST_B2 -> "Catalyst front, bank 2"
+            CATALYST_REAR_B1 -> "Catalyst rear, bank 1"
+            CATALYST_REAR_B2 -> "Catalyst rear, bank 2"
+            ACCELERATOR -> "Accelerator pedal"
+            TORQUE -> "Engine torque"
+            ECU_VOLTS -> "Engine computer voltage"
+            CODES_CLEARED -> "Driven since codes cleared"
+            LOCKUP -> "Converter clutch"
+            TURBINE -> "Turbine speed"
+            OIL -> "Engine oil"
             MANIFOLD -> "Manifold pressure"
             TIMING -> "Ignition timing"
             TIRE_FL, TIRE_FR, TIRE_RL, TIRE_RR -> "Tire " + name.takeLast(2)
             else -> name.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
         }
 
+    /** How long a reading may stay on screen without being refreshed. */
+    val staleMs: Long
+        get() = when {
+            this in FAST || this in WATCHED -> 10_000
+            this in TIRES || this == CABIN -> 180_000 // read about twice a minute
+            else -> 30_000
+        }
+
     companion object {
         /** Needed many times a second for the tachometer, launch timer and fuel use. */
         val FAST = listOf(RPM, SPEED, LOAD, THROTTLE, MAF)
+        /** Behind the overheat warnings and the gear display, so read more often than the other slow ones. */
+        val WATCHED = setOf(COOLANT, TRANS_PAN, TRANS_CONVERTER, GEAR)
+        val TIRES = setOf(TIRE_FL, TIRE_FR, TIRE_RL, TIRE_RR)
         val SLOW = values().filter { it.pid != null && it !in FAST }
         val CUSTOM_TARGETS = values().filter { it.pid == null && it != BATTERY }
     }
@@ -85,6 +142,9 @@ object Units {
         quantity == Quantity.SPEED -> value / 0.621371f
         quantity == Quantity.TEMPERATURE -> (value - 32f) * 5f / 9f
         quantity == Quantity.PRESSURE -> value / 0.145038f
+        quantity == Quantity.TORQUE -> value / 0.737562f
+        quantity == Quantity.FUEL_RATE -> value * 3.78541f
+        quantity == Quantity.DISTANCE -> value / 0.621371f
         else -> value
     }
 
@@ -99,6 +159,10 @@ object Units {
         Quantity.ANGLE -> "°"
         Quantity.MINUTES -> "min"
         Quantity.AIR_FUEL -> ":1"
+        Quantity.TORQUE -> if (metric) "Nm" else "lb-ft"
+        Quantity.FUEL_RATE -> if (metric) "L/h" else "gal/h"
+        Quantity.DISTANCE -> if (metric) "km" else "mi"
+        Quantity.GEAR, Quantity.LOCKUP -> ""
     }
 
     private val NEGATIVE_ZERO = Regex("-0(\\.0+)?")
@@ -114,7 +178,9 @@ object Units {
         return when (quantity) {
             Quantity.RPM -> String.format(Locale.US, "%,d", v.toInt())
             Quantity.SENSOR_VOLTS -> String.format(Locale.US, "%.2f", v)
-            Quantity.VOLTS, Quantity.MASS_FLOW, Quantity.AIR_FUEL, Quantity.ANGLE -> String.format(Locale.US, "%.1f", v)
+            Quantity.DISTANCE -> String.format(Locale.US, "%,.0f", v)
+            Quantity.LOCKUP -> if (v >= 1f) "Locked" else "Open"
+            Quantity.VOLTS, Quantity.MASS_FLOW, Quantity.AIR_FUEL, Quantity.ANGLE, Quantity.FUEL_RATE -> String.format(Locale.US, "%.1f", v)
             Quantity.PRESSURE -> String.format(Locale.US, if (metric) "%.0f" else "%.1f", v)
             else -> whole(v)
         }.withoutNegativeZero()
@@ -124,7 +190,7 @@ object Units {
         val number = number(quantity, value, metric)
         if (number == NO_DATA) return number
         val label = label(quantity, metric)
-        val tight = label.startsWith("°") || label == "%" || label == ":1"
+        val tight = label.isEmpty() || label.startsWith("°") || label == "%" || label == ":1"
         return if (tight) number + label else "$number $label"
     }
 }

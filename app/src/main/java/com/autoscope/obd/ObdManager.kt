@@ -130,9 +130,8 @@ object ObdManager {
             _connectionState.value = ConnectionState.CONNECTED
             _statusMessage.value = if (demo) "Demo mode (simulated Tundra)" else "Connected to $name"
             while (true) {
-                _available.value = s.supported + Sensor.BATTERY +
-                    customPids().filter { it.enabled }.mapNotNull { it.target }
-                onReadings(clock(), s.poll(fastOnly = launchTimer.isTiming), demo)
+                _available.value = s.available
+                onReadings(clock(), s.poll(launching = launchTimer.isTiming), demo)
                 delay(pauseMs)
             }
         } finally {
@@ -172,7 +171,7 @@ object ObdManager {
         }
         // A sensor that stops answering must not keep showing its last good value.
         for ((sensor, at) in lastUpdate.toMap()) {
-            if (nowMs - at > STALE_MS) {
+            if (nowMs - at > sensor.staleMs) {
                 values.getValue(sensor).value = Float.NaN
                 lastUpdate -= sensor
             }
@@ -180,7 +179,7 @@ object ObdManager {
         if (readings.custom.isNotEmpty()) _customValues.value = _customValues.value + readings.custom
 
         val mph = this[Sensor.SPEED]
-        _currentGear.value = ObdDecoder.gearForMph(mph)
+        _currentGear.value = ObdDecoder.gearText(this[Sensor.GEAR], mph)
         _alert.value = alerts.evaluate(
             nowMs, this[Sensor.TRANS_PAN], this[Sensor.TRANS_CONVERTER], this[Sensor.COOLANT], _towMode.value, isMetric.value
         )
@@ -312,7 +311,6 @@ object ObdManager {
         demoJob = null
     }
 
-    private const val STALE_MS = 10_000L
     private const val NEW_TRIP_GAP_MS = 5 * 60_000L
     private const val PARKED_MS = 3 * 60_000L
     private const val SAVE_EVERY_MS = 30_000L

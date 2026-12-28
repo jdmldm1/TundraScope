@@ -60,19 +60,27 @@ class ObdDecoderTest {
     }
 
     @Test
-    fun `gear estimate follows the speed bands`() {
-        assertEquals("Park/Stop", ObdDecoder.gearForMph(0f))
-        assertEquals("1st", ObdDecoder.gearForMph(5f))
-        assertEquals("2nd", ObdDecoder.gearForMph(14f))
-        assertEquals("3rd", ObdDecoder.gearForMph(30f))
-        assertEquals("4th", ObdDecoder.gearForMph(40f))
-        assertEquals("5th", ObdDecoder.gearForMph(50f))
-        assertEquals("6th OD", ObdDecoder.gearForMph(70f))
+    fun `gear estimate follows the speed bands and is marked as an estimate`() {
+        val none = Float.NaN
+        assertEquals("Park/Stop", ObdDecoder.gearText(none, 0f))
+        assertEquals("~1st", ObdDecoder.gearText(none, 5f))
+        assertEquals("~2nd", ObdDecoder.gearText(none, 14f))
+        assertEquals("~3rd", ObdDecoder.gearText(none, 30f))
+        assertEquals("~4th", ObdDecoder.gearText(none, 40f))
+        assertEquals("~5th", ObdDecoder.gearText(none, 50f))
+        assertEquals("~6th OD", ObdDecoder.gearText(none, 70f))
+    }
+
+    @Test
+    fun `the gear the transmission reports beats the estimate`() {
+        assertEquals("4th", ObdDecoder.gearText(4f, 65f)) // held in 4th by tow/haul on a hill
+        assertEquals("6th OD", ObdDecoder.gearText(6f, 45f))
+        assertEquals("Park/Stop", ObdDecoder.gearText(1f, 0f))
     }
 
     @Test
     fun `gear is unknown without a speed`() {
-        assertEquals("--", ObdDecoder.gearForMph(Float.NaN))
+        assertEquals("--", ObdDecoder.gearText(4f, Float.NaN))
     }
 
     @Test
@@ -103,6 +111,33 @@ class ObdDecoderTest {
             ObdDecoder.supportedPids("4100BE1FA813", 0)
         )
         assertTrue(ObdDecoder.supportedPids("NO DATA", 0).isEmpty())
+    }
+
+    @Test
+    fun `newer standard sensors follow SAE J1979`() {
+        fun read(sensor: Sensor, reply: String) = ObdDecoder.decode(sensor, reply)!!
+        assertEquals(14.63f, read(Sensor.AIR_FUEL_B1, "41247F6667E1"), delta) // recorded from a 2021 Tundra, 0.995 lambda
+        assertEquals(0.72f, read(Sensor.TORQUE, "4162C5"), delta)             // recorded: 72% of reference
+        assertEquals(0f, read(Sensor.TORQUE, "41627D"), delta)
+        assertEquals(19_883f, read(Sensor.CODES_CLEARED, "41317CFF"), 5f)      // recorded: 31,999 km
+        assertEquals(0.7f, read(Sensor.O2_REAR_B1, "41158CFF"), delta)
+        assertEquals(13.9f, read(Sensor.ECU_VOLTS, "4142364C"), delta)
+        assertEquals(1_472f, read(Sensor.CATALYST_REAR_B2, "413F20D0"), delta) // 800 C
+        assertEquals(60_000f, read(Sensor.ODOMETER, "41A6000EBBE6"), 1f)       // 96,560.6 km
+        assertEquals(1f, read(Sensor.FUEL_RATE, "419D00270027"), 0.02f)        // 0.78 g/s is a gallon an hour
+        assertEquals(-3.125f, read(Sensor.LTFT_B2, "41097C"), delta)
+    }
+
+    @Test
+    fun `new kinds of reading show sensible units`() {
+        assertEquals("401 lb-ft", Units.text(Quantity.TORQUE, 401f, false))
+        assertEquals("544 Nm", Units.text(Quantity.TORQUE, 401.23f, true))
+        assertEquals("60,000 mi", Units.text(Quantity.DISTANCE, 60_000f, false))
+        assertEquals("3.8 L/h", Units.text(Quantity.FUEL_RATE, 1f, true))
+        assertEquals("4", Units.text(Quantity.GEAR, 4f, false))
+        assertEquals("Locked", Units.text(Quantity.LOCKUP, 1f, false))
+        assertEquals("Open", Units.text(Quantity.LOCKUP, 0f, false))
+        assertEquals("--", Units.text(Quantity.LOCKUP, Float.NaN, false))
     }
 
     @Test

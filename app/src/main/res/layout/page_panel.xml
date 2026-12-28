@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Shared by the tow, trouble code, trip history, custom sensor and pitch/roll pages. -->
+<!-- Shared by the all sensors, tow, trouble code, trip history, custom sensor and pitch/roll pages. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"

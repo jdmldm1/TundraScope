@@ -46,6 +46,7 @@ enum class Page(val title: String, val layout: Int) {
     GARAGE("DIGITAL GARAGE", R.layout.page_digital_garage),
     ADVANCED("ADVANCED DIAGNOSTICS", R.layout.page_advanced_diag),
     VITALS("ENGINE VITALS", R.layout.page_engine_vitals),
+    SENSORS("ALL SENSORS", R.layout.page_panel),
     TOW("TOW MODE", R.layout.page_panel),
     CODES("TROUBLE CODES", R.layout.page_panel),
     HISTORY("TRIP HISTORY", R.layout.page_panel),
@@ -85,29 +86,29 @@ class PageBinder(private val activity: MainActivity) {
                 gauge(R.id.gaugeTL, COOLANT)
                 gauge(R.id.gaugeTR, GaugeInfo("Ambient", Sensor.AMBIENT, 0f, 150f, "#FFC107"))
                 gauge(R.id.gaugeBL, INTAKE_AIR)
-                gauge(R.id.gaugeBR, GaugeInfo("Oil Temp", Sensor.OIL, 100f, 260f, "#FF5252", true))
+                gauge(R.id.gaugeBR, OIL)
             }
             Page.AIR_FLOW -> {
                 gauge(R.id.gaugeTL, INTAKE_AIR)
                 gauge(R.id.gaugeTR, THROTTLE)
                 gauge(R.id.gaugeBL, MASS_AIR)
-                gauge(R.id.gaugeBR, O2_B1)
+                gauge(R.id.gaugeBR, GaugeInfo("Pedal", Sensor.ACCELERATOR, 0f, 100f, "#00BCD4"))
             }
             Page.TRANSMISSION -> {
                 gauge(R.id.gauge1, PAN)
                 gauge(R.id.gauge2, CONVERTER)
                 gauge(R.id.gauge3, GaugeInfo("Load", Sensor.LOAD, 0f, 100f, "#4CAF50"))
-                gauge(R.id.gauge4, GaugeInfo("RPM", Sensor.RPM, 0f, 8000f, "#FF5252"))
+                gauge(R.id.gauge4, GaugeInfo("Turbine", Sensor.TURBINE, 0f, 8000f, "#FF5252"))
             }
             Page.TIRES -> {
                 gauge(R.id.gaugeFL, GaugeInfo("Tire FL", Sensor.TIRE_FL, 0f, 50f, "#FF9800"))
                 gauge(R.id.gaugeFR, GaugeInfo("Tire FR", Sensor.TIRE_FR, 0f, 50f, "#FF9800"))
                 gauge(R.id.gaugeRL, GaugeInfo("Tire RL", Sensor.TIRE_RL, 0f, 50f, "#FF9800"))
                 gauge(R.id.gaugeRR, GaugeInfo("Tire RR", Sensor.TIRE_RR, 0f, 50f, "#FF9800"))
-                // Tire readings need a custom sensor, so say so rather than showing an empty page.
+                // Say why rather than showing an empty page.
                 ObdManager.available.show { available ->
                     if (available != null && Sensor.TIRE_FL !in available) {
-                        view.findViewById<TextView>(R.id.tvPageTitle).text = "TIRE PRESSURE - SET UP IN CUSTOM SENSORS"
+                        view.findViewById<TextView>(R.id.tvPageTitle).text = "TIRE PRESSURE - NO REPLY, SEE CUSTOM SENSORS"
                     }
                 }
             }
@@ -116,29 +117,29 @@ class PageBinder(private val activity: MainActivity) {
                 gauge(R.id.gaugeL2, THROTTLE)
                 gauge(R.id.gaugeL3, MASS_AIR)
                 gauge(R.id.gaugeM1, COOLANT)
-                gauge(R.id.gaugeM2, GaugeInfo("Air Fuel", Sensor.AIR_FUEL, 10f, 20f, "#4CAF50"))
-                gauge(R.id.gaugeR1, O2_B1)
-                gauge(R.id.gaugeR2, GaugeInfo("O2 B2", Sensor.O2_B2, 0f, 1f, "#00BCD4"))
+                gauge(R.id.gaugeM2, GaugeInfo("AF Target", Sensor.AIR_FUEL, 10f, 20f, "#4CAF50"))
+                gauge(R.id.gaugeR1, GaugeInfo("Air Fuel B1", Sensor.AIR_FUEL_B1, 10f, 20f, "#00BCD4"))
+                gauge(R.id.gaugeR2, GaugeInfo("Air Fuel B2", Sensor.AIR_FUEL_B2, 10f, 20f, "#00BCD4"))
                 gauge(R.id.gaugeR3, CATALYST)
             }
             // The Tundra has no differential or brake sensors on OBD, so these pages show real ones.
             Page.REAR -> {
                 gauge(R.id.gaugeTL, PAN)
                 gauge(R.id.gaugeTR, GaugeInfo("Fuel Level", Sensor.FUEL_LEVEL, 0f, 100f, "#FFC107"))
-                gauge(R.id.gaugeBL, GaugeInfo("Speed", Sensor.SPEED, 0f, 140f, "#00BCD4"))
+                gauge(R.id.gaugeBL, GaugeInfo("Cat Temp B2", Sensor.CATALYST_B2, 500f, 1800f, "#FF4081", true))
                 gauge(R.id.gaugeBR, CATALYST)
             }
             Page.FRONT -> {
                 gauge(R.id.gaugeTL, CONVERTER)
                 gauge(R.id.gaugeTR, PAN)
                 gauge(R.id.gaugeBL, COOLANT)
-                gauge(R.id.gaugeBR, MANIFOLD)
+                gauge(R.id.gaugeBR, OIL)
             }
             Page.MANIFOLD -> {
                 gauge(R.id.gaugeTL, INTAKE_AIR)
                 gauge(R.id.gaugeTR, THROTTLE)
                 gauge(R.id.gaugeBL, MASS_AIR)
-                gauge(R.id.gaugeBR, MANIFOLD)
+                gauge(R.id.gaugeBR, GaugeInfo("Torque", Sensor.TORQUE, 0f, 450f, "#FF9800", true))
             }
             Page.ANALYSIS -> analysis()
             Page.GRAPH -> {
@@ -151,21 +152,22 @@ class PageBinder(private val activity: MainActivity) {
             Page.SETTINGS -> settings()
             Page.GARAGE -> garage()
             Page.ADVANCED -> {
-                text(R.id.tvStft, Sensor.STFT)
-                text(R.id.tvLtft, Sensor.LTFT)
+                text(R.id.tvStft, Sensor.STFT, Sensor.STFT_B2)
+                text(R.id.tvLtft, Sensor.LTFT, Sensor.LTFT_B2)
                 text(R.id.tvAfr, Sensor.AIR_FUEL)
                 text(R.id.tvThrottle, Sensor.THROTTLE)
-                text(R.id.tvMap, Sensor.MANIFOLD)
+                text(R.id.tvTorque, Sensor.TORQUE)
                 text(R.id.tvBaro, Sensor.BAROMETER)
             }
             Page.VITALS -> {
                 text(R.id.tvOilTemp, Sensor.OIL)
-                text(R.id.tvFuelPress, Sensor.FUEL_PRESSURE)
+                text(R.id.tvFuelRate, Sensor.FUEL_RATE)
                 text(R.id.tvTiming, Sensor.TIMING)
                 text(R.id.tvRunTime, Sensor.RUN_TIME)
-                text(R.id.tvO2B1, Sensor.O2_B1)
-                text(R.id.tvO2B2, Sensor.O2_B2)
+                text(R.id.tvO2B1, Sensor.O2_REAR_B1)
+                text(R.id.tvO2B2, Sensor.O2_REAR_B2)
             }
+            Page.SENSORS -> allSensors()
             Page.TOW -> tow()
             Page.CODES -> codes()
             Page.HISTORY -> history()
@@ -186,9 +188,28 @@ class PageBinder(private val activity: MainActivity) {
         ObdManager.available.show { image.visibility = if (it == null || info.sensor in it) View.VISIBLE else View.INVISIBLE }
     }
 
-    private fun text(id: Int, sensor: Sensor) {
+    private fun text(id: Int, vararg sensors: Sensor) {
         val target = view.findViewById<TextView>(id) ?: return
-        combine(ObdManager.flow(sensor), metric) { v, m -> Units.text(sensor.quantity, v, m) }.show { target.text = it }
+        combine(sensors.map { ObdManager.flow(it) } + metric) {
+            sensors.joinToString(" / ") { s -> Units.text(s.quantity, ObdManager[s], metric.value) }
+        }.show { target.text = it }
+    }
+
+    /** Everything this truck answers, refreshed twice a second. */
+    private fun allSensors() {
+        scope.launch {
+            while (true) {
+                val available = ObdManager.available.value
+                panelText.text = if (available == null) "Connect to the truck to see every reading it gives."
+                else (if (ObdManager.isDemo.value) "DEMO DATA - not from your truck\n\n" else "") +
+                    SENSOR_GROUPS.mapNotNull { (title, sensors) ->
+                        sensors.filter { it in available }.ifEmpty { null }?.joinToString("\n", "$title\n") {
+                            "${it.label}: ${Units.text(it.quantity, ObdManager[it], metric.value)}"
+                        }
+                    }.joinToString("\n\n")
+                delay(500)
+            }
+        }
     }
 
     private fun bindHud() {
@@ -305,11 +326,12 @@ class PageBinder(private val activity: MainActivity) {
         val odometer = view.findViewById<TextView>(R.id.tvTotalMileage)
         MaintenanceManager.totalMileage.show { odometer.text = "Odometer: %,.0f miles (tap to correct)".format(it) }
         odometer.setOnClickListener {
+            val reported = ObdManager[Sensor.ODOMETER].takeIf { !it.isNaN() && !ObdManager.isDemo.value }
             val input = EditText(activity).apply {
                 inputType = InputType.TYPE_CLASS_NUMBER
-                setText("%.0f".format(MaintenanceManager.totalMileage.value))
+                setText("%.0f".format(reported?.toDouble() ?: MaintenanceManager.totalMileage.value))
             }
-            AlertDialog.Builder(activity).setTitle("Odometer from the dash").setView(input)
+            AlertDialog.Builder(activity).setTitle(if (reported != null) "Odometer reported by the truck" else "Odometer from the dash").setView(input)
                 .setPositiveButton("Save") { _, _ -> input.text.toString().toDoubleOrNull()?.let(MaintenanceManager::setOdometer) }
                 .setNegativeButton("Cancel", null).show()
         }
@@ -336,10 +358,13 @@ class PageBinder(private val activity: MainActivity) {
     private fun tow() {
         val toggle = button(R.id.panelButton1, "") { ObdManager.setTowMode(!ObdManager.towMode.value) }
         ObdManager.towMode.show { toggle.text = if (it) "END TOW" else "START TOW" }
-        combine(ObdManager.towMode, ObdManager.currentTow, ObdManager.panRise, metric) { on, tow, rise, m ->
+        // currentTrip changes with every reading, which keeps the temperatures and gear up to date.
+        combine(ObdManager.towMode, ObdManager.currentTow, ObdManager.panRise, metric, ObdManager.currentTrip) { on, tow, rise, m, _ ->
+            val clutch = Units.text(Quantity.LOCKUP, ObdManager[Sensor.LOCKUP], m).lowercase()
             val live = (if (ObdManager.isDemo.value) "DEMO DATA - not from your truck\n\n" else "") +
                 "Trans pan: ${Units.text(Quantity.TEMPERATURE, ObdManager[Sensor.TRANS_PAN], m)}   " +
-                "Converter: ${Units.text(Quantity.TEMPERATURE, ObdManager[Sensor.TRANS_CONVERTER], m)}\nTrend: ${trend(rise, m)}"
+                "Converter: ${Units.text(Quantity.TEMPERATURE, ObdManager[Sensor.TRANS_CONVERTER], m)}\n" +
+                "Trend: ${trend(rise, m)}   Gear: ${ObdManager.currentGear.value}   Converter clutch: $clutch"
             when {
                 on -> "$live\n\n" + (tow?.let { "THIS TOW\n${towDetails(it, m)}" } ?: "Waiting for the vehicle...")
                 tow != null -> "$live\n\nLAST TOW\n${towDetails(tow, m)}"
@@ -450,7 +475,7 @@ class PageBinder(private val activity: MainActivity) {
         }
         button(R.id.panelButton2, "RESTORE DEFAULTS") {
             AlertDialog.Builder(activity).setTitle("Restore the built-in sensors?")
-                .setMessage("Your changes to the transmission and tire sensors are undone. Sensors you added are kept.")
+                .setMessage("Your changes to the built-in sensors are undone. Sensors you added are kept.")
                 .setPositiveButton("Restore") { _, _ -> AppSettings.restoreDefaultPids() }.setNegativeButton("Cancel", null).show()
         }
         AppSettings.customPids.show { pids ->
@@ -527,13 +552,33 @@ class PageBinder(private val activity: MainActivity) {
         }
     }
 
-    private companion object {
+    companion object {
+        val SENSOR_GROUPS = listOf(
+            "ENGINE" to listOf(
+                Sensor.RPM, Sensor.SPEED, Sensor.LOAD, Sensor.TORQUE, Sensor.THROTTLE, Sensor.ACCELERATOR, Sensor.TIMING,
+                Sensor.COOLANT, Sensor.OIL, Sensor.INTAKE_AIR, Sensor.MAF, Sensor.MANIFOLD, Sensor.RUN_TIME
+            ),
+            "TRANSMISSION" to listOf(Sensor.TRANS_PAN, Sensor.TRANS_CONVERTER, Sensor.GEAR, Sensor.LOCKUP, Sensor.TURBINE),
+            "FUEL" to listOf(
+                Sensor.FUEL_LEVEL, Sensor.FUEL_RATE, Sensor.FUEL_PRESSURE, Sensor.STFT, Sensor.STFT_B2, Sensor.LTFT, Sensor.LTFT_B2,
+                Sensor.AIR_FUEL, Sensor.AIR_FUEL_B1, Sensor.AIR_FUEL_B2
+            ),
+            "EXHAUST" to listOf(
+                Sensor.CATALYST, Sensor.CATALYST_B2, Sensor.CATALYST_REAR_B1, Sensor.CATALYST_REAR_B2,
+                Sensor.O2_B1, Sensor.O2_B2, Sensor.O2_REAR_B1, Sensor.O2_REAR_B2
+            ),
+            "TIRES" to Sensor.TIRES.toList(),
+            "ELECTRICAL AND BODY" to listOf(
+                Sensor.BATTERY, Sensor.ECU_VOLTS, Sensor.AMBIENT, Sensor.CABIN, Sensor.BAROMETER,
+                Sensor.ODOMETER, Sensor.CODES_CLEARED
+            )
+        )
+
         val COOLANT = GaugeInfo("Coolant", Sensor.COOLANT, 120f, 250f, "#E91E63", true)
+        val OIL = GaugeInfo("Oil Temp", Sensor.OIL, 100f, 260f, "#FF5252", true)
         val INTAKE_AIR = GaugeInfo("Intake Air", Sensor.INTAKE_AIR, 0f, 200f, "#4CAF50")
         val THROTTLE = GaugeInfo("Throttle", Sensor.THROTTLE, 0f, 100f, "#FFC107")
         val MASS_AIR = GaugeInfo("Mass Air", Sensor.MAF, 0f, 300f, "#4CAF50")
-        val MANIFOLD = GaugeInfo("Manifold", Sensor.MANIFOLD, 0f, 30f, "#FF9800")
-        val O2_B1 = GaugeInfo("O2 B1", Sensor.O2_B1, 0f, 1f, "#00BCD4")
         val CATALYST = GaugeInfo("Cat Temp", Sensor.CATALYST, 500f, 1800f, "#FF4081", true)
         val PAN = GaugeInfo("Trans Pan", Sensor.TRANS_PAN, 100f, 240f, "#FF9800", true)
         val CONVERTER = GaugeInfo("Converter", Sensor.TRANS_CONVERTER, 100f, 250f, "#FF5722", true)

@@ -65,15 +65,15 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="FUEL RAIL PRESS"
+                android:text="FUEL RATE"
                 android:textColor="#FF9800"
                 android:textSize="11sp"
                 android:textStyle="bold"/>
             <TextView
-                android:id="@+id/tvFuelPress"
+                android:id="@+id/tvFuelRate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="0 psi"
+                android:text="--"
                 android:textColor="#FFFFFF"
                 android:textSize="22sp"
                 android:textStyle="bold"/>
@@ -137,7 +137,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="O2 B1S1 (VOLTAGE)"
+                android:text="REAR O2 BANK 1"
                 android:textColor="#AB47BC"
                 android:textSize="11sp"
                 android:textStyle="bold"/>
@@ -161,7 +161,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="O2 B2S1 (VOLTAGE)"
+                android:text="REAR O2 BANK 2"
                 android:textColor="#AB47BC"
                 android:textSize="11sp"
                 android:textStyle="bold"/>

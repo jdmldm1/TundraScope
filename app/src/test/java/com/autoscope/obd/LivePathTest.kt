@@ -198,9 +198,83 @@ class LivePathTest {
         advanceTimeBy(20_000)
         val available = ObdManager.available.value!!
         assertFalse(Sensor.FUEL_PRESSURE in available) // the simulator has no PID 0A
-        assertFalse(Sensor.TIRE_FL in available)       // off until set up
+        assertFalse(Sensor.O2_B1 in available)         // nor 14, like a real 2021
         assertTrue(Sensor.TRANS_PAN in available)
         assertFalse(asked.any { it.startsWith("01") && it.drop(2).chunked(2).contains("0A") })
+        job.cancelAndJoin()
+    }
+
+    @Test
+    fun `every sensor a 2021 Tundra has gets a reading`() = runTest {
+        val job = connect(truck())
+        advanceTimeBy(30_000)
+        val missingOn2021 = setOf(Sensor.MANIFOLD, Sensor.FUEL_PRESSURE, Sensor.O2_B1, Sensor.O2_B2)
+        assertEquals(Sensor.values().toSet() - missingOn2021, ObdManager.available.value)
+        for (s in Sensor.values().toSet() - missingOn2021) assertFalse("$s has no reading", ObdManager[s].isNaN())
+        assertEquals(205f, ObdManager[Sensor.OIL], 2f)
+        assertEquals(72f, ObdManager[Sensor.CABIN], 1f)
+        assertEquals(33f, ObdManager[Sensor.TIRE_FL], 0.5f)
+        assertEquals(32.5f, ObdManager[Sensor.TIRE_RR], 0.5f) // arrives in the second frame
+        assertEquals(60_000f, ObdManager[Sensor.ODOMETER], 1f)
+        assertTrue("${ObdManager.peak(Sensor.TORQUE)}", ObdManager.peak(Sensor.TORQUE) in 180f..220f) // 49% of 544 Nm
+        assertFalse(ObdManager.currentGear.value, ObdManager.currentGear.value.startsWith("~"))
+        job.cancelAndJoin()
+    }
+
+    @Test
+    fun `an adapter that refuses the tire setup never sends the tire request`() = runTest {
+        val truck = truck()
+        val asked = mutableListOf<String>()
+        val job = connect(object : ObdTransport {
+            override suspend fun command(cmd: String): String {
+                asked += cmd
+                return if (cmd.startsWith("ATCEA")) "?" else truck.command(cmd)
+            }
+        })
+        advanceTimeBy(60_000)
+        assertFalse("2130" in asked)
+        assertFalse("given up on, so not offered", Sensor.TIRE_FL in ObdManager.available.value!!)
+        assertEquals(5, asked.count { it == "ATCEA2A" })
+        for (s in listOf(Sensor.RPM, Sensor.OIL, Sensor.CABIN)) assertFalse("$s must still work", ObdManager[s].isNaN())
+        job.cancelAndJoin()
+    }
+
+    @Test
+    fun `tires that wake up after minutes of parking still appear`() = runTest {
+        val truck = truck()
+        var asleep = true
+        val job = connect(object : ObdTransport {
+            override suspend fun command(cmd: String): String {
+                val reply = truck.command(cmd)
+                return if (asleep && cmd == "2130") "007\r0:6130000000\r1:000000000000" else reply
+            }
+        })
+        advanceTimeBy(180_000)
+        assertTrue(ObdManager[Sensor.TIRE_FL].isNaN())
+        asleep = false
+        advanceTimeBy(15_000)
+        assertEquals(33f, ObdManager[Sensor.TIRE_FL], 0.5f)
+        job.cancelAndJoin()
+    }
+
+    @Test
+    fun `a slow adapter still refreshes the sensors behind the warnings`() = runTest {
+        // 350 ms a command is a poor Bluetooth adapter.
+        val slow = SimulatedTundra(clock = { testScheduler.currentTime }, latencyMs = 350, random = Random(1))
+        val at = mutableMapOf<String, MutableList<Long>>()
+        val job = connect(object : ObdTransport {
+            override suspend fun command(cmd: String): String {
+                at.getOrPut(cmd) { mutableListOf() } += testScheduler.currentTime
+                return slow.command(cmd)
+            }
+        })
+        advanceTimeBy(120_000)
+        // The simulated truck keeps pulling away from stops, so this includes the 0-60 timer running.
+        val gaps = at.getValue("2182").zipWithNext { a, b -> b - a }
+        assertTrue("longest gap ${gaps.maxOrNull()} ms", gaps.maxOrNull()!! < Sensor.TRANS_PAN.staleMs)
+        for (s in listOf(Sensor.TRANS_PAN, Sensor.COOLANT, Sensor.GEAR, Sensor.TIRE_FL, Sensor.ODOMETER)) {
+            assertFalse("$s must not blank out between reads", ObdManager[s].isNaN())
+        }
         job.cancelAndJoin()
     }
 

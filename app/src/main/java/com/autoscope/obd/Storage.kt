@@ -90,7 +90,7 @@ object AppSettings {
         voiceAlerts.value = prefs.getBoolean("voice_alerts", true)
         tankGallons.value = prefs.getFloat("tank_gallons", 38f)
         ObdManager.isMetric.value = prefs.getBoolean("metric", false)
-        customPids.value = prefs.getString("custom_pids", null)?.let(::pidsFromJson) ?: CustomPid.DEFAULTS
+        customPids.value = prefs.getString("custom_pids", null)?.let(::pidsFromJson)?.let(CustomPid::withNewDefaults) ?: CustomPid.DEFAULTS
     }
 
     fun toggleVoice() {
@@ -158,7 +158,10 @@ object CsvLogger {
         dir.mkdirs()
         val file = File(dir, "AutoScope_Log_${System.currentTimeMillis()}.csv")
         writer = FileWriter(file).apply {
-            append("Timestamp,Gear," + Sensor.values().joinToString(",") { "${it.name} (${Units.label(it.quantity, false)})" } + ",Demo\n")
+            append("Timestamp,Gear shown," + Sensor.values().joinToString(",") { s ->
+                val unit = Units.label(s.quantity, false)
+                if (unit.isEmpty()) s.name else "${s.name} ($unit)"
+            } + ",Demo\n")
         }
         path.value = file.absolutePath
         isLogging.value = true
