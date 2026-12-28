@@ -19,6 +19,7 @@ import android.widget.Button
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -161,7 +162,7 @@ class MainActivity : AppCompatActivity() {
         pager.adapter = adapter
         pager.setCurrentItem(Page.POWERTRAIN.ordinal, false)
 
-        findViewById<ImageButton>(R.id.btnPages).setOnClickListener {
+        findViewById<ImageButton>(R.id.btnOpenPage).setOnClickListener {
             choosePage { pager.setCurrentItem(it.ordinal, false) }
         }
         findViewById<ImageButton>(R.id.btnNightMode).setOnClickListener {
@@ -172,11 +173,23 @@ class MainActivity : AppCompatActivity() {
         ObdManager.connectionState.show {
             bluetooth.setColorFilter(Color.parseColor(if (it == ConnectionState.CONNECTED) "#4CAF50" else "#F44336"))
         }
-        ObdManager.isNightMode.show { night ->
+        val dimmer = findViewById<SeekBar>(R.id.dimmerSeekBar)
+        fun applyBrightness() {
             window.attributes = window.attributes.apply {
-                screenBrightness = if (night) 0.05f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                screenBrightness = when {
+                    ObdManager.isNightMode.value -> 0.05f
+                    // Full right leaves brightness to the phone. Never go fully dark.
+                    dimmer.progress == dimmer.max -> WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                    else -> (dimmer.progress.toFloat() / dimmer.max).coerceAtLeast(0.02f)
+                }
             }
         }
+        dimmer.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) = applyBrightness()
+            override fun onStartTrackingTouch(bar: SeekBar) = Unit
+            override fun onStopTrackingTouch(bar: SeekBar) = Unit
+        })
+        ObdManager.isNightMode.show { applyBrightness() }
     }
 
     private fun choosePage(onChosen: (Page) -> Unit) {

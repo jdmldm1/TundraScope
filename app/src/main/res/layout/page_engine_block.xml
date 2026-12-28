@@ -113,6 +113,18 @@
         app:layout_constraintTop_toTopOf="@+id/glY_5" app:layout_constraintBottom_toBottomOf="@+id/glY_5"
         app:layout_constraintStart_toStartOf="@+id/glX_5" app:layout_constraintEnd_toEndOf="@+id/glX_5"/>
 
+    <androidx.constraintlayout.widget.Guideline android:id="@+id/gaugeM1X" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" app:layout_constraintGuide_percent="0.305"/>
+    <androidx.constraintlayout.widget.Guideline android:id="@+id/gaugeM1Y" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" app:layout_constraintGuide_percent="0.18"/>
+    <ImageView android:id="@+id/gaugeM1" android:layout_width="90dp" android:alpha="0.75" android:layout_height="90dp"
+        app:layout_constraintTop_toTopOf="@+id/gaugeM1Y" app:layout_constraintBottom_toBottomOf="@+id/gaugeM1Y"
+        app:layout_constraintStart_toStartOf="@+id/gaugeM1X" app:layout_constraintEnd_toEndOf="@+id/gaugeM1X"/>
+
+    <androidx.constraintlayout.widget.Guideline android:id="@+id/gaugeM2X" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" app:layout_constraintGuide_percent="0.305"/>
+    <androidx.constraintlayout.widget.Guideline android:id="@+id/gaugeM2Y" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" app:layout_constraintGuide_percent="0.77"/>
+    <ImageView android:id="@+id/gaugeM2" android:layout_width="90dp" android:alpha="0.75" android:layout_height="90dp"
+        app:layout_constraintTop_toTopOf="@+id/gaugeM2Y" app:layout_constraintBottom_toBottomOf="@+id/gaugeM2Y"
+        app:layout_constraintStart_toStartOf="@+id/gaugeM2X" app:layout_constraintEnd_toEndOf="@+id/gaugeM2X"/>
+
     <TextView
         android:id="@+id/tvPageTitle"
         android:layout_width="wrap_content"

@@ -114,7 +114,9 @@ class PageBinder(private val activity: MainActivity) {
             Page.POWERTRAIN -> {
                 gauge(R.id.gaugeL1, INTAKE_AIR)
                 gauge(R.id.gaugeL2, THROTTLE)
-                gauge(R.id.gaugeL3, COOLANT)
+                gauge(R.id.gaugeL3, MASS_AIR)
+                gauge(R.id.gaugeM1, COOLANT)
+                gauge(R.id.gaugeM2, GaugeInfo("Air Fuel", Sensor.AIR_FUEL, 10f, 20f, "#4CAF50"))
                 gauge(R.id.gaugeR1, O2_B1)
                 gauge(R.id.gaugeR2, GaugeInfo("O2 B2", Sensor.O2_B2, 0f, 1f, "#00BCD4"))
                 gauge(R.id.gaugeR3, CATALYST)

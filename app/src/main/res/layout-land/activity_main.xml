@@ -1,75 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Ids shared with the portrait layout must keep the same view type, or rotating crashes. -->
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
-    android:id="@+id/rootScrollView">
+    android:background="#000000">
 
-    <!-- Full Screen ViewPager2 for Gauges -->
-    <androidx.viewpager2.widget.ViewPager2 
-        android:id="@+id/viewPagerGauges" 
-        android:layout_width="match_parent" 
-        android:layout_height="match_parent"
-        android:layout_above="@+id/dimmerSeekBar" />
-
-    <SeekBar
-        android:id="@+id/dimmerSeekBar"
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPagerGauges"
         android:layout_width="match_parent"
-        android:layout_height="24dp"
+        android:layout_height="match_parent"
+        android:layout_above="@+id/bottomBar" />
+
+    <LinearLayout
+        android:id="@+id/bottomBar"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
         android:layout_alignParentBottom="true"
-        android:layout_marginBottom="4dp"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
-        android:max="100"
-        android:progress="100"
-        android:thumbTint="#424242"
-        android:progressTint="#212121" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <ImageButton
-        android:id="@+id/btnNightMode"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentEnd="true"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="16dp"
-        android:background="#66000000"
-        android:src="@android:drawable/ic_menu_recent_history"
-        app:tint="#FFFFFF" />
+        <SeekBar
+            android:id="@+id/dimmerSeekBar"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:contentDescription="@string/dimmer"
+            android:max="100"
+            android:progress="100"
+            android:progressTint="#212121"
+            android:thumbTint="#424242" />
 
-    <ImageButton
-        android:id="@+id/btnBluetooth"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_alignParentTop="true"
-        android:layout_toStartOf="@+id/btnNightMode"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="8dp"
-        android:background="#66000000"
-        android:src="@android:drawable/stat_sys_data_bluetooth"
-        app:tint="#F44336"
-        app:layout_constraintEnd_toStartOf="@+id/btnNightMode"
-        app:layout_constraintTop_toTopOf="parent" />
+        <ImageButton
+            android:id="@+id/btnOpenPage"
+            android:layout_width="56dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackground"
+            android:contentDescription="@string/open_page"
+            android:src="@android:drawable/ic_menu_sort_by_size"
+            app:tint="#FFFFFF" />
 
-    <ImageButton
-        android:id="@+id/btnPages"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_alignParentTop="true"
-        android:layout_toStartOf="@+id/btnBluetooth"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="8dp"
-        android:background="#66000000"
-        android:contentDescription="@string/open_page"
-        android:src="@android:drawable/ic_menu_sort_by_size"
-        app:tint="#FFFFFF" />
+        <ImageButton
+            android:id="@+id/btnBluetooth"
+            android:layout_width="56dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackground"
+            android:contentDescription="@string/connect_adapter"
+            android:src="@android:drawable/stat_sys_data_bluetooth"
+            app:tint="#F44336" />
+
+        <ImageButton
+            android:id="@+id/btnNightMode"
+            android:layout_width="56dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackground"
+            android:contentDescription="@string/night_mode"
+            android:src="@android:drawable/ic_menu_recent_history"
+            app:tint="#FFFFFF" />
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/warningBanner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_above="@+id/dimmerSeekBar"
+        android:layout_above="@+id/bottomBar"
         android:background="#B71C1C"
         android:orientation="vertical"
         android:padding="12dp"

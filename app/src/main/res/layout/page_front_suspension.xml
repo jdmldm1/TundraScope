@@ -11,6 +11,23 @@
 
     <com.autoscope.obd.TelemetryLineView android:id="@+id/telemetryLines" android:layout_width="match_parent" android:layout_height="match_parent" />
 
+    <!-- Covers captions in the artwork for sensors the truck doesn't have. Each gauge shows its own name. -->
+    <View android:layout_width="0dp" android:layout_height="0dp" android:background="#0C0C0D"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintWidth_percent="0.115" app:layout_constraintHeight_percent="0.040"
+        app:layout_constraintHorizontal_bias="0.684" app:layout_constraintVertical_bias="0.193"/>
+    <View android:layout_width="0dp" android:layout_height="0dp" android:background="#0C0C0D"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintWidth_percent="0.117" app:layout_constraintHeight_percent="0.045"
+        app:layout_constraintHorizontal_bias="0.317" app:layout_constraintVertical_bias="0.864"/>
+    <View android:layout_width="0dp" android:layout_height="0dp" android:background="#0C0C0D"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintWidth_percent="0.142" app:layout_constraintHeight_percent="0.045"
+        app:layout_constraintHorizontal_bias="0.714" app:layout_constraintVertical_bias="0.864"/>
+
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/glX_0"
         android:layout_width="wrap_content"

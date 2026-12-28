@@ -2,6 +2,9 @@
 <resources>
     <string name="app_name">AutoScope OBD</string>
     <string name="pitch_and_roll">Pitch and roll</string>
+    <string name="connect_adapter">Connect an adapter</string>
+    <string name="night_mode">Night mode</string>
+    <string name="dimmer">Screen brightness</string>
     <string name="open_page">Choose a page</string>
     <string name="tow_mode">TOW MODE</string>
     <string name="more_pages">TRIPS, SENSORS AND MORE</string>

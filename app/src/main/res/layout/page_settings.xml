@@ -22,13 +22,17 @@
         android:paddingHorizontal="32dp"
         android:paddingVertical="4dp" />
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:orientation="vertical"
-        android:gravity="center"
+        android:fillViewport="true"
         app:layout_constraintTop_toBottomOf="@id/tvPageTitle"
         app:layout_constraintBottom_toBottomOf="parent">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center">
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="UI ACCENT COLOR" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="8dp">
@@ -50,4 +54,5 @@
         <TextView android:id="@+id/tvLogStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Status: Inactive" android:textColor="#78909C" android:textSize="12sp" android:layout_marginTop="8dp"/>
 
     </LinearLayout>
+    </ScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>
