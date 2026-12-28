@@ -51,6 +51,8 @@ class AlertEngine {
 
     fun dismiss(id: String, nowMs: Long) {
         dismissedUntil[id] = nowMs + SNOOZE_MS
+        // Don't answer a dismissed overheat warning with a milder one about the same reading.
+        if (id in PAN_ALERTS) for (milder in PAN_ALERTS.drop(PAN_ALERTS.indexOf(id))) dismissedUntil[milder] = nowMs + SNOOZE_MS
     }
 
     fun evaluate(nowMs: Long, pan: Float, converter: Float, coolant: Float, towMode: Boolean, metric: Boolean): Alert? {
@@ -117,6 +119,8 @@ class AlertEngine {
         private const val MINUTES_AHEAD = 5f
         private const val HYSTERESIS = 4f
         private const val SNOOZE_MS = 5 * 60_000L
+        /** Most serious first. */
+        private val PAN_ALERTS = listOf("pan_critical", "pan_rising", "pan_warm")
     }
 }
 

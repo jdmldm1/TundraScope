@@ -73,6 +73,26 @@ class AlertEngineTest {
     }
 
     @Test
+    fun `dismissing the overheat warning doesn't bring up a milder one for the same reading`() {
+        val engine = AlertEngine()
+        fun at(ms: Long, pan: Float) = engine.evaluate(ms, pan, 200f, 195f, towMode = true, metric = false)
+        assertEquals("pan_critical", at(0, 224f)!!.id)
+        engine.dismiss("pan_critical", 0)
+        assertNull(at(1_000, 224f))
+        assertEquals("comes back while still hot", "pan_critical", at(301_000, 224f)!!.id)
+    }
+
+    @Test
+    fun `dismissing a mild warning still lets the overheat one through`() {
+        val engine = AlertEngine()
+        fun at(ms: Long, pan: Float) = engine.evaluate(ms, pan, 200f, 195f, towMode = false, metric = false)
+        assertEquals("pan_warm", at(0, 214f)!!.id)
+        engine.dismiss("pan_warm", 0)
+        assertNull(at(1_000, 214f))
+        assertEquals("pan_critical", at(2_000, 224f)!!.id)
+    }
+
+    @Test
     fun `launch timer interpolates the 60 mph crossing`() {
         val t0 = 1_790_000_000_000 // a real clock value, too big for a Float to hold exactly
         val timer = LaunchTimer()

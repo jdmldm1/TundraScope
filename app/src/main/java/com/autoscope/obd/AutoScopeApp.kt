@@ -23,6 +23,7 @@ import androidx.car.app.notification.CarAppExtender
 import androidx.car.app.notification.CarNotificationManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -160,10 +161,13 @@ class ObdConnectionService : Service() {
             return START_NOT_STICKY
         }
         BluetoothService.start(this)
-        if (watcher == null) watcher = scope.launch {
+        if (watcher?.isActive != true) watcher = scope.launch {
             combine(ObdManager.connectionState, ObdManager.statusMessage) { state, message -> state to message }
                 .collect { (state, message) ->
                     if (state == ConnectionState.DISCONNECTED && !BluetoothService.isRunning) {
+                        // Stop watching too, or a late status would leave a notification behind with no service.
+                        watcher?.cancel()
+                        ServiceCompat.stopForeground(this@ObdConnectionService, ServiceCompat.STOP_FOREGROUND_REMOVE)
                         stopSelf()
                     } else {
                         getSystemService(NotificationManager::class.java).notify(ID, notification(message))

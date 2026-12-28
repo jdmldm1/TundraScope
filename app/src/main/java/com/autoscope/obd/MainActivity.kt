@@ -253,13 +253,13 @@ class MainActivity : AppCompatActivity() {
             explain("Bluetooth is off", "Turn on Bluetooth first.")
             return
         }
-        val paired = adapter.bondedDevices.toList()
+        val paired = adapter.bondedDevices.sortedByDescending(BluetoothService::looksLikeAdapter)
         if (paired.isEmpty()) {
             explain("No devices", "Pair your OBD2 adapter in Android Settings first.")
             return
         }
         AlertDialog.Builder(this)
-            .setTitle(ObdManager.statusMessage.value)
+            .setTitle("Choose your OBD2 adapter")
             .setItems(paired.map { it.name ?: "Unknown" }.toTypedArray()) { _, which ->
                 BluetoothService.connectManually(this, paired[which])
                 ObdConnectionService.start(this)
