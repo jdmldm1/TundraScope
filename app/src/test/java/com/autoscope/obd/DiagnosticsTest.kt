@@ -81,12 +81,10 @@ class DiagnosticsTest {
     }
 
     @Test
-    fun `readiness reports the light, count and unfinished monitors`() {
+    fun `readiness reports the light and unfinished monitors`() {
         // Light on with 1 code. Catalyst and O2 sensor supported, catalyst incomplete.
         val r = DtcDecoder.readiness("41 01 81 07 21 01")!!
         assertTrue(r.checkEngineLight)
-        assertEquals(1, r.codeCount)
         assertEquals(listOf("Catalyst"), r.monitors.filter { !it.complete }.map { it.name })
-        assertFalse(r.ready)
     }
 }

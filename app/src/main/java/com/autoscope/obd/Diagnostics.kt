@@ -8,9 +8,7 @@ data class TroubleCode(val code: String, val status: CodeStatus) {
 
 data class Monitor(val name: String, val complete: Boolean)
 
-data class Readiness(val checkEngineLight: Boolean, val codeCount: Int, val monitors: List<Monitor>) {
-    val ready: Boolean get() = monitors.all { it.complete }
-}
+data class Readiness(val checkEngineLight: Boolean, val monitors: List<Monitor>)
 
 data class FreezeFrame(val code: String, val values: Map<Sensor, Float>)
 
@@ -80,7 +78,7 @@ object DtcDecoder {
         ).mapIndexedNotNull { bit, name ->
             if (name != null && d[2] shr bit and 1 == 1) Monitor(name, d[3] shr bit and 1 == 0) else null
         }
-        return Readiness(d[0] and 0x80 != 0, d[0] and 0x7F, continuous + perTrip)
+        return Readiness(d[0] and 0x80 != 0, continuous + perTrip)
     }
 
     fun describe(code: String): String = DESCRIPTIONS[code] ?: when {
