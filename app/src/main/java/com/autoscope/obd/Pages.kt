@@ -233,7 +233,7 @@ class PageBinder(private val activity: MainActivity) {
 
     private fun text(id: Int, vararg sensors: Sensor) {
         val target = view.findViewById<TextView>(id) ?: return
-        combine(sensors.map { ObdManager.flow(it) } + metric) {
+        combine<Any?, String>(sensors.map { ObdManager.flow(it) } + metric) {
             sensors.joinToString(" / ") { s -> Units.text(s.quantity, ObdManager[s], metric.value) }
         }.show { target.text = it }
     }
