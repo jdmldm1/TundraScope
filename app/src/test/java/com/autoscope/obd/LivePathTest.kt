@@ -405,7 +405,7 @@ class LivePathTest {
         advanceTimeBy(5_000)
         val scan = ObdManager.scanModules { if ("cluster" in it) truck.parked = false }
         assertEquals("the truck started moving", scan.stopped)
-        assertTrue(scan.summary().startsWith("Scan stopped early"))
+        assertEquals("Scan stopped early", scan.sections().first().title)
         assertTrue(scan.results.none { it.module.name == "Steering angle sensor" })
         advanceTimeBy(15_000)
         assertFalse(ObdManager[Sensor.TRANS_PAN].isNaN())

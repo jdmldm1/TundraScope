@@ -65,16 +65,6 @@ fun figure(label: String, value: String): CharSequence = SpannableStringBuilder(
     setSpan(RelativeSizeSpan(0.52f), 0, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 }
 
-private val HEADING = Regex("(?m)^[A-Z][A-Z0-9 ,&/]+$")
-
-/** Sets lines written entirely in capitals apart as headings. */
-fun withHeadings(text: String): CharSequence = SpannableStringBuilder(text).apply {
-    for (heading in HEADING.findAll(text)) {
-        dim(heading.range.first, heading.range.last + 1)
-        setSpan(RelativeSizeSpan(0.82f), heading.range.first, heading.range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-    }
-}
-
 private fun SpannableStringBuilder.dim(from: Int, to: Int) {
     setSpan(ForegroundColorSpan(Palette.textDim), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     setSpan(TypefaceSpan("sans-serif-medium"), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)

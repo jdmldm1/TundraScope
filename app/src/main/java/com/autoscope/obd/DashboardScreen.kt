@@ -129,7 +129,7 @@ class CarMenuScreen(carContext: CarContext, private val dashboard: DashboardScre
             screenManager.pop()
         })
         list.addItem(row("Trouble codes", "Engine and transmission") { screenManager.push(CarCodesScreen(carContext)) })
-        list.addItem(row("Digital garage", "Mileage and service") { screenManager.push(MaintenanceScreen(carContext)) })
+        list.addItem(row("Maintenance", "Mileage and service") { screenManager.push(MaintenanceScreen(carContext)) })
         list.addItem(row("Reset peaks", null) {
             ObdManager.resetPeaks()
             screenManager.pop()

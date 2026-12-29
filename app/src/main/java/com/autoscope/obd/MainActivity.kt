@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -85,6 +86,9 @@ class MainActivity : AppCompatActivity() {
             truck.visibility = if (idle) View.VISIBLE else View.GONE
             hero.visibility = if (idle) View.GONE else View.VISIBLE
         }
+        // Once a real truck is connected these are in the way. The bar below can still change the adapter.
+        combine(ObdManager.connectionState, ObdManager.isDemo) { state, demo -> state != ConnectionState.CONNECTED || demo }
+            .show { findViewById<View>(R.id.startButtons).visibility = if (it) View.VISIBLE else View.GONE }
 
         combine(ObdManager.flow(Sensor.SPEED), ObdManager.currentGear, ObdManager.alert, metric) { speed, gear, alert, m ->
             GaugeRenderer.drawSpeedometer(speed, gear, ObdManager.peak(Sensor.SPEED), Palette.of(alert), m, 3f)
@@ -131,9 +135,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
         findViewById<Button>(R.id.connectButton).setOnClickListener { showDeviceSelectionDialog() }
-        findViewById<Button>(R.id.btnDtcScan).setOnClickListener { showPage(Page.CODES) }
-        findViewById<Button>(R.id.btnTow).setOnClickListener { showPage(Page.TOW) }
-        findViewById<Button>(R.id.btnPages).setOnClickListener { choosePage { showPage(it) } }
+        findViewById<View>(R.id.btnAdapter).setOnClickListener { showDeviceSelectionDialog() }
+        findViewById<View>(R.id.btnDtcScan).setOnClickListener { showPage(Page.CODES) }
+        findViewById<View>(R.id.btnTow).setOnClickListener { showPage(Page.TOW) }
+        findViewById<View>(R.id.btnPages).setOnClickListener { choosePage { showPage(it) } }
         findViewById<Button>(R.id.btnResetPeaks).setOnClickListener {
             ObdManager.resetPeaks()
             toast("Session peaks reset")
@@ -143,6 +148,7 @@ class MainActivity : AppCompatActivity() {
         hud.setOnClickListener {
             isHudMode = !isHudMode
             findViewById<LinearLayout>(R.id.mainContentLayout).scaleX = if (isHudMode) -1f else 1f
+            findViewById<View>(R.id.navBar).visibility = if (isHudMode) View.GONE else View.VISIBLE
             hud.text = if (isHudMode) "Exit HUD" else "HUD"
             if (isHudMode) toast("HUD mode on. Place the phone on the dash.")
         }
@@ -200,23 +206,60 @@ class MainActivity : AppCompatActivity() {
         ObdManager.isNightMode.show { applyBrightness() }
     }
 
+    /** Every page as a tile, grouped by what it's for. */
     private fun choosePage(onChosen: (Page) -> Unit) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.open_page)
-            .setItems(Page.values().map { it.title }.toTypedArray()) { _, which -> onChosen(Page.values()[which]) }
-            .show()
+        val view = layoutInflater.inflate(R.layout.page_panel, null)
+        val dialog = fullScreen(view, getString(R.string.all_pages))
+        view.findViewById<View>(R.id.panelText).visibility = View.GONE
+        val list = view.findViewById<LinearLayout>(R.id.panelList)
+        val columns = resources.getInteger(R.integer.figure_columns)
+        for (group in PageGroup.values()) {
+            list.addView(TextView(this, null, 0, R.style.CardTitle).apply { text = group.title; setPadding(dp(2), dp(8), 0, dp(4)) })
+            for (pages in Page.values().filter { it.group == group }.chunked(columns)) {
+                val row = LinearLayout(this)
+                for (i in 0 until columns) {
+                    val page = pages.getOrNull(i)
+                    val tile = if (page == null) View(this) else TextView(this, null, 0, R.style.PageTile).apply {
+                        text = page.title
+                        setOnClickListener { dialog.dismiss(); onChosen(page) }
+                    }
+                    row.addView(tile, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                        topMargin = dp(4); bottomMargin = dp(4); if (i > 0) marginStart = dp(8)
+                    })
+                }
+                list.addView(row)
+            }
+        }
+        dialog.show()
     }
+
+    private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
 
     /** Opens a pager page on its own, for the portrait layout. */
     private fun showPage(page: Page) {
-        val dialog = Dialog(this, R.style.Theme_TundraScope)
         val view = layoutInflater.inflate(page.layout, null)
-        dialog.setContentView(view)
+        val dialog = fullScreen(view, page.title)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
         PageBinder(this).bind(view, page, scope)
         dialog.setOnDismissListener { scope.cancel() }
-        lifecycleScope.coroutineContext[Job]?.invokeOnCompletion { if (dialog.isShowing) dialog.dismiss() }
         dialog.show()
+    }
+
+    /** A window of its own whose title goes back. */
+    private fun fullScreen(view: View, title: String): Dialog {
+        val dialog = Dialog(this, R.style.Theme_TundraScope)
+        dialog.setContentView(view)
+        view.findViewById<TextView>(R.id.tvPageTitle).apply {
+            text = title
+            contentDescription = "$title, back"
+            setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_back, 0, 0, 0)
+            compoundDrawablePadding = dp(12)
+            minHeight = dp(48)
+            gravity = Gravity.CENTER_VERTICAL
+            setOnClickListener { dialog.dismiss() }
+        }
+        lifecycleScope.coroutineContext[Job]?.invokeOnCompletion { if (dialog.isShowing) dialog.dismiss() }
+        return dialog
     }
 
     private fun vibrate() {

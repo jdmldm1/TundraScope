@@ -19,8 +19,15 @@
         <item name="android:textColorSecondary">@color/text_dim</item>
         <item name="android:statusBarColor">@color/background</item>
         <item name="android:navigationBarColor">@color/background</item>
+        <item name="android:scrollViewStyle">@style/Scroll</item>
         <item name="materialButtonStyle">@style/Button</item>
         <item name="alertDialogTheme">@style/DialogTheme</item>
+    </style>
+
+    <!-- Thin, because it's drawn over the edge of the cards. -->
+    <style name="Scroll" parent="android:Widget.Material.ScrollView">
+        <item name="android:scrollbarSize">3dp</item>
+        <item name="android:scrollbarThumbVertical">@color/outline</item>
     </style>
 
     <style name="DialogTheme" parent="ThemeOverlay.MaterialComponents.Dialog.Alert">
@@ -54,11 +61,6 @@
     </style>
 
     <style name="Button.Primary">
-        <item name="backgroundTint">@color/brand</item>
-        <item name="strokeWidth">0dp</item>
-    </style>
-
-    <style name="Button.Small.Primary">
         <item name="backgroundTint">@color/brand</item>
         <item name="strokeWidth">0dp</item>
     </style>
@@ -124,6 +126,60 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textColor">@color/text_faint</item>
         <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="RowLabel">
+        <item name="android:lineSpacingMultiplier">1.15</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="RowValue" parent="CardValue">
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <!-- One page on the All pages screen. -->
+    <style name="PageTile">
+        <item name="android:background">@drawable/tile</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- One item on the bar along the bottom of the home screen. -->
+    <style name="NavItem">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:drawablePadding">2dp</item>
+        <item name="android:focusable">true</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:paddingTop">9dp</item>
+        <item name="android:textColor">@color/text_dim</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- Shares the row of buttons under a page equally. -->
+    <style name="Button.Small.Action">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <style name="Button.Small.Action.Primary">
+        <item name="backgroundTint">@color/brand</item>
+        <item name="strokeWidth">0dp</item>
     </style>
 
     <style name="Body">

@@ -17,7 +17,7 @@ class MaintenanceScreen(carContext: CarContext) : Screen(carContext) {
             .addRow(row("Tire Rotation", due(MaintenanceManager.milesUntilTireRotation.value)))
             .addRow(row("Transmission Fluid", due(MaintenanceManager.milesUntilTransFluid.value)))
             .build()
-        return PaneTemplate.Builder(pane).setTitle("Digital Garage").setHeaderAction(Action.BACK).build()
+        return PaneTemplate.Builder(pane).setTitle("Maintenance").setHeaderAction(Action.BACK).build()
     }
 
     private fun row(title: String, text: String) = Row.Builder().setTitle(title).addText(text).build()

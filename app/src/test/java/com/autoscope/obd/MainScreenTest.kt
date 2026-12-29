@@ -4,6 +4,7 @@ import android.graphics.Rect
 import android.os.Bundle
 import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.viewpager2.widget.ViewPager2
@@ -26,6 +27,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 
@@ -44,6 +46,16 @@ class MainScreenTest {
         controller = Robolectric.buildActivity(MainActivity::class.java).setup(state)
         idle()
     }
+
+    /** Everything readable in a view, one piece of text a line, top to bottom. */
+    private fun texts(view: View): String = when {
+        view.visibility != View.VISIBLE -> ""
+        view is TextView -> view.text.toString()
+        view is ViewGroup -> (0 until view.childCount).map { texts(view.getChildAt(it)) }.filter { it.isNotEmpty() }.joinToString("\n")
+        else -> ""
+    }
+
+    private fun panel(within: View) = texts(within.findViewById<View>(R.id.panelText).parent as View)
 
     @After
     fun tearDown() {
@@ -114,7 +126,7 @@ class MainScreenTest {
         idle()
         fun shown(): String {
             shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.SECONDS)
-            return pager.findViewById<TextView>(R.id.panelText).text.toString()
+            return panel(pager)
         }
         assertTrue(shown(), shown().startsWith("Connect to the truck"))
 
@@ -124,11 +136,15 @@ class MainScreenTest {
             ObdManager.runSession(truck, "test", demo = true, clock = clock::get, pauseMs = 1)
         }
         try {
-            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
-            while ((": --" in shown() || "Tire RR" !in shown()) && System.nanoTime() < deadline) Thread.sleep(50)
-            val text = shown()
-            assertFalse(text, ": --" in text)
-            for (line in listOf("DEMO DATA", "Engine oil: 20", "Converter clutch: ", "Tire RR: 32", "Odometer: 60,000 mi")) {
+            // Counted, because looking moves Robolectric's clock on and a deadline would pass almost at once.
+            var text = shown()
+            for (attempt in 1..400) {
+                if ("\n--" !in text && "Tire RR" in text) break
+                Thread.sleep(50)
+                text = shown()
+            }
+            assertFalse(text, "\n--" in text)
+            for (line in listOf("Demo data", "Engine oil\n20", "Converter clutch\n", "Tire RR\n32", "Odometer\n60,000 mi")) {
                 assertTrue("$line missing from\n$text", line in text)
             }
         } finally {
@@ -144,7 +160,7 @@ class MainScreenTest {
         val pager = controller.get().findViewById<ViewPager2>(R.id.viewPagerGauges)
         val truck = SimulatedTundra(latencyMs = 0, parked = true)
         val drive = CoroutineScope(Dispatchers.Default).launch { ObdManager.runSession(truck, "test", demo = true, pauseMs = 1) }
-        fun text() = pager.findViewById<TextView>(R.id.panelText).text.toString()
+        fun text() = panel(pager)
         fun tapAndWait(id: Int, expected: String): String {
             pager.findViewById<View>(id).performClick()
             val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
@@ -159,14 +175,36 @@ class MainScreenTest {
             idle()
             tapAndWait(R.id.panelButton1, "ABS, airbags and other systems weren't checked")
             assertEquals(View.GONE, pager.findViewById<View>(R.id.panelButton4).visibility)
-            val full = tapAndWait(R.id.panelButton3, "AIRBAGS\nNo codes reported")
-            assertTrue(full, full.startsWith("DEMO DATA"))
+            val full = tapAndWait(R.id.panelButton3, "Airbags\nNo codes")
+            assertTrue(full, full.startsWith("Demo data"))
             assertFalse("a full scan did check them", "weren't checked" in full)
-            assertTrue(full, "C1201  Engine Control System Fault" in full && "RADIO AND DISPLAY\nCouldn't read codes" in full)
+            assertTrue(full, "C1201\nEngine Control System Fault" in full && "Not readable" in full)
             idle()
             assertEquals(View.VISIBLE, pager.findViewById<View>(R.id.panelButton4).visibility)
         } finally {
             runBlocking { drive.cancelAndJoin() }
+        }
+    }
+
+    @Test
+    fun `every page can be opened from the menu and closed again`() {
+        controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        idle()
+        for (page in Page.values()) {
+            controller.get().findViewById<View>(R.id.btnPages).performClick()
+            idle()
+            val menu = ShadowDialog.getLatestDialog()
+            val tiles = ArrayList<View>()
+            menu.window!!.decorView.findViewsWithText(tiles, page.title, View.FIND_VIEWS_WITH_TEXT)
+            tiles.single { (it as TextView).text.toString() == page.title }.performClick()
+            idle()
+            assertFalse("the menu closes", menu.isShowing)
+            val opened = ShadowDialog.getLatestDialog()
+            val title = opened.findViewById<TextView>(R.id.tvPageTitle)
+            assertEquals(page.title, title.text.toString())
+            title.performClick()
+            idle()
+            assertFalse("${page.title} closes", opened.isShowing)
         }
     }
 

@@ -62,20 +62,22 @@ data class ModuleResult(val module: VehicleModule, val replies: List<Pair<String
 /** [stopped] says why the scan ended early, if it did. */
 data class ModuleScan(val results: List<ModuleResult>, val stopped: String?, val demo: Boolean, val timeMs: Long) {
 
-    fun summary(): String {
-        val blocks = results.map { r ->
-            r.module.name.uppercase() + "\n" + when {
-                !r.answered -> "No answer"
-                r.codes == null -> "Couldn't read codes. It answered, but not in a form this app understands yet."
-                r.codes.isEmpty() -> "No codes reported"
-                else -> r.codes.joinToString("\n") { "$it  ${DtcDecoder.describe(it.take(5))}" }
+    /** Codes first, then how every system answered. */
+    fun sections(): List<Section> {
+        val found = results.filter { !it.codes.isNullOrEmpty() }
+        val status = results.map { r ->
+            when {
+                !r.answered -> Line(r.module.name, "No answer")
+                r.codes == null -> Line(r.module.name, "Not readable", "It answered, but not in a form this app understands yet.")
+                r.codes.isEmpty() -> Line(r.module.name, "No codes")
+                else -> Line(r.module.name, if (r.codes.size == 1) "1 code" else "${r.codes.size} codes", alert = true)
             }
         }
-        val ending = when {
-            results.any { !it.codes.isNullOrEmpty() } -> "These systems don't say whether a code is current or left over from an old event."
-            else -> null
-        }
-        return (listOfNotNull(stopped?.let { "Scan stopped early: $it" }) + blocks + listOfNotNull(ending)).joinToString("\n\n")
+        return listOfNotNull(stopped?.let { Section("Scan stopped early", it.replaceFirstChar(Char::uppercase)) }) +
+            found.map { r -> Section(r.module.name, r.codes!!.map { Line(it, note = DtcDecoder.describe(it.take(5))) }) } +
+            Section("Other systems", status) +
+            if (found.isEmpty()) emptyList()
+            else listOf(Section("About these codes", "These systems don't say whether a code is current or left over from an old event."))
     }
 
     /** Raw replies, for working out how each module reports its codes. Holds nothing that identifies the truck. */

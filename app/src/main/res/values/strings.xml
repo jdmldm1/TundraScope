@@ -5,9 +5,11 @@
     <string name="connect_adapter">Connect an adapter</string>
     <string name="night_mode">Night mode</string>
     <string name="dimmer">Screen brightness</string>
-    <string name="open_page">Choose a page</string>
+    <string name="all_pages">All pages</string>
+    <string name="adapter">Adapter</string>
+    <string name="codes">Codes</string>
+    <string name="spoken_alerts">Spoken alerts</string>
     <string name="tow_mode">Tow mode</string>
-    <string name="more_pages">More pages</string>
     <string name="speedometer">Speedometer</string>
     <string name="tachometer">Tachometer</string>
     <string name="pid_name">Name</string>

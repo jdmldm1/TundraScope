@@ -22,11 +22,17 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_brightness"
+            app:tint="@color/text_faint" />
+
         <SeekBar
             android:id="@+id/dimmerSeekBar"
-            android:layout_width="0dp"
+            android:layout_width="220dp"
             android:layout_height="match_parent"
-            android:layout_weight="1"
             android:contentDescription="@string/dimmer"
             android:max="100"
             android:progress="100"
@@ -34,13 +40,18 @@
             android:progressTint="@color/text_faint"
             android:thumbTint="@color/text_dim" />
 
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
         <ImageButton
             android:id="@+id/btnOpenPage"
             android:layout_width="56dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackground"
-            android:contentDescription="@string/open_page"
-            android:src="@drawable/ic_menu"
+            android:contentDescription="@string/all_pages"
+            android:src="@drawable/ic_pages"
             app:tint="@color/text_dim" />
 
         <ImageButton

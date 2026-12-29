@@ -44,6 +44,9 @@
                     android:text="White"
                     android:textColor="@color/background"
                     app:backgroundTint="@color/accent_white"
+                    app:iconPadding="4dp"
+                    app:iconSize="16dp"
+                    app:iconTint="@color/background"
                     app:strokeWidth="0dp" />
 
                 <Button
@@ -55,6 +58,9 @@
                     android:text="Blue"
                     android:textColor="@color/background"
                     app:backgroundTint="@color/accent_blue"
+                    app:iconPadding="4dp"
+                    app:iconSize="16dp"
+                    app:iconTint="@color/background"
                     app:strokeWidth="0dp" />
 
                 <Button
@@ -66,6 +72,9 @@
                     android:text="Green"
                     android:textColor="@color/background"
                     app:backgroundTint="@color/accent_green"
+                    app:iconPadding="4dp"
+                    app:iconSize="16dp"
+                    app:iconTint="@color/background"
                     app:strokeWidth="0dp" />
             </LinearLayout>
 
@@ -100,15 +109,14 @@
 
                     <TextView
                         style="@style/SettingTitle"
-                        android:text="Spoken alerts" />
+                        android:text="@string/spoken_alerts" />
                 </LinearLayout>
 
-                <Button
+                <com.google.android.material.switchmaterial.SwitchMaterial
                     android:id="@+id/btnVoice"
-                    style="@style/Button.Small"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp" />
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/spoken_alerts" />
             </LinearLayout>
 
             <LinearLayout style="@style/SettingRow">

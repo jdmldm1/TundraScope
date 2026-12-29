@@ -60,13 +60,14 @@ class DiagnosticsTest {
     fun `the summary keeps no codes, no answer and unreadable apart`() {
         val abs = VehicleModule("ABS", "7B0")
         fun summary(vararg replies: String) =
-            ModuleScan(listOf(ModuleResult(abs, replies.map { "13" to it })), null, demo = false, timeMs = 0).summary()
-        assertTrue(summary("7F1311", "5300").contains("No codes reported"))
+            ModuleScan(listOf(ModuleResult(abs, replies.map { "13" to it })), null, demo = false, timeMs = 0).sections()
+                .flatMap { it.lines }.joinToString("\n") { "${it.label}  ${it.value}  ${it.note}" }
+        assertTrue(summary("7F1311", "5300").contains("No codes"))
         assertTrue(summary("NO DATA", "NO DATA").contains("No answer"))
-        assertTrue(summary("7F1311", "7F1911").contains("Couldn't read codes"))
+        assertTrue(summary("7F1311", "7F1911").contains("Not readable"))
         assertTrue(summary("This adapter doesn't support ATFCSM1").contains("No answer"))
         for (s in listOf(summary("NO DATA"), summary("7F1311"), summary("5380"))) assertFalse(s, s.contains("No codes"))
-        assertTrue("codes from any way of asking win", summary("5300", "530142 05").contains("C0205  Left Front Wheel"))
+        assertTrue("codes from any way of asking win", summary("5300", "530142 05").contains("C0205    Left Front Wheel"))
     }
 
     @Test
